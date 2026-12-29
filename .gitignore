@@ -1,0 +1,6 @@
+node_modules/
+dist/
+charts/
+mods/
+src/modloader/external-mods.ts
+.DS_Store

@@ -1,0 +1,16 @@
+{
+  "name": "kanaderu-adofai-mod",
+  "version": "1.8.3",
+  "private": true,
+  "type": "module",
+  "description": "Userscript that imports ADOFAI charts into Kanaderu.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "node scripts/collect-mods.mjs && tsc --noEmit",
+    "test": "node test/timeline.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}
