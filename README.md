@@ -12,7 +12,7 @@ Extremely vibed modloader for [Kanaderu](https://sbcg.succi-brand.com/games/kana
 2. Add [`kanaderu-modloader.user.js`](kanaderu-modloader.user.js).
 3. Open https://sbcg.succi-brand.com/kanaderu/ or the game iframe URL directly https://sbcg.succi-brand.com/games/kanaderu/.
 
-You can load a level `.zip`, a `.adofai` file, and a song `.ogg` or `.wav`.
+You can load a level `.zip`, a `.adofai` file, and a song `.ogg` or `.wav`. You can find ADOFAI charts at https://tuforums.com/levels. Please respect artists' usage policies when doing so.
 
 ## Develop (how to add more mods)
 
