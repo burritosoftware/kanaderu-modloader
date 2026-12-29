@@ -2,7 +2,9 @@
 
 Extremely vibed modloader for [Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/). It includes the A Dance of Fire and Ice chart importer, so you can play ADOFAI charts in this game.
 
-WARNING: The game itself is vibecoded, so this modloader is also vibecoded. It's written in a very hands-off approach, and not to a degree of quality I'd like, but it works.
+> [!WARNING] 
+> The game itself is vibecoded, so this modloader is also vibecoded. It's written in a very hands-off approach, and not to a degree of quality I'd like, but it works.  
+> If you are looking for a well-built rhythm game, check out [A Dance of Fire and Ice or Rhythm Doctor](https://7thbe.at/), both very good (and not vibecoded)!
 
 ## Install
 
