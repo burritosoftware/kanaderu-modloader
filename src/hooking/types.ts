@@ -117,8 +117,12 @@ declare global {
   var label: () => unknown;
   var boardDone: (i: number) => unknown;
   var songList: ((h?: number) => unknown) | undefined;
+  var songGo: ((song: unknown) => unknown) | undefined;
+  var songEnd: (() => unknown) | undefined;
   var i18nDom: (() => void) | undefined;
   var songRk: ((on: number) => unknown) | undefined;
+  var songLast: unknown;
+  var fresh: boolean;
   var now: () => number;
   var latency: () => number;
   var bpmOf: ((i: number) => number) | undefined;
@@ -155,6 +159,7 @@ declare global {
   var tm: number;
   var popAt: number;
   var cur: number;
+  var streak: number;
   var SONG: unknown;
   var songH: number;
   var busMus: AudioNode | undefined;

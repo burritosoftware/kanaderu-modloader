@@ -1,5 +1,18 @@
-import { SFX_KEYS, calibrationActive, getBusMus, getMode } from "../../../hooking/api.ts";
-import { state } from "./state.ts";
+import { SFX_KEYS, calibrationActive, getBusMus, getMode } from "../../hooking/api.ts";
+
+export type SfxState = {
+  nailSfx: boolean;
+  hammerSfx: boolean;
+  bgSfx: boolean;
+  muteSfx: boolean;
+};
+
+export const sfxState: SfxState = {
+  nailSfx: true,
+  hammerSfx: true,
+  bgSfx: true,
+  muteSfx: false
+};
 
 let madeSound = false;
 let sfxScope = "";
@@ -34,22 +47,12 @@ function sfxKind(k: unknown, bus: unknown): "music" | "nail" | "hammer" | "bg" {
 export function shouldMuteSfx(k: unknown, bus: unknown): boolean {
   const kind = sfxKind(k, bus);
   if (kind === "music") return false;
-  if (state.muteSfx) return true;
-  if (kind === "nail") return !state.nailSfx;
-  if (kind === "hammer") return !state.hammerSfx;
-  return !state.bgSfx;
+  if (sfxState.muteSfx) return true;
+  if (kind === "nail") return !sfxState.nailSfx;
+  if (kind === "hammer") return !sfxState.hammerSfx;
+  return !sfxState.bgSfx;
 }
 
 export function setMuteSfx(on: boolean): void {
-  state.muteSfx = !!on;
-  const button = document.getElementById("adofai-mute-sfx");
-  const group = document.getElementById("adofai-sfx");
-  if (button) {
-    button.textContent = state.muteSfx ? "Unmute all SFX" : "Mute all SFX";
-    button.setAttribute("aria-pressed", String(state.muteSfx));
-  }
-  if (group) {
-    group.classList.toggle("muted", state.muteSfx);
-    for (const input of group.querySelectorAll("input")) input.disabled = state.muteSfx;
-  }
+  sfxState.muteSfx = !!on;
 }

@@ -149,8 +149,39 @@ export function setCur(value: number): void {
   cur = value;
 }
 
+export function getStreak(): number {
+  try { return typeof streak === "number" ? streak : 0; } catch { return 0; }
+}
+
 export function stockSongActive(): boolean {
   try { return typeof SONG !== "undefined" && !!SONG; } catch { return false; }
+}
+
+export function getSong(): unknown {
+  try { return SONG; } catch { return null; }
+}
+
+export function setSong(value: unknown): void {
+  SONG = value;
+}
+
+export function addSongClass(): void {
+  try { document.body.classList.add("song"); } catch { /* ignore */ }
+}
+
+export function setFresh(value: boolean): void {
+  try { fresh = value; } catch { /* ignore */ }
+}
+
+export function setSongLast(value: unknown): void {
+  try { songLast = value; } catch { /* ignore */ }
+}
+
+export function hideSongBox(): void {
+  try {
+    const box = document.getElementById("sgb");
+    if (box) box.hidden = true;
+  } catch { /* ignore */ }
 }
 
 export function clearStockSong(): void {
@@ -345,6 +376,26 @@ export function replaceSongList(fn: (h?: number) => unknown): void {
   songList = fn;
 }
 
+export function currentSongGo(): ((song: unknown) => unknown) | null {
+  try { return typeof songGo === "function" ? songGo : null; } catch { return null; }
+}
+
+export function replaceSongGo(fn: (song: unknown) => unknown): void {
+  songGo = fn;
+}
+
+export function currentSongEnd(): (() => unknown) | null {
+  try { return typeof songEnd === "function" ? songEnd : null; } catch { return null; }
+}
+
+export function replaceSongEnd(fn: () => unknown): void {
+  songEnd = fn;
+}
+
+export function callSongEnd(): unknown {
+  try { return typeof songEnd === "function" ? songEnd() : undefined; } catch { return undefined; }
+}
+
 export function currentI18nDom(): (() => void) | null {
   try { return typeof i18nDom === "function" ? i18nDom : null; } catch { return null; }
 }
@@ -381,6 +432,14 @@ export function callLabel(): unknown {
   return label();
 }
 
+export function callToTitle(): unknown {
+  return toTitle();
+}
+
+export function callSongGo(song: unknown): unknown {
+  try { return typeof songGo === "function" ? songGo(song) : undefined; } catch { return undefined; }
+}
+
 declare global {
   interface Window {
     __k?: {
@@ -394,6 +453,9 @@ declare global {
     __kanaderuAdoFaiLoader?: boolean;
     __kanaderuModLoader?: boolean;
     __kanaderuModLoaderPage?: boolean;
+    __kanaderu?: unknown;
+    __kanaderuPending?: unknown[];
+    __kanaderuDisabled?: string[];
     webkitAudioContext?: typeof AudioContext;
   }
 }

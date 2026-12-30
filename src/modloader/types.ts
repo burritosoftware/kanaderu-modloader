@@ -1,8 +1,37 @@
 import type { HookApi } from "../hooking/api.ts";
+import type { KanaderuUi } from "../ui/index.ts";
+
+export type KanaderuApi = HookApi & {
+  ui: KanaderuUi;
+  provide(service: unknown): void;
+  use<T = unknown>(id: string): T | undefined;
+  unhookAll(): void;
+};
 
 export type KanaderuMod = {
   id: string;
+  name: string;
+  version?: string;
+  core?: boolean;
   prepare?(): void;
-  setup(api: HookApi): void;
-  afterReady?(): void;
+  load(api: KanaderuApi): void;
+  unload?(): void;
+};
+
+export type ModRecord = {
+  mod: KanaderuMod;
+  bundled: boolean;
+  loaded: boolean;
+  enabled: boolean;
+};
+
+export type KanaderuLoader = {
+  apiVersion: number;
+  version: string;
+  ready: boolean;
+  api: KanaderuApi | null;
+  register(mod: KanaderuMod): void;
+  unregister(id: string): void;
+  setEnabled(id: string, enabled: boolean): void;
+  list(): Array<{ id: string; name: string; enabled: boolean; loaded: boolean; core: boolean; bundled: boolean }>;
 };

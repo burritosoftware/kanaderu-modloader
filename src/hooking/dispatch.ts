@@ -5,6 +5,7 @@
  * continues to the next handler, then the original game function.
  */
 
+import { log } from "../modloader/log.ts";
 import {
   currentAddRow,
   currentAudioFresh,
@@ -23,6 +24,8 @@ import {
   currentResumeRun,
   currentSnap,
   currentI18nDom,
+  currentSongEnd,
+  currentSongGo,
   currentSongList,
   currentStart,
   currentTick,
@@ -44,6 +47,8 @@ import {
   replaceResumeRun,
   replaceSnap,
   replaceI18nDom,
+  replaceSongEnd,
+  replaceSongGo,
   replaceSongList,
   replaceStart,
   replaceTick,
@@ -71,6 +76,8 @@ export const HOOK_NAMES = [
   "label",
   "boardDone",
   "songList",
+  "songGo",
+  "songEnd",
   "i18nDom"
 ] as const;
 
@@ -97,6 +104,8 @@ export type HookFns = {
   label: () => unknown;
   boardDone: (i: number) => unknown;
   songList: (h?: number) => unknown;
+  songGo: (song: unknown) => unknown;
+  songEnd: () => unknown;
   i18nDom: () => void;
 };
 
@@ -107,7 +116,12 @@ export type HookHandler<K extends HookName> = (
 
 type AnyFn = (...args: never[]) => unknown;
 
-const handlers: { [K in HookName]: Array<HookHandler<K>> } = {
+type HandlerEntry<K extends HookName> = {
+  owner: string;
+  handler: HookHandler<K>;
+};
+
+const handlers: { [K in HookName]: Array<HandlerEntry<K>> } = {
   plan: [],
   chart: [],
   addRow: [],
@@ -128,8 +142,16 @@ const handlers: { [K in HookName]: Array<HookHandler<K>> } = {
   label: [],
   boardDone: [],
   songList: [],
+  songGo: [],
+  songEnd: [],
   i18nDom: []
 };
+
+let currentOwner = "loader";
+
+export function setHookOwner(id: string): void {
+  currentOwner = id || "loader";
+}
 
 const originals: Partial<{ [K in HookName]: HookFns[K] }> = {};
 let installed = false;
@@ -137,18 +159,22 @@ let installed = false;
 function invoke<K extends HookName>(name: K, args: Parameters<HookFns[K]>): ReturnType<HookFns[K]> {
   const orig = originals[name] as HookFns[K] | undefined;
   const chain = handlers[name];
+  if (!chain.length) {
+    if (!orig) return undefined as ReturnType<HookFns[K]>;
+    return (orig as AnyFn)(...(args as never[])) as ReturnType<HookFns[K]>;
+  }
   const callAt = (index: number, callArgs: Parameters<HookFns[K]>): ReturnType<HookFns[K]> => {
     if (index >= chain.length) {
       if (!orig) return undefined as ReturnType<HookFns[K]>;
       return (orig as AnyFn)(...(callArgs as never[])) as ReturnType<HookFns[K]>;
     }
     const next = ((...nextArgs: Parameters<HookFns[K]>) => callAt(index + 1, nextArgs)) as HookFns[K];
-    return (chain[index] as HookHandler<K>)(next, ...callArgs);
+    return chain[index].handler(next, ...callArgs);
   };
   return callAt(0, args);
 }
 
-function wrapRequired<K extends Exclude<HookName, "songList" | "i18nDom">>(
+function wrapRequired<K extends Exclude<HookName, "songList" | "songGo" | "songEnd" | "i18nDom">>(
   name: K,
   read: () => HookFns[K],
   write: (fn: HookFns[K]) => void
@@ -184,26 +210,64 @@ export function installDispatcher(): void {
   if (songListFn) {
     originals.songList = songListFn;
     replaceSongList((h) => invoke("songList", [h]));
+  } else {
+    log.warn("songList is missing; song-mode hooks are unavailable");
+  }
+
+  const songGoFn = currentSongGo();
+  if (songGoFn) {
+    originals.songGo = songGoFn;
+    replaceSongGo((song) => invoke("songGo", [song]));
+  } else {
+    log.warn("songGo is missing; song-mode starts are unavailable");
+  }
+
+  const songEndFn = currentSongEnd();
+  if (songEndFn) {
+    originals.songEnd = songEndFn;
+    replaceSongEnd(() => invoke("songEnd", []));
+  } else {
+    log.warn("songEnd is missing; song-mode results are unavailable");
   }
 
   const i18nDomFn = currentI18nDom();
   if (i18nDomFn) {
     originals.i18nDom = i18nDomFn;
     replaceI18nDom(() => invoke("i18nDom", []));
+  } else {
+    log.warn("i18nDom is missing; translated labels will not refresh");
   }
 
   installed = true;
 }
 
-export function hook<K extends HookName>(name: K, handler: HookHandler<K>): void {
-  handlers[name].push(handler);
+export function hook<K extends HookName>(name: K, handler: HookHandler<K>, owner = currentOwner): () => void {
+  if (!(HOOK_NAMES as readonly string[]).includes(name)) {
+    throw new Error("Unknown hook: " + String(name));
+  }
+  const entry: HandlerEntry<K> = { owner, handler };
+  handlers[name].push(entry);
+  return () => {
+    const list = handlers[name];
+    const index = list.indexOf(entry);
+    if (index >= 0) list.splice(index, 1);
+  };
+}
+
+export function unhookOwner(owner: string): void {
+  for (const name of HOOK_NAMES) {
+    const list = handlers[name] as Array<HandlerEntry<typeof name>>;
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i].owner === owner) list.splice(i, 1);
+    }
+  }
 }
 
 export function original<K extends HookName>(name: K): HookFns[K] | undefined {
   return originals[name];
 }
 
-const liveFns: { [K in Exclude<HookName, "songList" | "i18nDom">]: () => HookFns[K] } = {
+const liveFns: { [K in Exclude<HookName, "songList" | "songGo" | "songEnd" | "i18nDom">]: () => HookFns[K] } = {
   plan: currentPlan,
   chart: currentChart,
   addRow: currentAddRow,
@@ -230,12 +294,20 @@ export function current<K extends HookName>(name: K): HookFns[K] | undefined {
     const live = currentSongList();
     return (live || originals.songList) as HookFns[K] | undefined;
   }
+  if (name === "songGo") {
+    const live = currentSongGo();
+    return (live || originals.songGo) as HookFns[K] | undefined;
+  }
+  if (name === "songEnd") {
+    const live = currentSongEnd();
+    return (live || originals.songEnd) as HookFns[K] | undefined;
+  }
   if (name === "i18nDom") {
     const live = currentI18nDom();
     return (live || originals.i18nDom) as HookFns[K] | undefined;
   }
   try {
-    return liveFns[name as Exclude<HookName, "songList" | "i18nDom">]() as HookFns[K];
+    return liveFns[name as Exclude<HookName, "songList" | "songGo" | "songEnd" | "i18nDom">]() as HookFns[K];
   } catch {
     return originals[name];
   }

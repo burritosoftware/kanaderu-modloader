@@ -2,6 +2,7 @@ import {
   getAc,
   getBusMus
 } from "../../../hooking/api.ts";
+import { log } from "../log.ts";
 import { captured, state } from "./state.ts";
 import { refreshLastBoard } from "./spawn.ts";
 import { nowSafe } from "./clock.ts";
@@ -24,7 +25,9 @@ function wrapAudioContext(name: "AudioContext" | "webkitAudioContext"): void {
   } as unknown as AudioCtor;
   Wrapped.prototype = Orig.prototype;
   Wrapped.__adofaiWrapped = true;
-  try { (window as unknown as Record<string, unknown>)[name] = Wrapped; } catch { /* ignore */ }
+  try { (window as unknown as Record<string, unknown>)[name] = Wrapped; } catch (err) {
+    log.warn("Could not wrap", name, err);
+  }
 }
 
 export function gameAc(): AudioContext | null {
@@ -56,7 +59,10 @@ export function startSong(ts: number): void {
       decodeSong().then(() => {
         state.decoding = false;
         startSong(nowSafe());
-      }).catch(() => { state.decoding = false; });
+      }).catch((err) => {
+        state.decoding = false;
+        log.error("Could not decode song during playback", err);
+      });
     }
     return;
   }

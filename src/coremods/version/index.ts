@@ -35,17 +35,27 @@ function applyVersionLabels(): void {
   applyTitleSuffix();
 }
 
+function removeVersionLabels(): void {
+  document.getElementById(SMALL_ID)?.remove();
+  document.title = (document.title || "").replace(TITLE_SUFFIX, "");
+  const titleDiv = document.querySelector("div.title");
+  if (titleDiv) titleDiv.textContent = (titleDiv.textContent || "").replace(TITLE_SUFFIX, "");
+}
+
 export const versionMod: KanaderuMod = {
   id: "version",
-  setup(api) {
+  name: "Version label",
+  core: true,
+  load(api) {
     if (api.original("i18nDom")) {
       api.hook("i18nDom", (next) => {
         next();
         applyVersionLabels();
       });
     }
-  },
-  afterReady() {
     applyVersionLabels();
+  },
+  unload() {
+    removeVersionLabels();
   }
 };

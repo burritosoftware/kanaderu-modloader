@@ -12,6 +12,20 @@ const collected = spawnSync(process.execPath, [path.join(root, "scripts/collect-
 if (collected.status !== 0) process.exit(collected.status ?? 1);
 const metaSrc = readFileSync(path.join(root, "src/meta.ts"), "utf8");
 
+const PAGE_BINDINGS = [
+  "tick",
+  "start",
+  "SONG",
+  "songH",
+  "fresh",
+  "songLast",
+  "plan",
+  "chart",
+  "mode",
+  "notes",
+  "t0"
+];
+
 function metaField(name) {
   const match = metaSrc.match(new RegExp(name + ":\\s*\"([^\"]+)\""));
   if (!match) throw new Error("Missing meta field " + name);
@@ -24,63 +38,85 @@ function metaMatches() {
   return [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
 }
 
-function userscriptHeader() {
+function metaGrants() {
+  const block = metaSrc.match(/grants:\s*\[([\s\S]*?)\]/);
+  if (!block) throw new Error("Missing meta grants");
+  return [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+}
+
+function userscriptHeader(minify) {
+  const downloadUrl = metaField(minify ? "downloadUrlMin" : "downloadUrl");
   return [
     "// ==UserScript==",
     `// @name         ${metaField("name")}`,
     `// @namespace    ${metaField("namespace")}`,
     `// @version      ${metaField("version")}`,
     `// @description  ${metaField("description")}`,
+    `// @downloadURL  ${downloadUrl}`,
+    `// @updateURL    ${downloadUrl}`,
     ...metaMatches().map((match) => `// @match        ${match}`),
     `// @run-at       ${metaField("runAt")}`,
-    `// @grant        ${metaField("grant")}`,
+    ...metaGrants().map((grant) => `// @grant        ${grant}`),
     "// ==/UserScript==",
     ""
   ].join("\n");
 }
 
-const shared = {
-  bundle: true,
-  minify: false,
-  keepNames: true,
-  target: "es2020",
-  legalComments: "none",
-  logLevel: "info"
-};
-
-const page = await esbuild.build({
-  ...shared,
-  entryPoints: [path.join(root, "src/page/main.ts")],
-  format: "iife",
-  write: false,
-  platform: "browser"
-});
-
-const pageSource = page.outputFiles[0].text;
-if (!pageSource.includes("tick") || !pageSource.includes("SONG")) {
-  throw new Error("Page bundle lost required Kanaderu binding names");
+function assertPageBindings(pageSource) {
+  const missing = PAGE_BINDINGS.filter((name) => !new RegExp("\\b" + name + "\\b").test(pageSource));
+  if (missing.length) {
+    throw new Error("Page bundle lost required Kanaderu binding names: " + missing.join(", "));
+  }
 }
 
-const loader = await esbuild.build({
-  ...shared,
-  entryPoints: [path.join(root, "src/loader/index.ts")],
-  format: "iife",
-  write: false,
-  platform: "browser",
-  define: {
-    __PAGE_SOURCE__: JSON.stringify(pageSource)
-  }
-});
+async function buildVariant(minify) {
+  const shared = {
+    bundle: true,
+    minify,
+    keepNames: !minify,
+    target: "es2020",
+    legalComments: "none",
+    logLevel: "info"
+  };
 
-mkdirSync(path.join(root, "dist"), { recursive: true });
-writeFileSync(path.join(root, "dist/page.js"), pageSource);
-writeFileSync(path.join(root, "dist/loader.js"), loader.outputFiles[0].text);
-writeFileSync(
-  path.join(root, "kanaderu-modloader.user.js"),
-  userscriptHeader() + loader.outputFiles[0].text
-);
+  const page = await esbuild.build({
+    ...shared,
+    entryPoints: [path.join(root, "src/page/main.ts")],
+    format: "iife",
+    write: false,
+    platform: "browser"
+  });
 
-console.log("built kanaderu-modloader.user.js", {
-  pageBytes: pageSource.length,
-  userscriptBytes: userscriptHeader().length + loader.outputFiles[0].text.length
-});
+  const pageSource = page.outputFiles[0].text;
+  assertPageBindings(pageSource);
+
+  const loader = await esbuild.build({
+    ...shared,
+    entryPoints: [path.join(root, "src/loader/index.ts")],
+    format: "iife",
+    write: false,
+    platform: "browser",
+    define: {
+      __PAGE_SOURCE__: JSON.stringify(pageSource)
+    }
+  });
+
+  const pageFile = minify ? "dist/page.min.js" : "dist/page.js";
+  const loaderFile = minify ? "dist/loader.min.js" : "dist/loader.js";
+  const userscriptFile = minify ? "kanaderu-modloader.min.user.js" : "kanaderu-modloader.user.js";
+  const userscript = userscriptHeader(minify) + loader.outputFiles[0].text;
+
+  mkdirSync(path.join(root, "dist"), { recursive: true });
+  writeFileSync(path.join(root, pageFile), pageSource);
+  writeFileSync(path.join(root, loaderFile), loader.outputFiles[0].text);
+  writeFileSync(path.join(root, userscriptFile), userscript);
+
+  console.log("built " + userscriptFile, {
+    minify,
+    pageBytes: pageSource.length,
+    userscriptBytes: userscript.length
+  });
+}
+
+await buildVariant(false);
+await buildVariant(true);

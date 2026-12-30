@@ -1,30 +1,126 @@
 # Kanaderu Modloader
 
-Userscript that injects a Kanaderu modloader and ships the ADOFAI custom chart importer as the main bundled mod. The game runs at `https://sbcg.succi-brand.com/games/kanaderu/` and the parent page `https://sbcg.succi-brand.com/kanaderu/`.
+Userscript that injects a Kanaderu modloader. The all-in-one build ships the version label, the ADOFAI custom chart importer, the custom chart song loader, and the QOL mod. The same mod contract can also be loaded later from a separate userscript. The game runs at `https://sbcg.succi-brand.com/games/kanaderu/` and the parent page `https://sbcg.succi-brand.com/kanaderu/`.
 
-Source lives in `src/`. `npm run build` writes the installable [`kanaderu-modloader.user.js`](kanaderu-modloader.user.js). Edit TypeScript modules, then rebuild. Do not hand-edit the generated userscript.
+Source lives in `src/`. `npm run build` writes both installable userscripts: the unminified [`kanaderu-modloader.user.js`](kanaderu-modloader.user.js) and the minified [`kanaderu-modloader.min.user.js`](kanaderu-modloader.min.user.js). `npm run build:min` runs the same dual build. Every rebuild must write both files so they stay in sync. Edit TypeScript modules, then rebuild. Do not hand-edit the generated userscripts. Each userscript header includes `@downloadURL` and `@updateURL` pointing at its matching GitHub raw file on `master`.
 
 ## Project layout
 
-- `src/meta.ts` — userscript name, version, and match URLs
-- `src/loader/index.ts` — Tampermonkey wrapper, game-path inject, parent-page iframe watch
+- `src/meta.ts` — userscript name, version, match URLs, GM grants, and GitHub `@downloadURL` / `@updateURL` values for the min and non-min files
+- `src/loader/index.ts` — userscript wrapper, game-path inject, parent-page iframe watch, manager menu toggles
 - `src/page/main.ts` — page entry that boots the modloader
-- `src/modloader/` — game-ready boot, static mod registry, and mod contract
+- `src/modloader/` — boot, dual register path, load/unload, enable flags, and the public `window.__kanaderu` API
 - `src/hooking/` — the only modules that name Kanaderu identifiers, plus the wrap/chain API mods use
+- `src/ui/` — Kanaderu UI library. Clone existing game nodes. Do not invent overlay chrome
 - `src/coremods/version/` — core version label: title-screen small `Modloader vx.x.x` and ` · Modloader vx.x.x` on `document.title` and `div.title`
-- `src/coremods/adofai/` — core ADOFAI importer: chart parse/timeline/zip, hooks, runtime, panel, song list, and debug API
-- `mods/` — gitignored custom-mod repo. Each `mods/<id>/index.ts` exports `const mod`. These are discovered at build time and compiled into the same userscript.
+- `src/coremods/adofai/` — ADOFAI importer: chart parse/timeline/zip, IndexedDB persistence, import dialog, and the `adofai` service
+- `src/coremods/custom/` — custom chart song loader: song-list row, song-mode start/playback, and custom-run hooks. It reads the imported chart from the ADOFAI mod
+- `src/coremods/qol/` — QOL mod: no-fail, autoplay, combo counter, SFX mutes, scrubber, and scroll speed. Combo counter is on by default. QOL settings persist in `kanaderu-qol`. No Fail and Autoplay apply only while a custom chart is playing
+- `mods/` — gitignored custom-mod repo. Each `mods/<id>/index.ts` exports `const mod`. These are discovered at build time and compiled into the same userscript
 
-Core mods and custom mods must import `src/hooking/api.ts`. They must not assign page functions such as `tick` or `start`.
+Core mods and custom mods receive the public API in `load(api)`. They must not assign page functions such as `tick` or `start`. External userscripts use the same API through `window.__kanaderu`.
+
+## Public API
+
+After the page IIFE boots, the game window exposes:
+
+- `window.__kanaderu.apiVersion` — currently `1`
+- `window.__kanaderu.version` — loader version
+- `window.__kanaderu.ready`
+- `window.__kanaderu.api` — hooking helpers plus `ui`, `provide`, `use`, and `unhookAll`
+- `window.__kanaderu.register(mod)` / `unregister(id)` / `setEnabled(id, on)` / `list()`
+
+`api.hook(name, handler)` adds a handler owned by the loading mod and returns an unhook function. Disabling or unloading a mod also calls `unhookOwner` for that id.
+
+The loader logs startup, hook install, mod load/unload, enable/disable, and failures with `[Kanaderu]` and `console.info` / `console.warn` / `console.error`. The ADOFAI importer logs chart/song load, restore, clear, custom start, and failures with `[Kanaderu:adofai]`. The custom chart loader uses the same `[Kanaderu:adofai]` prefix for custom start and playback failures. Do not add tick-level or other routine logs.
+
+`api.ui` clones Kanaderu nodes:
+
+- `cloneSongButton(id)` from a stock `#sgl .sg`
+- `insertSongButton(button)` at the top of `#sgl`
+- `cloneDialog(id, title)` from `#ask.box`
+- `cloneButton(label, id)` from a dialog `.bt` button
+- `cloneFooterButton(label, id)` from `#calb`
+- `insertFooterButton(button)` at the leftmost of `.foot`, with the game's 10px gap
+- `cloneSwitch(id, label, checked)` from `#edl`
+- `hiddenFileInput`, `rangeInput`, and `numberInput` only because Kanaderu has no such widgets
+
+Mods must not ship a second stylesheet or recreate song rows, dialogs, or switches from scratch. File inputs stay hidden and open from a cloned button.
+
+`api.provide(service)` publishes a service under the current mod id. `api.use("adofai")` reads it. The ADOFAI service exposes `chart()`, `active()`, `seekTo()`, `songChartTime()`, `scrubMax()`, `startAt()`, `scrollPct()`, `setScrollPct()`, `now()`, and `onChange()`.
+
+If a userscript starts before the loader, push the mod onto `window.__kanaderuPending` on the game window, or onto the parent window so the loader can copy it into the iframe.
+
+## Mod contract
+
+```ts
+export const mod = {
+  id: "example",
+  name: "Example",
+  version: "1.0.0",
+  prepare() {},
+  load(api) {
+    api.hook("tick", (next, dt) => next(dt));
+  },
+  unload() {}
+};
+```
+
+- `id` must be unique. Duplicate ids are ignored
+- `prepare` runs before the game is ready, and only for enabled bundled mods
+- `load(api)` runs after the dispatcher is installed
+- `unload()` must remove UI, stop playback side effects, and drop services. Hooks owned by the mod are removed by the loader
+- `core: true` mods cannot be toggled. The version label and the custom chart loader are core
+- A compiled-in mod and an external userscript with the same `id` cannot both load. The first registration wins
 
 ## Adding a compiled-in mod
 
 Core mods live in `src/coremods/` and are listed in `src/coremods/index.ts`. Custom mods live in the gitignored `mods/` folder.
 
-1. Add `mods/<id>/index.ts` with `export const mod` implementing `KanaderuMod` (`id`, `setup(api)`, optional `prepare` and `afterReady`).
-2. Rebuild. `scripts/collect-mods.mjs` discovers custom mods, and the page IIFE includes the modloader, hooking library, core mods, and every custom mod.
+1. Add `mods/<id>/index.ts` with `export const mod` implementing `KanaderuMod`.
+2. Rebuild with `npm run build`. That writes both the minified and unminified userscripts. `scripts/collect-mods.mjs` discovers custom mods, and the page IIFE includes the modloader, hooking library, UI library, core mods, and every custom mod.
 
 If the new mod needs a Kanaderu function the hooking library does not wrap yet, add that wrap in `src/hooking/` first.
+
+## Adding an external userscript mod
+
+Match the same two Kanaderu URLs. Use `@grant none`. Wait for the game window, then register:
+
+```js
+function gameWindow() {
+  if (/\/games\/kanaderu\/?/.test(location.pathname)) return window;
+  const frame = document.querySelector("#frame iframe, iframe[src*='kanaderu']");
+  return frame && frame.contentWindow;
+}
+
+function register() {
+  const win = gameWindow();
+  if (!win) return setTimeout(register, 50);
+  const mod = {
+    id: "example",
+    name: "Example",
+    load(api) {
+      api.hook("tick", (next, dt) => next(dt));
+    },
+    unload() {}
+  };
+  if (win.__kanaderu) win.__kanaderu.register(mod);
+  else {
+    win.__kanaderuPending = win.__kanaderuPending || [];
+    win.__kanaderuPending.push(mod);
+  }
+}
+
+register();
+```
+
+The all-in-one userscript already contains the official mods. An external copy of `adofai`, `custom`, or `qol` is ignored if that id is already registered.
+
+## Manager toggles
+
+The loader userscript grants `GM_registerMenuCommand`, `GM_unregisterMenuCommand`, `GM_getValue`, `GM_setValue`, and `unsafeWindow`. The Tampermonkey / Violentmonkey / Greasemonkey menu lists every mod. Toggleable mods show Enable/Disable. Required mods stay listed as `Name (required)` and cannot be turned off. Flags persist in `kanaderu-disabled-mods`. The page IIFE also mirrors them to `localStorage` and `window.__kanaderuDisabled`.
+
+Disabling ADOFAI during a custom run returns to the title. Disabling QOL leaves custom chart playback intact.
 
 ## Chart timing
 
@@ -40,35 +136,40 @@ If the new mod needs a Kanaderu function the hooking library does not wrap yet, 
 
 - Kanaderu bent nails stop the track until the nail is pulled. Custom holds freeze scroll from the hold start through the release, then the track resumes from that frozen place. Song time keeps moving during the hold, so nail positions and board scroll use visual time: song time minus every hold already spent.
 - Seek must set the game clock so `now()` equals the requested song time, including audio latency. Starting the song from a lagging clock leaves the music ahead of the chart.
-- Custom runs must stay marked debug, and picture stages must stay within the game's last picture. Boards past the vanilla stage count otherwise finish or freeze the run.
+- Custom runs must stay marked debug. Song mode already hides the building pictures, so custom playback no longer drives Main-mode picture stages.
 - Song files are `.ogg` or `.wav`.
-- Song mode lists a custom chart at the top of `#sgl`. The button shows the chart song title and artist, with `Custom` instead of stars. Starting it uses the chosen Normal or Hard difficulty.
-- A custom song-mode run must clear `SONG` before `start`. Leaving `SONG` set keeps the stock tune, song BPM, song board limit, and `songEnd`. Choosing a stock song must leave the imported chart inactive.
+- Song mode lists a custom chart at the top of `#sgl`. The button shows the chart song title and artist, with `Custom` instead of stars. `Custom` uses the page serif stack, not the stock `em` sans-serif. Starting it uses the chosen Normal, Hard, or Nightmare difficulty.
+- A custom chart starts through the song-mode path: hide `#sgb`, set `SONG` to a synthetic song with a unique id, add `body.song`, set `fresh=false`, then `start(songH)`. Native `songGo` looks the id up in `SONGS`, so the custom loader hooks `songGo` and starts the imported chart itself. Again after the result screen also calls `songGo(songLast)`.
+- While `SONG` is set, `boardDone` returns immediately, `picStep` hides the building pictures, and `body.song` hides `#pt`. Custom playback still replaces `plan`, `chart`, `grow`, `drum`, and board scroll so the imported nails and song play. Custom runs end with `songEnd`, not Main-mode `finish`.
+- Choosing a stock song, or starting Main mode, must leave the imported chart inactive. Stock `songGo` must still run for real `SONGS` ids.
+- No Fail and Autoplay apply only while the custom chart is active. Native Main mode and stock Song mode keep vanilla fail and hit rules.
+- Loaded chart and song bytes persist in IndexedDB `kanaderu-adofai` until Clear.
+- Import controls live in a cloned `#ask` dialog opened from an `ADOFAI` footer button. The custom chart still appears at the top of `#sgl`. QOL controls live in a cloned `#ask` dialog opened from a footer button inserted at the left of `.foot`. The combo counter sits under `#ms` and is on by default. QOL settings persist in localStorage `kanaderu-qol`.
 
 ## Site updates
 
-Kanaderu is one inline classic script plus Three.js. The modloader injects another classic script into the game document so it can read and rewrite page-scope bindings. There is no stable public API beyond `window.__k`.
+Kanaderu is one inline classic script plus Three.js. The modloader injects another classic script into the game document so it can read and rewrite page-scope bindings. The stable public API is `window.__kanaderu`. `window.__k` remains the game debug object.
 
-When the website changes, repair the hooking library first. Leave `src/coremods/adofai/` alone unless chart conversion or importer behavior itself is wrong.
+When the website changes, repair the hooking library first. Leave `src/coremods/adofai/` alone unless chart conversion or importer behavior itself is wrong. Leave `src/coremods/custom/` alone unless custom song-mode start or playback itself is wrong. Repair `src/ui/` if Kanaderu dialog, song-button, or switch markup changed.
 
 1. Fetch `https://sbcg.succi-brand.com/games/kanaderu/` and extract the largest inline script. The shell page `https://sbcg.succi-brand.com/kanaderu/` only hosts the iframe.
 2. Confirm injection still works: no CSP that blocks inline script, same-origin iframe, `window.__k` present, and `typeof tick === "function"` in the game document.
 3. Diff the catalog below against the live script. For each name, record whether it is a `function` declaration, a `let`, or a `const`.
 4. Probe from the game page with bare identifiers, not `window.*`. `let` bindings such as `SONG`, `songH`, `mode`, `notes`, and `t0` are not `window` properties. `window.SONG` is the wrong lookup. Function declarations such as `tick` and `start` are assignable. `const latency` and `const beatOf` can be called, not replaced.
-5. Re-read every function the hooking library wraps. A signature or side-effect change matters even when the name stays the same. Song mode is the template: `songGo` sets `SONG` and calls `start(songH)`. While `SONG` is set, `plan`, `bpmOf`, `drum`, `endI`, `tick`, and `boardDone` follow the stock song.
-6. Re-check DOM used by the UI controllers: `#sgl`, `#sgb`, `#sgs`, song button class `sg`, body `data-m` and `song`, title heading `#ttl`, subtitle `#tts`, overlay `div.title`, parent iframe `#frame iframe, iframe[src*='kanaderu']`. The version mod re-applies its labels after `i18nDom()`.
+5. Re-read every function the hooking library wraps. A signature or side-effect change matters even when the name stays the same. Song mode is the template: `songGo` sets `SONG` and calls `start(songH)`. While `SONG` is set, `plan`, `bpmOf`, `drum`, `endI`, `tick`, and `boardDone` follow the stock song. Custom charts keep `SONG` set for that song-mode path, then override playback hooks.
+6. Re-check DOM used by the UI library and controllers: `#sgl`, `#sgb`, `#sgs`, song button class `sg`, `#ask`, `#edl`, `#sgx`, `#calb`, `.foot`, body `data-m` and `song`, title heading `#ttl`, subtitle `#tts`, overlay `div.title`, parent iframe `#frame iframe, iframe[src*='kanaderu']`. The version mod re-applies its labels after `i18nDom()`.
 7. Re-measure clock assumptions if sync breaks: `now()` subtracts `latency()`, start lead is `LEAD` plus `LEADB` beats, `audioFresh()` recreates the AudioContext, and seek must set `t0 = ac.currentTime - ts - latency()`.
-8. Change `src/hooking/bindings.ts`, `src/hooking/dispatch.ts`, and the ADOFAI song-list or panel selectors if those DOM ids changed. Rebuild with `npm run build`.
-9. Run `npm test`, then browser-check a custom Main start, a custom Song-mode start on Normal and Hard, and a stock song.
+8. Change `src/hooking/bindings.ts`, `src/hooking/dispatch.ts`, `src/hooking/dom.ts`, and `src/ui/` if those DOM ids changed. Rebuild with `npm run build`. That command must write both the minified and unminified userscripts.
+9. Run `npm test`, then browser-check Main mode with a chart loaded, a custom Song-mode start on Normal and Hard with no building visuals, a stock song, persistence across refresh, No Fail and Autoplay only during the custom run, and manager toggles.
 10. Treat `window.__k.start` as the original unhooked start. Tests that need the mod must call the hooked global `start()`.
 
-The page bundle must stay an unminified classic IIFE. Module scope and renamed identifiers cannot assign page `let`s or replace page functions. The loader injects that bundle as `script.textContent`.
+The default page bundle must stay an unminified classic IIFE. Module scope and renamed identifiers cannot assign page `let`s or replace page functions. The loader injects that bundle as `script.textContent`. The minified export may compress that IIFE, but Kanaderu binding names such as `tick`, `SONG`, `fresh`, and `songLast` must stay intact.
 
 ### Binding catalog
 
-Hooked functions: `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `i18nDom`.
+Hooked functions: `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `i18nDom`.
 
-Mutated or read `let`s: `mode`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `SONG`, `songH`, `lines`, `hams`, `busMus`, `cal`, `pic`.
+Mutated or read `let`s: `mode`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `streak`, `SONG`, `songH`, `songLast`, `fresh`, `lines`, `hams`, `busMus`, `cal`, `pic`.
 
 Read-only consts and helpers: `now`, `latency`, `bpmOf`, `beatOf`, `freeRow`, `drive`, `pullOn`, `easy`, `poseHammer`, `heldOff`, `scBoard`, `picGo`, `picReset`, `setBack`, `placeSky`, `nsOf`, `rnd`, `dent`, `songRk`, `SPB`, `MD`, `BB`, `LASTP`, `TOP`, `THREE`, `nailG`, `NT`, `MN`, `MH`, `OLDN`, `OLD`, `FAT`, `dbg`. The HUD refresh is the page `ui` function. `window.__k` is the debug object.
 
@@ -78,6 +179,7 @@ SFX keys: nail `t`/`k`/`g`, `tk`, `gu`, `pon`, `pf`; hammer `dent`, `crack`, `be
 
 - Run `npm test` or `node test/timeline.test.mjs`.
 - Local Camellia and yararara chart packs live in `charts/`. That folder is gitignored.
-- The OFNR chart used for hold and WAV checks lives at `/Users/zyjay/Downloads/Once Forgotten, Nothing Remains/ofnr.adofai` with `OnceForgottenNothingRemains.wav`.
+- The OFNR chart used for hold and WAV checks lives at `/Users/username/Downloads/Once Forgotten, Nothing Remains/ofnr.adofai` with `OnceForgottenNothingRemains.wav`.
 - Mute all SFX before playback tests. The song should stay audible.
 - Check the section around 8:40 on OFNR: hold floor 10831 releases at the same instant as floor 10834, and that release tile must not also be a nail.
+- `window.__adofaiMod` remains a debug helper for chart load, seek, and QOL setters.

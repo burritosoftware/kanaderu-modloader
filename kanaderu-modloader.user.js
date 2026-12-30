@@ -1,12 +1,18 @@
 // ==UserScript==
 // @name         Kanaderu Modloader
 // @namespace    kanaderu-modloader
-// @version      1.8.3
-// @description  Modloader for Kanaderu. Bundled: ADOFAI Importer Mod
+// @version      2.0.0
+// @description  Modloader for Kanaderu. Bundled: ADOFAI Importer and QOL mods
+// @downloadURL  https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js
+// @updateURL    https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js
 // @match        https://sbcg.succi-brand.com/games/kanaderu/*
 // @match        https://sbcg.succi-brand.com/kanaderu/*
 // @run-at       document-idle
-// @grant        none
+// @grant        GM_registerMenuCommand
+// @grant        GM_unregisterMenuCommand
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        unsafeWindow
 // ==/UserScript==
 "use strict";
 (() => {
@@ -19,21 +25,69 @@
     songList: "sgl",
     songDifficulty: "sgs",
     songButtonClass: "sg",
+    pauseDialog: "ask",
+    endlessSwitch: "edl",
+    titleMenu: "menu",
+    footer: ".foot",
     parentFrame: "#frame iframe, iframe[src*='kanaderu']"
   };
 
+  // src/modloader/log.ts
+  var PREFIX = "[Kanaderu]";
+  var log = {
+    info(...args) {
+      console.info(PREFIX, ...args);
+    },
+    warn(...args) {
+      console.warn(PREFIX, ...args);
+    },
+    error(...args) {
+      console.error(PREFIX, ...args);
+    }
+  };
+
   // src/loader/index.ts
+  var DISABLED_KEY = "kanaderu-disabled-mods";
   (function() {
     "use strict";
-    if (window.__kanaderuModLoader || window.__kanaderuAdoFaiLoader) return;
-    window.__kanaderuModLoader = true;
-    window.__kanaderuAdoFaiLoader = true;
-    function injectInto(doc) {
+    const pageWin = typeof unsafeWindow !== "undefined" && unsafeWindow ? unsafeWindow : window;
+    if (pageWin.__kanaderuModLoader || pageWin.__kanaderuAdoFaiLoader) {
+      log.warn("Userscript already active on this page");
+      return;
+    }
+    pageWin.__kanaderuModLoader = true;
+    pageWin.__kanaderuAdoFaiLoader = true;
+    function gmGetDisabled() {
+      try {
+        if (typeof GM_getValue === "function") {
+          const value = GM_getValue(DISABLED_KEY, []);
+          if (Array.isArray(value)) return value.filter((id) => typeof id === "string");
+          if (typeof value === "string") {
+            const parsed = JSON.parse(value);
+            return Array.isArray(parsed) ? parsed : [];
+          }
+        }
+      } catch (err) {
+        log.warn("Could not read manager disabled-mod flags", err);
+      }
+      return [];
+    }
+    __name(gmGetDisabled, "gmGetDisabled");
+    function gmSetDisabled(ids) {
+      try {
+        if (typeof GM_setValue === "function") GM_setValue(DISABLED_KEY, ids);
+      } catch (err) {
+        log.warn("Could not persist manager disabled-mod flags", err);
+      }
+    }
+    __name(gmSetDisabled, "gmSetDisabled");
+    function injectInto(doc, win) {
+      win.__kanaderuDisabled = gmGetDisabled();
       const script = doc.createElement("script");
       script.textContent = `"use strict";
 (() => {
   var __defProp = Object.defineProperty;
-  var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+  var __name = (target, value2) => __defProp(target, "name", { value: value2, configurable: true });
 
   // src/hooking/dom.ts
   var GAME_DOM = {
@@ -41,6 +95,10 @@
     songList: "sgl",
     songDifficulty: "sgs",
     songButtonClass: "sg",
+    pauseDialog: "ask",
+    endlessSwitch: "edl",
+    titleMenu: "menu",
+    footer: ".foot",
     parentFrame: "#frame iframe, iframe[src*='kanaderu']"
   };
 
@@ -93,32 +151,32 @@
     }
   }
   __name(getMode, "getMode");
-  function setMode(value) {
-    mode = value;
+  function setMode(value2) {
+    mode = value2;
   }
   __name(setMode, "setMode");
   function getNotes() {
     return notes;
   }
   __name(getNotes, "getNotes");
-  function setNotes(value) {
-    notes = value;
+  function setNotes(value2) {
+    notes = value2;
   }
   __name(setNotes, "setNotes");
   function getBoards() {
     return boards;
   }
   __name(getBoards, "getBoards");
-  function setBoards(value) {
-    boards = value;
+  function setBoards(value2) {
+    boards = value2;
   }
   __name(setBoards, "setBoards");
   function getNextB() {
     return nextB;
   }
   __name(getNextB, "getNextB");
-  function setNextB(value) {
-    nextB = value;
+  function setNextB(value2) {
+    nextB = value2;
   }
   __name(setNextB, "setNextB");
   function getLines() {
@@ -141,24 +199,24 @@
     }
   }
   __name(getAc, "getAc");
-  function setT0(value) {
-    t0 = value;
+  function setT0(value2) {
+    t0 = value2;
   }
   __name(setT0, "setT0");
-  function setSimT(value) {
-    simT = value;
+  function setSimT(value2) {
+    simT = value2;
   }
   __name(setSimT, "setSimT");
-  function setClkA(value) {
-    clkA = value;
+  function setClkA(value2) {
+    clkA = value2;
   }
   __name(setClkA, "setClkA");
-  function setClkP(value) {
-    clkP = value;
+  function setClkP(value2) {
+    clkP = value2;
   }
   __name(setClkP, "setClkP");
-  function setLatV(value) {
-    latV = value;
+  function setLatV(value2) {
+    latV = value2;
   }
   __name(setLatV, "setLatV");
   function getPz() {
@@ -169,16 +227,16 @@
     }
   }
   __name(getPz, "getPz");
-  function setPz(value) {
-    pz = value;
+  function setPz(value2) {
+    pz = value2;
   }
   __name(setPz, "setPz");
   function getMade() {
     return made;
   }
   __name(getMade, "getMade");
-  function setMade(value) {
-    made = value;
+  function setMade(value2) {
+    made = value2;
   }
   __name(setMade, "setMade");
   function getTm() {
@@ -189,14 +247,22 @@
     }
   }
   __name(getTm, "getTm");
-  function setPopAt(value) {
-    popAt = value;
+  function setPopAt(value2) {
+    popAt = value2;
   }
   __name(setPopAt, "setPopAt");
-  function setCur(value) {
-    cur = value;
+  function setCur(value2) {
+    cur = value2;
   }
   __name(setCur, "setCur");
+  function getStreak() {
+    try {
+      return typeof streak === "number" ? streak : 0;
+    } catch {
+      return 0;
+    }
+  }
+  __name(getStreak, "getStreak");
   function stockSongActive() {
     try {
       return typeof SONG !== "undefined" && !!SONG;
@@ -205,6 +271,47 @@
     }
   }
   __name(stockSongActive, "stockSongActive");
+  function getSong() {
+    try {
+      return SONG;
+    } catch {
+      return null;
+    }
+  }
+  __name(getSong, "getSong");
+  function setSong(value2) {
+    SONG = value2;
+  }
+  __name(setSong, "setSong");
+  function addSongClass() {
+    try {
+      document.body.classList.add("song");
+    } catch {
+    }
+  }
+  __name(addSongClass, "addSongClass");
+  function setFresh(value2) {
+    try {
+      fresh = value2;
+    } catch {
+    }
+  }
+  __name(setFresh, "setFresh");
+  function setSongLast(value2) {
+    try {
+      songLast = value2;
+    } catch {
+    }
+  }
+  __name(setSongLast, "setSongLast");
+  function hideSongBox() {
+    try {
+      const box = document.getElementById("sgb");
+      if (box) box.hidden = true;
+    } catch {
+    }
+  }
+  __name(hideSongBox, "hideSongBox");
   function clearStockSong() {
     try {
       SONG = null;
@@ -579,6 +686,38 @@
     songList = fn;
   }
   __name(replaceSongList, "replaceSongList");
+  function currentSongGo() {
+    try {
+      return typeof songGo === "function" ? songGo : null;
+    } catch {
+      return null;
+    }
+  }
+  __name(currentSongGo, "currentSongGo");
+  function replaceSongGo(fn) {
+    songGo = fn;
+  }
+  __name(replaceSongGo, "replaceSongGo");
+  function currentSongEnd() {
+    try {
+      return typeof songEnd === "function" ? songEnd : null;
+    } catch {
+      return null;
+    }
+  }
+  __name(currentSongEnd, "currentSongEnd");
+  function replaceSongEnd(fn) {
+    songEnd = fn;
+  }
+  __name(replaceSongEnd, "replaceSongEnd");
+  function callSongEnd() {
+    try {
+      return typeof songEnd === "function" ? songEnd() : void 0;
+    } catch {
+      return void 0;
+    }
+  }
+  __name(callSongEnd, "callSongEnd");
   function currentI18nDom() {
     try {
       return typeof i18nDom === "function" ? i18nDom : null;
@@ -619,8 +758,59 @@
     return label();
   }
   __name(callLabel, "callLabel");
+  function callToTitle() {
+    return toTitle();
+  }
+  __name(callToTitle, "callToTitle");
+  function callSongGo(song) {
+    try {
+      return typeof songGo === "function" ? songGo(song) : void 0;
+    } catch {
+      return void 0;
+    }
+  }
+  __name(callSongGo, "callSongGo");
+
+  // src/modloader/log.ts
+  var PREFIX = "[Kanaderu]";
+  var log = {
+    info(...args) {
+      console.info(PREFIX, ...args);
+    },
+    warn(...args) {
+      console.warn(PREFIX, ...args);
+    },
+    error(...args) {
+      console.error(PREFIX, ...args);
+    }
+  };
 
   // src/hooking/dispatch.ts
+  var HOOK_NAMES = [
+    "plan",
+    "chart",
+    "addRow",
+    "grow",
+    "tick",
+    "drum",
+    "start",
+    "buildRun",
+    "hurt",
+    "snap",
+    "finish",
+    "audioOn",
+    "audioFresh",
+    "pauseRun",
+    "resumeRun",
+    "hit",
+    "toTitle",
+    "label",
+    "boardDone",
+    "songList",
+    "songGo",
+    "songEnd",
+    "i18nDom"
+  ];
   var handlers = {
     plan: [],
     chart: [],
@@ -642,20 +832,31 @@
     label: [],
     boardDone: [],
     songList: [],
+    songGo: [],
+    songEnd: [],
     i18nDom: []
   };
+  var currentOwner = "loader";
+  function setHookOwner(id) {
+    currentOwner = id || "loader";
+  }
+  __name(setHookOwner, "setHookOwner");
   var originals = {};
   var installed = false;
   function invoke(name, args) {
     const orig = originals[name];
     const chain = handlers[name];
+    if (!chain.length) {
+      if (!orig) return void 0;
+      return orig(...args);
+    }
     const callAt = /* @__PURE__ */ __name((index, callArgs) => {
       if (index >= chain.length) {
         if (!orig) return void 0;
         return orig(...callArgs);
       }
       const next = /* @__PURE__ */ __name(((...nextArgs) => callAt(index + 1, nextArgs)), "next");
-      return chain[index](next, ...callArgs);
+      return chain[index].handler(next, ...callArgs);
     }, "callAt");
     return callAt(0, args);
   }
@@ -691,19 +892,55 @@
     if (songListFn) {
       originals.songList = songListFn;
       replaceSongList((h) => invoke("songList", [h]));
+    } else {
+      log.warn("songList is missing; song-mode hooks are unavailable");
+    }
+    const songGoFn = currentSongGo();
+    if (songGoFn) {
+      originals.songGo = songGoFn;
+      replaceSongGo((song) => invoke("songGo", [song]));
+    } else {
+      log.warn("songGo is missing; song-mode starts are unavailable");
+    }
+    const songEndFn = currentSongEnd();
+    if (songEndFn) {
+      originals.songEnd = songEndFn;
+      replaceSongEnd(() => invoke("songEnd", []));
+    } else {
+      log.warn("songEnd is missing; song-mode results are unavailable");
     }
     const i18nDomFn = currentI18nDom();
     if (i18nDomFn) {
       originals.i18nDom = i18nDomFn;
       replaceI18nDom(() => invoke("i18nDom", []));
+    } else {
+      log.warn("i18nDom is missing; translated labels will not refresh");
     }
     installed = true;
   }
   __name(installDispatcher, "installDispatcher");
-  function hook(name, handler) {
-    handlers[name].push(handler);
+  function hook(name, handler, owner = currentOwner) {
+    if (!HOOK_NAMES.includes(name)) {
+      throw new Error("Unknown hook: " + String(name));
+    }
+    const entry = { owner, handler };
+    handlers[name].push(entry);
+    return () => {
+      const list = handlers[name];
+      const index = list.indexOf(entry);
+      if (index >= 0) list.splice(index, 1);
+    };
   }
   __name(hook, "hook");
+  function unhookOwner(owner) {
+    for (const name of HOOK_NAMES) {
+      const list = handlers[name];
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i].owner === owner) list.splice(i, 1);
+      }
+    }
+  }
+  __name(unhookOwner, "unhookOwner");
   function original(name) {
     return originals[name];
   }
@@ -733,6 +970,14 @@
     if (name === "songList") {
       const live = currentSongList();
       return live || originals.songList;
+    }
+    if (name === "songGo") {
+      const live = currentSongGo();
+      return live || originals.songGo;
+    }
+    if (name === "songEnd") {
+      const live = currentSongEnd();
+      return live || originals.songEnd;
     }
     if (name === "i18nDom") {
       const live = currentI18nDom();
@@ -768,8 +1013,14 @@
     callRnd,
     callScBoard,
     callSetBack,
+    addSongClass,
+    callSongEnd,
+    callSongGo,
     callStart,
+    callToTitle,
     clearStockSong,
+    getSong,
+    hideSongBox,
     current,
     debugApi,
     gameHud,
@@ -797,6 +1048,7 @@
     getPz,
     getSongH,
     getSpb,
+    getStreak,
     getTm,
     hideSongRanking,
     hook,
@@ -820,10 +1072,301 @@
     setNotes,
     setPopAt,
     setPz,
+    setFresh,
     setSimT,
+    setSong,
+    setSongLast,
     setT0,
     stockSongActive,
-    three
+    three,
+    unhookOwner
+  };
+
+  // src/meta.ts
+  var META = {
+    name: "Kanaderu Modloader",
+    namespace: "kanaderu-modloader",
+    version: "2.0.0",
+    description: "Modloader for Kanaderu. Bundled: ADOFAI Importer and QOL mods",
+    matches: [
+      "https://sbcg.succi-brand.com/games/kanaderu/*",
+      "https://sbcg.succi-brand.com/kanaderu/*"
+    ],
+    runAt: "document-idle",
+    downloadUrl: "https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js",
+    downloadUrlMin: "https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.min.user.js",
+    grants: [
+      "GM_registerMenuCommand",
+      "GM_unregisterMenuCommand",
+      "GM_getValue",
+      "GM_setValue",
+      "unsafeWindow"
+    ]
+  };
+
+  // src/ui/index.ts
+  var PAGE_FONT = "inherit";
+  function requireEl(selector) {
+    const el = document.querySelector(selector);
+    if (!el) throw new Error("Kanaderu UI is missing " + selector);
+    return el;
+  }
+  __name(requireEl, "requireEl");
+  function stopGameInput(el) {
+    for (const type of ["pointerdown", "pointerup", "click", "keydown", "keyup"]) {
+      el.addEventListener(type, (event) => event.stopPropagation());
+    }
+  }
+  __name(stopGameInput, "stopGameInput");
+  function songButtonTemplate() {
+    return requireEl("#" + GAME_DOM.songList + " ." + GAME_DOM.songButtonClass);
+  }
+  __name(songButtonTemplate, "songButtonTemplate");
+  function cloneSongButton(id) {
+    const button = songButtonTemplate().cloneNode(true);
+    button.id = id;
+    button.hidden = false;
+    button.onclick = null;
+    const title = button.querySelector("b");
+    const by = button.querySelector("small");
+    const mark = button.querySelector("em");
+    if (!title || !by || !mark) throw new Error("Song button template is missing title, artist, or mark");
+    mark.removeAttribute("id");
+    mark.removeAttribute("role");
+    mark.style.font = PAGE_FONT;
+    mark.style.fontWeight = "700";
+    return { button, title, by, mark };
+  }
+  __name(cloneSongButton, "cloneSongButton");
+  function insertSongButton(button) {
+    const list = document.getElementById(GAME_DOM.songList);
+    if (!list) return;
+    if (list.firstChild !== button) list.insertBefore(button, list.firstChild);
+  }
+  __name(insertSongButton, "insertSongButton");
+  function cloneButton(label3, id) {
+    const template = document.querySelector("#" + GAME_DOM.pauseDialog + " .bt button") || document.getElementById("sgx");
+    if (!template) throw new Error("Kanaderu UI is missing a dialog button template");
+    const button = template.cloneNode(true);
+    button.removeAttribute("id");
+    button.classList.remove("k", "dn");
+    button.onclick = null;
+    if (id) button.id = id;
+    button.textContent = label3;
+    button.style.font = PAGE_FONT;
+    return button;
+  }
+  __name(cloneButton, "cloneButton");
+  function cloneFooterButton(label3, id) {
+    const template = document.getElementById("calb");
+    if (!template) throw new Error("Kanaderu UI is missing #calb");
+    const button = template.cloneNode(true);
+    button.removeAttribute("id");
+    button.removeAttribute("data-t");
+    button.onclick = null;
+    button.replaceChildren();
+    if (id) button.id = id;
+    button.textContent = label3;
+    button.style.font = PAGE_FONT;
+    button.style.width = "auto";
+    button.style.padding = "0 14px";
+    button.style.whiteSpace = "nowrap";
+    return button;
+  }
+  __name(cloneFooterButton, "cloneFooterButton");
+  function insertFooterButton(button) {
+    const foot = document.querySelector(GAME_DOM.footer);
+    if (!foot) return;
+    button.style.marginRight = "10px";
+    if (foot.firstChild !== button) foot.insertBefore(button, foot.firstChild);
+  }
+  __name(insertFooterButton, "insertFooterButton");
+  function paintSwitch(button, checked) {
+    const track = button.querySelector("i");
+    if (!track) return;
+    const knob = track.querySelector("[data-knob]");
+    track.style.background = checked ? "var(--ink)" : "transparent";
+    if (!knob) return;
+    knob.style.transform = checked ? "translateX(18px)" : "none";
+    knob.style.background = checked ? "#fff" : "var(--ink)";
+  }
+  __name(paintSwitch, "paintSwitch");
+  function cloneSwitch(id, label3, checked = false) {
+    const source = document.getElementById(GAME_DOM.endlessSwitch);
+    if (!source) throw new Error("Kanaderu UI is missing #" + GAME_DOM.endlessSwitch);
+    const button = source.cloneNode(true);
+    button.id = id;
+    button.onclick = null;
+    const span = button.querySelector("span");
+    if (span) {
+      span.removeAttribute("data-t");
+      span.textContent = label3;
+    } else {
+      button.textContent = label3;
+    }
+    button.style.display = "flex";
+    button.style.alignItems = "center";
+    button.style.justifyContent = "space-between";
+    button.style.gap = "10px";
+    button.style.width = "100%";
+    button.style.minHeight = "36px";
+    button.style.padding = "0 4px";
+    button.style.font = PAGE_FONT;
+    button.style.fontSize = "15px";
+    button.style.fontWeight = "700";
+    const track = button.querySelector("i");
+    if (track) {
+      track.style.display = "inline-block";
+      track.style.flex = "none";
+      track.style.width = "42px";
+      track.style.height = "24px";
+      track.style.borderRadius = "12px";
+      track.style.border = "2px solid var(--ink)";
+      track.style.position = "relative";
+      track.style.boxSizing = "border-box";
+      let knob = track.querySelector("[data-knob]");
+      if (!knob) {
+        knob = document.createElement("span");
+        knob.setAttribute("data-knob", "");
+        knob.style.position = "absolute";
+        knob.style.left = "3px";
+        knob.style.top = "3px";
+        knob.style.width = "14px";
+        knob.style.height = "14px";
+        knob.style.borderRadius = "50%";
+        track.appendChild(knob);
+      }
+    }
+    setSwitch(button, checked);
+    return button;
+  }
+  __name(cloneSwitch, "cloneSwitch");
+  function setSwitch(button, checked) {
+    button.setAttribute("aria-checked", checked ? "true" : "false");
+    paintSwitch(button, checked);
+  }
+  __name(setSwitch, "setSwitch");
+  function switchChecked(button) {
+    return button.getAttribute("aria-checked") === "true";
+  }
+  __name(switchChecked, "switchChecked");
+  function cloneDialog(id, title) {
+    const source = document.getElementById(GAME_DOM.pauseDialog);
+    if (!source) throw new Error("Kanaderu UI is missing #" + GAME_DOM.pauseDialog);
+    const box = source.cloneNode(true);
+    box.id = id;
+    box.hidden = true;
+    box.setAttribute("aria-labelledby", id + "-title");
+    const panel = box.querySelector(":scope > div");
+    if (!panel) throw new Error("Dialog template is missing its panel");
+    panel.style.maxHeight = "calc(100dvh - 32px)";
+    panel.style.overflowY = "auto";
+    const heading = panel.querySelector("p");
+    if (heading) {
+      heading.id = id + "-title";
+      heading.removeAttribute("data-t");
+      heading.textContent = title;
+      heading.style.whiteSpace = "pre-wrap";
+    }
+    const actions = panel.querySelector(".bt") || document.createElement("div");
+    if (!actions.classList.contains("bt")) {
+      actions.className = "bt";
+      panel.appendChild(actions);
+    }
+    actions.replaceChildren();
+    const body = document.createElement("div");
+    body.id = id + "-body";
+    body.style.display = "flex";
+    body.style.flexDirection = "column";
+    body.style.gap = "4px";
+    body.style.margin = "0 0 12px";
+    body.style.textAlign = "left";
+    if (heading && heading.nextSibling) panel.insertBefore(body, heading.nextSibling);
+    else panel.insertBefore(body, actions);
+    stopGameInput(box);
+    document.body.appendChild(box);
+    box.addEventListener("click", (event) => {
+      if (event.target === box) closeDialog(box);
+    });
+    return { box, panel, body, actions };
+  }
+  __name(cloneDialog, "cloneDialog");
+  function openDialog(box) {
+    box.hidden = false;
+  }
+  __name(openDialog, "openDialog");
+  function closeDialog(box) {
+    box.hidden = true;
+  }
+  __name(closeDialog, "closeDialog");
+  function hiddenFileInput(id, accept) {
+    const input = document.createElement("input");
+    input.id = id;
+    input.type = "file";
+    input.accept = accept;
+    input.hidden = true;
+    return input;
+  }
+  __name(hiddenFileInput, "hiddenFileInput");
+  function rangeInput(id, min, max, step, value2) {
+    const input = document.createElement("input");
+    input.id = id;
+    input.type = "range";
+    input.min = String(min);
+    input.max = String(max);
+    input.step = String(step);
+    input.value = String(value2);
+    input.style.font = PAGE_FONT;
+    input.style.width = "100%";
+    input.style.accentColor = "var(--ink)";
+    return input;
+  }
+  __name(rangeInput, "rangeInput");
+  function numberInput(id, min, max, value2) {
+    const input = document.createElement("input");
+    input.id = id;
+    input.type = "number";
+    input.min = String(min);
+    input.max = String(max);
+    input.step = "1";
+    input.value = String(value2);
+    input.style.font = PAGE_FONT;
+    input.style.fontWeight = "700";
+    input.style.width = "4.5em";
+    input.style.minHeight = "36px";
+    input.style.padding = "0 6px";
+    input.style.border = "1px solid var(--ink)";
+    input.style.borderRadius = "4px";
+    input.style.background = "transparent";
+    input.style.color = "inherit";
+    return input;
+  }
+  __name(numberInput, "numberInput");
+  function statusText(id) {
+    const p = document.createElement("p");
+    p.id = id;
+    p.style.whiteSpace = "pre-wrap";
+    p.style.font = PAGE_FONT;
+    return p;
+  }
+  __name(statusText, "statusText");
+  var kanaderuUi = {
+    GAME_DOM,
+    cloneSongButton,
+    insertSongButton,
+    cloneButton,
+    cloneFooterButton,
+    insertFooterButton,
+    cloneSwitch,
+    setSwitch,
+    switchChecked,
+    cloneDialog,
+    openDialog,
+    closeDialog,
+    hiddenFileInput,
+    rangeInput,
+    numberInput,
+    statusText
   };
 
   // src/coremods/adofai/chart/parse.ts
@@ -887,8 +1430,8 @@
     return out;
   }
   __name(anglesOf, "anglesOf");
-  function stripTags(value) {
-    return String(value).replace(/<[^>]+>/g, "").trim();
+  function stripTags(value2) {
+    return String(value2).replace(/<[^>]+>/g, "").trim();
   }
   __name(stripTags, "stripTags");
 
@@ -986,8 +1529,8 @@
     return 3.1415926 * (planets - 2) / planets;
   }
   __name(adoPlanetShift, "adoPlanetShift");
-  function adoPlanetCount(value) {
-    const text = String(value == null ? "" : value);
+  function adoPlanetCount(value2) {
+    const text = String(value2 == null ? "" : value2);
     if (text === "3" || /three/i.test(text)) return 3;
     return 2;
   }
@@ -1238,6 +1781,20 @@
   }
   __name(pickLevelFiles, "pickLevelFiles");
 
+  // src/coremods/adofai/log.ts
+  var PREFIX2 = "[Kanaderu:adofai]";
+  var log2 = {
+    info(...args) {
+      console.info(PREFIX2, ...args);
+    },
+    warn(...args) {
+      console.warn(PREFIX2, ...args);
+    },
+    error(...args) {
+      console.error(PREFIX2, ...args);
+    }
+  };
+
   // src/coremods/adofai/runtime/state.ts
   var state = {
     chart: null,
@@ -1248,19 +1805,10 @@
     songStarted: false,
     decoding: false,
     active: false,
-    noFail: false,
-    autoplay: false,
-    nailSfx: true,
-    hammerSfx: true,
-    bgSfx: true,
-    muteSfx: false,
-    menuOpen: true,
     lastBoard: 0,
     endTime: 0,
     ac: null,
-    holding: false,
     startAt: 0,
-    scrubbing: false,
     songChart0: 0,
     songCtx0: 0,
     scrollPct: 100,
@@ -1269,6 +1817,18 @@
     relayout: false
   };
   var captured = { ac: null };
+  var listeners = /* @__PURE__ */ new Set();
+  function onImporterChange(listener) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }
+  __name(onImporterChange, "onImporterChange");
+  function notifyImporter() {
+    for (const listener of listeners) listener();
+  }
+  __name(notifyImporter, "notifyImporter");
 
   // src/coremods/adofai/notes.ts
   function chartNotes(notes2) {
@@ -1284,348 +1844,22 @@
   var SCROLL_SLIDER_MIN = 25;
   var SCROLL_SLIDER_MAX = 400;
 
-  // src/coremods/adofai/runtime/sfx.ts
-  var madeSound = false;
-  var sfxScope = "";
-  function markMadeSound() {
-    madeSound = true;
-    queueMicrotask(() => {
-      madeSound = false;
-    });
-  }
-  __name(markMadeSound, "markMadeSound");
-  function clearMadeSound() {
-    madeSound = false;
-  }
-  __name(clearMadeSound, "clearMadeSound");
-  function setSfxScope(scope) {
-    sfxScope = scope;
-  }
-  __name(setSfxScope, "setSfxScope");
-  function sfxKind(k, bus) {
-    if (madeSound || sfxScope === "bg") return "bg";
-    try {
-      if (calibrationActive()) return "music";
-      if (bus && bus === getBusMus()) return "music";
-    } catch {
-    }
-    const mode2 = getMode();
-    if (mode2 === "title" || mode2 === "result" || mode2 === "pull") return "bg";
-    const key = String(k || "");
-    if (SFX_KEYS.nail.test(key) || SFX_KEYS.nailExact.has(key)) return "nail";
-    if (SFX_KEYS.hammer.has(key)) return "hammer";
-    return "bg";
-  }
-  __name(sfxKind, "sfxKind");
-  function shouldMuteSfx(k, bus) {
-    const kind = sfxKind(k, bus);
-    if (kind === "music") return false;
-    if (state.muteSfx) return true;
-    if (kind === "nail") return !state.nailSfx;
-    if (kind === "hammer") return !state.hammerSfx;
-    return !state.bgSfx;
-  }
-  __name(shouldMuteSfx, "shouldMuteSfx");
-  function setMuteSfx(on) {
-    state.muteSfx = !!on;
-    const button = document.getElementById("adofai-mute-sfx");
-    const group = document.getElementById("adofai-sfx");
-    if (button) {
-      button.textContent = state.muteSfx ? "Unmute all SFX" : "Mute all SFX";
-      button.setAttribute("aria-pressed", String(state.muteSfx));
-    }
-    if (group) {
-      group.classList.toggle("muted", state.muteSfx);
-      for (const input of group.querySelectorAll("input")) input.disabled = state.muteSfx;
-    }
-  }
-  __name(setMuteSfx, "setMuteSfx");
-
-  // src/coremods/adofai/ui/song-list.ts
-  function songButtonText() {
-    if (!state.chart) {
-      return { title: "Custom ADOFAI Chart", by: "Load a chart in the panel" };
-    }
-    return {
-      title: state.chart.song || "Custom ADOFAI Chart",
-      by: state.chart.artist || state.chart.author || ""
-    };
-  }
-  __name(songButtonText, "songButtonText");
-  function refreshSongButton() {
-    const btn = document.getElementById("sg_adofai");
-    if (!btn) return;
-    const text = songButtonText();
-    const title = btn.querySelector("b");
-    const by = btn.querySelector("small");
-    const mark = btn.querySelector("em");
-    if (title) title.textContent = text.title;
-    if (by) by.textContent = text.by;
-    if (mark) mark.textContent = "Custom";
-    btn.setAttribute("aria-label", text.title + (text.by ? " " + text.by : "") + " Custom");
-  }
-  __name(refreshSongButton, "refreshSongButton");
-  function playCustomSong() {
-    const h = getSongH();
-    if (!state.chart) {
-      state.menuOpen = true;
-      applyMenuOpen();
-      setStatus("Load an ADOFAI chart, then choose it from the song list.");
-      refreshSongButton();
-      return;
-    }
-    const box = document.getElementById(GAME_DOM.songBox);
-    if (box) box.hidden = true;
-    hideSongRanking();
-    clearStockSong();
-    state.wantCustom = true;
-    callStart(h);
-  }
-  __name(playCustomSong, "playCustomSong");
-  function installSongButton() {
-    const list = document.getElementById(GAME_DOM.songList);
-    if (!list) return;
-    let btn = document.getElementById("sg_adofai");
-    if (!btn) {
-      btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = GAME_DOM.songButtonClass;
-      btn.id = "sg_adofai";
-      const span = document.createElement("span");
-      span.appendChild(document.createElement("b"));
-      span.appendChild(document.createElement("small"));
-      const mark = document.createElement("em");
-      mark.textContent = "Custom";
-      btn.appendChild(span);
-      btn.appendChild(mark);
-      btn.addEventListener("click", playCustomSong);
-    }
-    if (list.firstChild !== btn) list.insertBefore(btn, list.firstChild);
-    refreshSongButton();
-  }
-  __name(installSongButton, "installSongButton");
-
-  // src/coremods/adofai/ui/panel.ts
-  function setStatus(text) {
-    const el = document.getElementById("adofai-status");
-    if (el) el.textContent = text;
-  }
-  __name(setStatus, "setStatus");
-  function formatTime(value) {
-    const t = Math.max(0, value || 0);
-    const m = Math.floor(t / 60);
-    const s = t - m * 60;
-    return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
-  }
-  __name(formatTime, "formatTime");
-  function updateScrubber(ts) {
-    const slider = document.getElementById("adofai-seek");
-    const label2 = document.getElementById("adofai-seek-time");
-    if (!slider || !label2) return;
-    const max = scrubMax();
-    slider.disabled = !state.chart;
-    slider.max = String(max || 1);
-    const shown = state.scrubbing ? Number(slider.value) : state.active ? Math.max(0, ts || 0) : state.startAt;
-    if (!state.scrubbing) slider.value = String(Math.min(max || 0, shown));
-    label2.textContent = formatTime(shown) + " / " + formatTime(max);
-  }
-  __name(updateScrubber, "updateScrubber");
-  function applyMenuOpen() {
-    const box = document.getElementById("adofai-mod");
-    const toggle = document.getElementById("adofai-toggle");
-    if (!box || !toggle) return;
-    box.classList.toggle("collapsed", !state.menuOpen);
-    toggle.textContent = state.menuOpen ? "Hide" : "Show";
-    try {
-      localStorage.setItem("adofai-menu-open", state.menuOpen ? "1" : "0");
-    } catch {
-    }
-  }
-  __name(applyMenuOpen, "applyMenuOpen");
-  function showLoaded() {
-    if (!state.chart) return;
-    const holds = state.chart.notes.filter((n) => n.kind === "hold").length;
-    const song = state.songName || state.chart.songFilename || "no song yet";
-    setStatus(
-      (state.chart.song || "Untitled") + "\\n" + state.chart.notes.length + " notes, " + holds + " holds\\nSong: " + song + "\\nStart from Main mode, or choose this chart at the top of the Song mode list."
-    );
-    refreshSongButton();
-    updateScrubber(state.active ? nowSafe() : state.startAt);
-  }
-  __name(showLoaded, "showLoaded");
-  async function onLevel(ev) {
-    const input = ev.target;
-    const file = input.files && input.files[0];
-    if (!file) return;
-    try {
-      setStatus("Reading " + file.name + "\\u2026");
-      if (/\\.zip$/i.test(file.name)) {
-        const packed = pickLevelFiles(await unzip(await file.arrayBuffer()));
-        state.chart = packed.chart;
-        if (packed.ogg) {
-          state.songBytes = packed.ogg.data;
-          state.songName = packed.ogg.name;
-          state.buffer = null;
-        }
-      } else {
-        state.chart = buildTimeline(parseAdoFai(await file.text()));
-      }
-      await maybeDecode();
-      showLoaded();
-    } catch (err) {
-      setStatus("Could not load level: " + (err instanceof Error ? err.message : String(err)));
-    }
-  }
-  __name(onLevel, "onLevel");
-  async function onSong(ev) {
-    const input = ev.target;
-    const file = input.files && input.files[0];
-    if (!file) return;
-    state.songBytes = new Uint8Array(await file.arrayBuffer());
-    state.songName = file.name;
-    state.buffer = null;
-    try {
-      await maybeDecode();
-      showLoaded();
-    } catch (err) {
-      setStatus("Could not decode song: " + (err instanceof Error ? err.message : String(err)));
-    }
-  }
-  __name(onSong, "onSong");
-  function mountPanel() {
-    if (document.getElementById("adofai-mod")) return;
-    try {
-      const saved = localStorage.getItem("adofai-menu-open");
-      if (saved === "0") state.menuOpen = false;
-    } catch {
-    }
-    const box = document.createElement("div");
-    box.id = "adofai-mod";
-    box.innerHTML = [
-      "<style>",
-      "#adofai-mod{position:fixed;z-index:20;right:12px;bottom:64px;width:min(280px,calc(100vw - 24px));",
-      "background:#fffffff2;color:#151515;border:1px solid #15151530;border-radius:10px;",
-      "padding:10px 12px;font:13px/1.35 system-ui,sans-serif;box-shadow:0 8px 24px #0002;",
-      "max-height:calc(100vh - 100px);overflow-y:auto}",
-      "#adofai-mod .head{display:flex;align-items:center;justify-content:space-between;gap:8px}",
-      "#adofai-mod h2{margin:0;font-size:14px}",
-      "#adofai-mod #adofai-toggle{flex:0 0 auto;min-width:64px;padding:5px 8px}",
-      "#adofai-mod.collapsed{width:auto;padding:8px 10px}",
-      "#adofai-mod.collapsed #adofai-body{display:none}",
-      "#adofai-mod label{display:flex;align-items:center;gap:8px;margin:6px 0}",
-      "#adofai-mod input[type=file]{width:100%;font-size:12px}",
-      "#adofai-mod .seek{display:block;margin:8px 0 2px}",
-      "#adofai-mod input[type=range]{width:100%;margin:4px 0 0}",
-      "#adofai-seek-time{display:block;margin-top:2px;color:#555;font-variant-numeric:tabular-nums}",
-      "#adofai-mod .scroll{margin:8px 0 2px}",
-      "#adofai-mod .scroll-row{display:flex;align-items:center;gap:6px;margin-top:4px}",
-      "#adofai-mod #adofai-scroll{flex:1;min-width:0;margin:0}",
-      "#adofai-mod #adofai-scroll-pct{width:58px;box-sizing:border-box;padding:3px 4px;border:1px solid #15151540;border-radius:5px;font:inherit;color:#151515;background:#fff}",
-      "#adofai-mod .row{display:flex;gap:8px;margin-top:8px}",
-      "#adofai-mod button{flex:1;border:0;border-radius:6px;background:#151515;color:#fff;padding:7px 8px;cursor:pointer}",
-      "#adofai-mod button.sec{background:#ece7de;color:#151515}",
-      "#adofai-mod #adofai-mute-sfx[aria-pressed=true]{background:#151515;color:#fff}",
-      "#adofai-sfx.muted{opacity:.4}",
-      "#adofai-sfx.muted label,#adofai-sfx.muted input{cursor:not-allowed}",
-      "#adofai-status{margin-top:8px;color:#555;white-space:pre-wrap}",
-      "body[data-m=play] #adofai-mod,body[data-m=wait] #adofai-mod{opacity:.28}",
-      "body[data-m=play] #adofai-mod:hover,body[data-m=wait] #adofai-mod:hover{opacity:1}",
-      "</style>",
-      "<div class='head'><h2>ADOFAI import</h2><button id='adofai-toggle' class='sec' type='button'>Hide</button></div>",
-      "<div id='adofai-body'>",
-      "<label>Level zip / .adofai<input id='adofai-level' type='file' accept='.zip,.adofai,application/zip'></label>",
-      "<label>Song .ogg / .wav<input id='adofai-song' type='file' accept='.ogg,.wav,audio/ogg,audio/wav,audio/wave,audio/x-wav'></label>",
-      "<label><input id='adofai-nofail' type='checkbox'> No Fail</label>",
-      "<label><input id='adofai-auto' type='checkbox'> Autoplay</label>",
-      "<div class='row'><button id='adofai-mute-sfx' class='sec' type='button' aria-pressed='false'>Mute all SFX</button></div>",
-      "<div id='adofai-sfx'>",
-      "<label><input id='adofai-nail-sfx' type='checkbox' checked> Nail sounds</label>",
-      "<label><input id='adofai-hammer-sfx' type='checkbox' checked> Hammer sounds</label>",
-      "<label><input id='adofai-bg-sfx' type='checkbox' checked> Background sounds</label>",
-      "</div>",
-      "<div class='seek'>Song position<input id='adofai-seek' type='range' min='0' max='1' step='0.1' value='0' disabled><span id='adofai-seek-time'>0:00.0 / 0:00.0</span></div>",
-      "<div class='scroll'><span id='adofai-scroll-label'>Scroll speed</span>",
-      "<div class='scroll-row'><input id='adofai-scroll' type='range' min='" + SCROLL_SLIDER_MIN + "' max='" + SCROLL_SLIDER_MAX + "' step='5' value='100' aria-labelledby='adofai-scroll-label'>",
-      "<input id='adofai-scroll-pct' type='number' min='" + SCROLL_MIN + "' max='" + SCROLL_MAX + "' step='1' value='100' aria-label='Scroll speed percentage'><span>%</span></div></div>",
-      "<div class='row'><button id='adofai-clear' class='sec' type='button'>Clear chart</button></div>",
-      "<div id='adofai-status'>Load a chart to play it in Kanaderu.</div>",
-      "</div>"
-    ].join("");
-    document.body.appendChild(box);
-    applyMenuOpen();
-    for (const type of ["pointerdown", "pointerup", "click", "keydown", "keyup"]) {
-      box.addEventListener(type, (e) => e.stopPropagation());
-    }
-    document.getElementById("adofai-toggle").addEventListener("click", () => {
-      state.menuOpen = !state.menuOpen;
-      applyMenuOpen();
-    });
-    document.getElementById("adofai-level").addEventListener("change", onLevel);
-    document.getElementById("adofai-song").addEventListener("change", onSong);
-    document.getElementById("adofai-nofail").addEventListener("change", (e) => {
-      state.noFail = e.target.checked;
-    });
-    document.getElementById("adofai-auto").addEventListener("change", (e) => {
-      state.autoplay = e.target.checked;
-    });
-    document.getElementById("adofai-nail-sfx").addEventListener("change", (e) => {
-      state.nailSfx = e.target.checked;
-    });
-    document.getElementById("adofai-hammer-sfx").addEventListener("change", (e) => {
-      state.hammerSfx = e.target.checked;
-    });
-    document.getElementById("adofai-bg-sfx").addEventListener("change", (e) => {
-      state.bgSfx = e.target.checked;
-    });
-    document.getElementById("adofai-mute-sfx").addEventListener("click", () => setMuteSfx(!state.muteSfx));
-    const scroll = document.getElementById("adofai-scroll");
-    const scrollPct = document.getElementById("adofai-scroll-pct");
-    try {
-      const saved = localStorage.getItem("adofai-scroll-pct");
-      if (saved) setScrollPct(saved);
-    } catch {
-    }
-    scroll.addEventListener("input", () => setScrollPct(scroll.value));
-    scrollPct.addEventListener("input", () => {
-      const n = Number(scrollPct.value);
-      if (scrollPct.value !== "" && n >= SCROLL_MIN && n <= SCROLL_MAX) setScrollPct(n, true);
-    });
-    scrollPct.addEventListener("change", () => {
-      setScrollPct(scrollPct.value === "" ? state.scrollPct : scrollPct.value);
-    });
-    const seek = document.getElementById("adofai-seek");
-    seek.addEventListener("pointerdown", () => {
-      state.scrubbing = true;
-    });
-    seek.addEventListener("input", () => {
-      state.scrubbing = true;
-      updateScrubber(Number(seek.value));
-    });
-    const finishSeek = /* @__PURE__ */ __name(() => {
-      if (!state.scrubbing) return;
-      state.scrubbing = false;
-      seekTo(Number(seek.value));
-    }, "finishSeek");
-    seek.addEventListener("change", finishSeek);
-    seek.addEventListener("pointerup", finishSeek);
-    document.getElementById("adofai-clear").addEventListener("click", () => {
-      state.chart = null;
-      state.songBytes = null;
-      state.buffer = null;
-      state.songName = "";
-      state.active = false;
-      state.wantCustom = false;
-      state.startAt = 0;
-      state.scrubbing = false;
-      stopSong();
-      updateScrubber(0);
-      refreshSongButton();
-      setStatus("Chart cleared. Vanilla Kanaderu is active.");
-    });
-  }
-  __name(mountPanel, "mountPanel");
-
   // src/coremods/adofai/runtime/clock.ts
+  var holdChart = null;
+  var holdNotes = [];
+  function chartHolds() {
+    if (!state.chart) {
+      holdChart = null;
+      holdNotes = [];
+      return holdNotes;
+    }
+    if (holdChart !== state.chart) {
+      holdChart = state.chart;
+      holdNotes = state.chart.notes.filter((note) => note.kind === "hold");
+    }
+    return holdNotes;
+  }
+  __name(chartHolds, "chartHolds");
   function nowSafe() {
     try {
       return readNow();
@@ -1638,8 +1872,7 @@
   function visualTime(ts) {
     if (!state.chart) return ts;
     let shift = 0;
-    for (const note of state.chart.notes) {
-      if (note.kind !== "hold") continue;
+    for (const note of chartHolds()) {
       if (ts <= note.t) break;
       if (ts < note.end) return ts - shift - (ts - note.t);
       shift += note.end - note.t;
@@ -1649,8 +1882,8 @@
   __name(visualTime, "visualTime");
   function clearAt() {
     const noteEnd = (state.endTime || 0) + 1.2;
-    const songEnd = songDuration();
-    return songEnd > 0 ? Math.max(noteEnd, songEnd + 0.15) : noteEnd;
+    const songEnd2 = songDuration();
+    return songEnd2 > 0 ? Math.max(noteEnd, songEnd2 + 0.15) : noteEnd;
   }
   __name(clearAt, "clearAt");
   function songStillPlaying() {
@@ -1727,7 +1960,7 @@
     const mode2 = getMode();
     if (!state.active || mode2 !== "play" && mode2 !== "wait" && mode2 !== "pause") {
       state.startAt = ts;
-      updateScrubber(ts);
+      notifyImporter();
       return ts;
     }
     const resumeAfter = opts && opts.resume != null ? !!opts.resume : mode2 === "play" || mode2 === "wait";
@@ -1740,7 +1973,6 @@
     stopSong();
     rebuildAt(ts);
     setClock(ts);
-    state.holding = false;
     state.songStarted = false;
     state.startAt = ts;
     if (resumeAfter) {
@@ -1757,7 +1989,7 @@
       const pause = getPz();
       if (pause) pause.ts = ts;
     }
-    updateScrubber(ts);
+    notifyImporter();
     return ts;
   }
   __name(seekTo, "seekTo");
@@ -1801,8 +2033,8 @@
     return getSpb() * SCROLL_BPM / 60 * scrollScale();
   }
   __name(scrollSpeed, "scrollSpeed");
-  function clampScroll(value) {
-    const n = Number(value);
+  function clampScroll(value2) {
+    const n = Number(value2);
     if (!Number.isFinite(n)) return state.scrollPct;
     return Math.round(Math.max(SCROLL_MIN, Math.min(SCROLL_MAX, n)));
   }
@@ -1812,21 +2044,14 @@
     state.lastBoard = boardOf(Math.max(state.chart.endTime, songDuration())) + 2;
   }
   __name(refreshLastBoard, "refreshLastBoard");
-  function setScrollPct(value, keepBox) {
-    const next = clampScroll(value);
+  function setScrollPct(value2) {
+    const next = clampScroll(value2);
     if (next !== state.scrollPct) {
       state.scrollPct = next;
       refreshLastBoard();
       if (state.active) state.scrollDirty = true;
-      try {
-        localStorage.setItem("adofai-scroll-pct", String(next));
-      } catch {
-      }
+      notifyImporter();
     }
-    const slider = document.getElementById("adofai-scroll");
-    const box = document.getElementById("adofai-scroll-pct");
-    if (slider) slider.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, next)));
-    if (box && !keepBox) box.value = String(next);
     return next;
   }
   __name(setScrollPct, "setScrollPct");
@@ -1863,16 +2088,17 @@
     return q;
   }
   __name(spawnCustomNail, "spawnCustomNail");
+  var scrollSeen = /* @__PURE__ */ new Set();
   function syncScroll(ts) {
     const speed = scrollSpeed();
     const x = visualTime(ts) * speed;
-    const seen = /* @__PURE__ */ new Set();
+    scrollSeen.clear();
     for (const board of getBoards()) {
       for (const plank of board.pl) {
         const line = plank.m && plank.m.parent;
-        if (line && !seen.has(line)) {
+        if (line && !scrollSeen.has(line)) {
           line.position.x = x;
-          seen.add(line);
+          scrollSeen.add(line);
         }
       }
     }
@@ -1897,8 +2123,8 @@
     const here = -ts * speed;
     const lines2 = getLines();
     const md = getMd();
-    const current2 = getBoards().find((b) => lines2 && lines2[0] && Math.abs(b.x + lines2[0].position.x) <= md.L / 2);
-    if (current2 && current2.pl[0]) hp = current2.pl[0].hp || 0;
+    const current3 = getBoards().find((b) => lines2 && lines2[0] && Math.abs(b.x + lines2[0].position.x) <= md.L / 2);
+    if (current3 && current3.pl[0]) hp = current3.pl[0].hp || 0;
     for (const board of getBoards().slice()) callFreeRow(board);
     setBoards([]);
     setNotes([]);
@@ -1966,10 +2192,10 @@
     const board = origAddRow(i);
     if (!state.active || i < 0) return board;
     const wanted = notesForBoard(i);
-    let spawned = getNotes().filter((n) => n.bd === board);
+    const spawned = [];
+    for (const note of getNotes()) if (note.bd === board) spawned.push(note);
     while (spawned.length < wanted.length) {
-      spawnCustomNail(board, i, wanted[spawned.length]);
-      spawned = getNotes().filter((n) => n.bd === board);
+      spawned.push(spawnCustomNail(board, i, wanted[spawned.length]));
     }
     const speed = scrollSpeed();
     for (let k = 0; k < spawned.length; k++) {
@@ -2010,7 +2236,8 @@
     Wrapped.__adofaiWrapped = true;
     try {
       window[name] = Wrapped;
-    } catch {
+    } catch (err) {
+      log2.warn("Could not wrap", name, err);
     }
   }
   __name(wrapAudioContext, "wrapAudioContext");
@@ -2043,8 +2270,9 @@
         decodeSong().then(() => {
           state.decoding = false;
           startSong(nowSafe());
-        }).catch(() => {
+        }).catch((err) => {
           state.decoding = false;
+          log2.error("Could not decode song during playback", err);
         });
       }
       return;
@@ -2111,12 +2339,269 @@
   }
   __name(maybeDecode, "maybeDecode");
 
-  // src/coremods/adofai/debug-api.ts
-  function setChecked(id, value) {
-    const el = document.getElementById(id);
-    if (el) el.checked = value;
+  // src/coremods/adofai/runtime/persist.ts
+  var DB_NAME = "kanaderu-adofai";
+  var STORE = "session";
+  var KEY = "current";
+  var dbPromise = null;
+  function openDb() {
+    if (!dbPromise) {
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => {
+          dbPromise = null;
+          reject(req.error || new Error("IndexedDB open failed"));
+        };
+      });
+    }
+    return dbPromise;
   }
-  __name(setChecked, "setChecked");
+  __name(openDb, "openDb");
+  async function saveSession(session) {
+    const db = await openDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(session, KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error("IndexedDB save failed"));
+    });
+  }
+  __name(saveSession, "saveSession");
+  async function loadSession() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readonly");
+      const req = tx.objectStore(STORE).get(KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error || new Error("IndexedDB load failed"));
+    });
+  }
+  __name(loadSession, "loadSession");
+  async function clearSession() {
+    const db = await openDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).delete(KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error("IndexedDB clear failed"));
+    });
+  }
+  __name(clearSession, "clearSession");
+
+  // src/coremods/adofai/ui/import-ui.ts
+  var LEVEL_ID = "adofai-level";
+  var SONG_ID = "adofai-song";
+  var STATUS_ID = "adofai-status";
+  var DIALOG_ID = "adofai-import";
+  var OPEN_ID = "adofai-import-open";
+  var mounted = false;
+  var dialog = null;
+  var openButton = null;
+  function setStatus(text) {
+    const el = document.getElementById(STATUS_ID);
+    if (el) el.textContent = text;
+  }
+  __name(setStatus, "setStatus");
+  function showLoaded() {
+    if (!state.chart) return;
+    const holds = state.chart.notes.filter((n) => n.kind === "hold").length;
+    const song = state.songName || state.chart.songFilename || "no song yet";
+    setStatus(
+      (state.chart.song || "Untitled") + "\\n" + state.chart.notes.length + " notes, " + holds + " holds\\nSong: " + song + "\\nChoose this chart at the top of the Song mode list."
+    );
+    notifyImporter();
+  }
+  __name(showLoaded, "showLoaded");
+  function chartSummary() {
+    if (!state.chart) return "no chart";
+    const holds = state.chart.notes.filter((n) => n.kind === "hold").length;
+    return (state.chart.song || "Untitled") + ", " + state.chart.notes.length + " notes, " + holds + " holds";
+  }
+  __name(chartSummary, "chartSummary");
+  async function persistCurrent() {
+    try {
+      if (!state.chart) {
+        await clearSession();
+        return;
+      }
+      const bytes = state.songBytes ? state.songBytes.buffer.slice(state.songBytes.byteOffset, state.songBytes.byteOffset + state.songBytes.byteLength) : null;
+      await saveSession({
+        chart: state.chart,
+        songName: state.songName,
+        songBytes: bytes
+      });
+    } catch (err) {
+      log2.error("Could not persist the loaded chart", err);
+    }
+  }
+  __name(persistCurrent, "persistCurrent");
+  async function restoreSession() {
+    try {
+      const saved = await loadSession();
+      if (!saved || !saved.chart) return;
+      state.chart = saved.chart;
+      state.songName = saved.songName || "";
+      state.songBytes = saved.songBytes ? new Uint8Array(saved.songBytes) : null;
+      state.buffer = null;
+      await maybeDecode();
+      showLoaded();
+      log2.info("Restored saved chart", chartSummary(), state.songName ? "song " + state.songName : "no song");
+    } catch (err) {
+      setStatus("Could not restore the saved chart.");
+      log2.error("Could not restore the saved chart", err);
+    }
+  }
+  __name(restoreSession, "restoreSession");
+  async function loadChartText(text) {
+    state.chart = buildTimeline(parseAdoFai(text));
+    await maybeDecode();
+    await persistCurrent();
+    showLoaded();
+    log2.info("Loaded chart", chartSummary());
+  }
+  __name(loadChartText, "loadChartText");
+  async function loadSongBytes(bytes, name) {
+    state.songBytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    state.songName = name || "song.ogg";
+    state.buffer = null;
+    await maybeDecode();
+    await persistCurrent();
+    showLoaded();
+    const decoded = state.buffer;
+    log2.info("Loaded song", state.songName, decoded ? decoded.duration.toFixed(2) + "s" : "decode pending");
+  }
+  __name(loadSongBytes, "loadSongBytes");
+  async function onLevel(ev) {
+    const input = ev.target;
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      setStatus("Reading " + file.name + "\\u2026");
+      if (/\\.zip$/i.test(file.name)) {
+        const packed = pickLevelFiles(await unzip(await file.arrayBuffer()));
+        state.chart = packed.chart;
+        if (packed.ogg) {
+          state.songBytes = packed.ogg.data;
+          state.songName = packed.ogg.name;
+          state.buffer = null;
+        }
+      } else {
+        state.chart = buildTimeline(parseAdoFai(await file.text()));
+      }
+      await maybeDecode();
+      await persistCurrent();
+      showLoaded();
+      log2.info("Loaded level", file.name, chartSummary(), packedSongName());
+    } catch (err) {
+      setStatus("Could not load level: " + (err instanceof Error ? err.message : String(err)));
+      log2.error("Could not load level", file.name, err);
+    }
+  }
+  __name(onLevel, "onLevel");
+  function packedSongName() {
+    return state.songName ? "song " + state.songName : "no song";
+  }
+  __name(packedSongName, "packedSongName");
+  async function onSong(ev) {
+    const input = ev.target;
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      await loadSongBytes(await file.arrayBuffer(), file.name);
+    } catch (err) {
+      setStatus("Could not decode song: " + (err instanceof Error ? err.message : String(err)));
+      log2.error("Could not decode song", file.name, err);
+    }
+  }
+  __name(onSong, "onSong");
+  async function clearChart() {
+    state.chart = null;
+    state.songBytes = null;
+    state.buffer = null;
+    state.songName = "";
+    state.active = false;
+    state.wantCustom = false;
+    state.startAt = 0;
+    stopSong();
+    try {
+      await clearSession();
+    } catch (err) {
+      log2.error("Could not clear the saved chart", err);
+    }
+    notifyImporter();
+    setStatus("Chart cleared. Vanilla Kanaderu is active.");
+    log2.info("Cleared chart and song");
+  }
+  __name(clearChart, "clearChart");
+  function mountImportUi(api) {
+    if (mounted) return;
+    if (!openButton) {
+      openButton = api.ui.cloneFooterButton("ADOFAI", OPEN_ID);
+      openButton.addEventListener("click", () => {
+        if (dialog) api.ui.openDialog(dialog);
+      });
+      api.ui.insertFooterButton(openButton);
+    }
+    const parts = api.ui.cloneDialog(DIALOG_ID, "ADOFAI chart");
+    dialog = parts.box;
+    const loadLevel = api.ui.cloneButton("Load level", "adofai-load-level");
+    const loadSong = api.ui.cloneButton("Load song", "adofai-load-song");
+    const clear = api.ui.cloneButton("Clear chart", "adofai-clear");
+    const status = api.ui.statusText(STATUS_ID);
+    status.textContent = state.chart ? "" : "Load a chart, then pick it from the Song mode list.";
+    if (state.chart) showLoaded();
+    const levelInput = api.ui.hiddenFileInput(LEVEL_ID, ".zip,.adofai,application/zip");
+    const songInput = api.ui.hiddenFileInput(SONG_ID, ".ogg,.wav,audio/ogg,audio/wav,audio/wave,audio/x-wav");
+    const loadRow = document.createElement("div");
+    loadRow.className = "bt";
+    loadRow.append(loadLevel, loadSong);
+    const clearRow = document.createElement("div");
+    clearRow.className = "bt";
+    clearRow.style.marginTop = "10px";
+    clearRow.appendChild(clear);
+    status.style.marginTop = "12px";
+    parts.body.append(loadRow, clearRow, status, levelInput, songInput);
+    const close = api.ui.cloneButton("Close", "adofai-import-close");
+    close.classList.add("k");
+    close.addEventListener("click", () => {
+      if (dialog) api.ui.closeDialog(dialog);
+    });
+    parts.actions.appendChild(close);
+    loadLevel.addEventListener("click", () => levelInput.click());
+    loadSong.addEventListener("click", () => songInput.click());
+    clear.addEventListener("click", () => {
+      void clearChart();
+    });
+    levelInput.addEventListener("change", (event) => {
+      void onLevel(event);
+    });
+    songInput.addEventListener("change", (event) => {
+      void onSong(event);
+    });
+    mounted = true;
+  }
+  __name(mountImportUi, "mountImportUi");
+  function unmountImportUi() {
+    dialog?.remove();
+    openButton?.remove();
+    dialog = null;
+    openButton = null;
+    mounted = false;
+  }
+  __name(unmountImportUi, "unmountImportUi");
+  function refreshImportButton() {
+    if (openButton) openButton.textContent = "ADOFAI";
+  }
+  __name(refreshImportButton, "refreshImportButton");
+
+  // src/coremods/adofai/debug-api.ts
   function exposeDebugApi() {
     const api = {
       state,
@@ -2124,43 +2609,10 @@
       buildTimeline,
       unzip,
       loadText(text) {
-        state.chart = buildTimeline(parseAdoFai(text));
-        showLoaded();
-        return state.chart;
+        return loadChartText(text);
       },
-      async loadSongBytes(bytes, name) {
-        state.songBytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-        state.songName = name || "song.ogg";
-        state.buffer = null;
-        await maybeDecode();
-        showLoaded();
-      },
-      setNoFail(v) {
-        state.noFail = !!v;
-        setChecked("adofai-nofail", state.noFail);
-      },
-      setAutoplay(v) {
-        state.autoplay = !!v;
-        setChecked("adofai-auto", state.autoplay);
-      },
-      setNailSfx(v) {
-        state.nailSfx = !!v;
-        setChecked("adofai-nail-sfx", state.nailSfx);
-      },
-      setHammerSfx(v) {
-        state.hammerSfx = !!v;
-        setChecked("adofai-hammer-sfx", state.hammerSfx);
-      },
-      setBgSfx(v) {
-        state.bgSfx = !!v;
-        setChecked("adofai-bg-sfx", state.bgSfx);
-      },
-      setMuteSfx(v) {
-        setMuteSfx(v);
-      },
-      setMenuOpen(v) {
-        state.menuOpen = !!v;
-        applyMenuOpen();
+      loadSongBytes(bytes, name) {
+        return loadSongBytes(bytes, name);
       },
       seekTo(ts, opts) {
         return seekTo(ts, opts);
@@ -2175,9 +2627,224 @@
     window.__adofaiMod = api;
   }
   __name(exposeDebugApi, "exposeDebugApi");
+  function hideDebugApi() {
+    try {
+      delete window.__adofaiMod;
+    } catch {
+      window.__adofaiMod = void 0;
+    }
+  }
+  __name(hideDebugApi, "hideDebugApi");
+  function extendDebugApi(extra) {
+    const current3 = window.__adofaiMod;
+    if (!current3) return;
+    Object.assign(current3, extra);
+  }
+  __name(extendDebugApi, "extendDebugApi");
 
-  // src/coremods/adofai/runtime/autoplay.ts
-  function resetAutoplay() {
+  // src/coremods/adofai/service.ts
+  var adofaiService = {
+    chart() {
+      return state.chart;
+    },
+    active() {
+      return state.active;
+    },
+    startAt() {
+      return state.startAt;
+    },
+    scrollPct() {
+      return state.scrollPct;
+    },
+    setScrollPct(value2) {
+      return setScrollPct(value2);
+    },
+    seekTo(ts, opts) {
+      return seekTo(ts, opts);
+    },
+    songChartTime() {
+      return songChartTime();
+    },
+    scrubMax() {
+      return scrubMax();
+    },
+    now() {
+      return nowSafe();
+    },
+    onChange(listener) {
+      return onImporterChange(listener);
+    }
+  };
+
+  // src/coremods/adofai/index.ts
+  var adofaiMod = {
+    id: "adofai",
+    name: "ADOFAI Importer",
+    prepare() {
+      wrapAudioContexts();
+    },
+    load(api) {
+      api.provide(adofaiService);
+      mountImportUi(api);
+      exposeDebugApi();
+      if (api.original("i18nDom")) {
+        api.hook("i18nDom", (next) => {
+          next();
+          refreshImportButton();
+        });
+      }
+      log2.info("Importer loaded");
+      void restoreSession();
+    },
+    unload() {
+      if (state.active || state.wantCustom) {
+        try {
+          apiToTitle();
+        } catch (err) {
+          log2.warn("Could not return to the title while unloading", err);
+        }
+      }
+      stopSong();
+      state.active = false;
+      state.wantCustom = false;
+      setScrollPct(100);
+      unmountImportUi();
+      hideDebugApi();
+      notifyImporter();
+      log2.info("Importer unloaded");
+    }
+  };
+  function apiToTitle() {
+    const toTitle2 = window.__kanaderu && window.__kanaderu?.api?.callToTitle;
+    if (typeof toTitle2 === "function") toTitle2();
+  }
+  __name(apiToTitle, "apiToTitle");
+
+  // src/coremods/custom/start.ts
+  var CUSTOM_SONG_ID = "adofai";
+  function isCustomSong(song) {
+    return !!song && typeof song === "object" && song.id === CUSTOM_SONG_ID;
+  }
+  __name(isCustomSong, "isCustomSong");
+  function makeCustomSong() {
+    const duration = Math.max(state.chart ? state.chart.endTime : 0, songDuration(), 1);
+    const byTime = Math.ceil(duration / BOARD_SEC) + 16;
+    const boards2 = Math.max(8, (state.lastBoard || 0) + 8, byTime);
+    const q0 = [];
+    const c = [];
+    for (let i = 0; i <= boards2; i++) q0.push(i * 16);
+    for (let i = 0; i < boards2; i++) c.push("................");
+    const lastEighth = boards2 * 16;
+    return {
+      id: CUSTOM_SONG_ID,
+      name: state.chart && state.chart.song || "Custom",
+      by: state.chart && (state.chart.artist || state.chart.author) || "",
+      h: getSongH(),
+      n: boards2,
+      bpm: SCROLL_BPM,
+      up: 0,
+      end: 0,
+      q0,
+      ev: { [lastEighth]: {} },
+      c,
+      lh: {},
+      loud: {},
+      mel: {}
+    };
+  }
+  __name(makeCustomSong, "makeCustomSong");
+  function enterSongMode(song) {
+    hideSongBox();
+    hideSongRanking();
+    setSong(song);
+    setSongLast(song);
+    addSongClass();
+    setFresh(false);
+  }
+  __name(enterSongMode, "enterSongMode");
+
+  // src/coremods/custom/song-list.ts
+  var songButton = null;
+  function songButtonText() {
+    if (!state.chart) {
+      return { title: "ADOFAI Chart", by: "Load a chart in Song mode" };
+    }
+    return {
+      title: state.chart.song || "ADOFAI Chart",
+      by: state.chart.artist || state.chart.author || ""
+    };
+  }
+  __name(songButtonText, "songButtonText");
+  function refreshSongButton() {
+    if (!songButton) return;
+    const text = songButtonText();
+    const title = songButton.querySelector("b");
+    const by = songButton.querySelector("small");
+    const mark = songButton.querySelector("em");
+    if (title) title.textContent = text.title;
+    if (by) by.textContent = text.by;
+    if (mark) mark.textContent = "Custom";
+    songButton.setAttribute("aria-label", text.title + (text.by ? " " + text.by : "") + " Custom");
+  }
+  __name(refreshSongButton, "refreshSongButton");
+  function readyCustomSong() {
+    if (state.chart) return true;
+    setStatus("Load an ADOFAI chart, then choose it from the song list.");
+    refreshSongButton();
+    log2.warn("Custom song start requested with no chart loaded");
+    return false;
+  }
+  __name(readyCustomSong, "readyCustomSong");
+  function playCustomSong() {
+    const h = getSongH();
+    if (!readyCustomSong()) return;
+    refreshLastBoard();
+    const song = makeCustomSong();
+    enterSongMode(song);
+    state.wantCustom = true;
+    log2.info("Starting custom chart", state.chart.song || "Untitled", "difficulty", h);
+    callStart(h);
+  }
+  __name(playCustomSong, "playCustomSong");
+  function startFromSongList() {
+    if (!readyCustomSong()) return;
+    refreshLastBoard();
+    state.wantCustom = true;
+    try {
+      callSongGo(makeCustomSong());
+    } catch (err) {
+      log2.error("Could not start the custom song through song mode", err);
+      playCustomSong();
+    }
+  }
+  __name(startFromSongList, "startFromSongList");
+  function installSongButton(api) {
+    const list = document.getElementById(GAME_DOM.songList);
+    if (!list) {
+      log2.warn("Song list is missing; custom chart button was not added");
+      return;
+    }
+    if (!songButton) {
+      const parts = api.ui.cloneSongButton("sg_adofai");
+      songButton = parts.button;
+      parts.button.addEventListener("click", startFromSongList);
+    }
+    api.ui.insertSongButton(songButton);
+    refreshSongButton();
+  }
+  __name(installSongButton, "installSongButton");
+  function removeSongButton() {
+    songButton?.remove();
+    songButton = null;
+  }
+  __name(removeSongButton, "removeSongButton");
+
+  // src/coremods/custom/hooks.ts
+  function customPlan() {
+    return { c: "", lv: 1, two: false, n: 0, p: -1, up: 2, hb: 0, side: 0, both: false };
+  }
+  __name(customPlan, "customPlan");
+  function resetChartFlags() {
     if (!state.chart) return;
     state.scrollDirty = false;
     for (const note of state.chart.notes) {
@@ -2185,61 +2852,25 @@
       note.seen = 0;
     }
   }
-  __name(resetAutoplay, "resetAutoplay");
-  function autoHit(note) {
-    const lane = note.l || 0;
-    const hammer = getHams()[lane] && getHams()[lane].u;
-    if (!hammer || hammer.hold) return false;
-    const ts = note.tp;
-    if (note.k === 4) {
-      note.hd = 1;
-      hammer.hold = note;
-      hammer.pid = "adofai-auto";
-      hammer.tick = 0;
-      callPullOn(note, ts);
-      state.holding = true;
-      return true;
-    }
-    const ez = readEasy(note.bd.i);
-    callDrive(note, ts, hammer, ez);
-    return note.st === 1;
-  }
-  __name(autoHit, "autoHit");
-  function runAutoplay(ts) {
-    if (!state.chart) return;
-    for (const src of state.chart.notes) {
-      if (src.t > ts) break;
-      if (src.autoHit) continue;
-      const note = chartNotes(getNotes()).find((n) => n.custom === src);
-      if (!note) continue;
-      if (note.st || note.hd) {
-        src.autoHit = true;
-        continue;
-      }
-      if (!autoHit(note)) break;
-      src.autoHit = true;
-    }
-  }
-  __name(runAutoplay, "runAutoplay");
-
-  // src/coremods/adofai/hooks.ts
-  function customPlan() {
-    return { c: "", lv: 1, two: false, n: 0, p: -1, up: 2, hb: 0, side: 0, both: false };
-  }
-  __name(customPlan, "customPlan");
-  function customRunWanted(stockSongActive2) {
-    if (!state.chart) return false;
-    if (state.wantCustom) return true;
-    return !stockSongActive2();
-  }
-  __name(customRunWanted, "customRunWanted");
+  __name(resetChartFlags, "resetChartFlags");
   function takeNextBoard(api) {
-    const value = api.getNextB();
-    api.setNextB(value + 1);
-    return value;
+    const value2 = api.getNextB();
+    api.setNextB(value2 + 1);
+    return value2;
   }
   __name(takeNextBoard, "takeNextBoard");
-  function registerAdoFaiHooks(api) {
+  function endCustomRun(api) {
+    stopSong();
+    state.active = false;
+    notifyImporter();
+    try {
+      api.callSongEnd();
+    } catch (err) {
+      log2.error("Could not finish the custom song", err);
+    }
+  }
+  __name(endCustomRun, "endCustomRun");
+  function registerCustomHooks(api) {
     api.hook("plan", (next, i) => {
       if (!state.active) return next(i);
       return customPlan();
@@ -2267,7 +2898,6 @@
           if (live[n].bd === b) live.splice(n, 1);
         }
       }
-      if (!state.relayout && state.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) runAutoplay(ts);
     });
     api.hook("drum", (next, ts) => {
       if (!state.active) return next(ts);
@@ -2275,20 +2905,20 @@
     });
     api.hook("start", (next, h) => {
       stopSong();
-      const custom = customRunWanted(api.stockSongActive);
+      const custom = !!state.chart && state.wantCustom;
       if (!custom) state.wantCustom = false;
       state.active = custom;
-      state.holding = false;
-      resetAutoplay();
+      resetChartFlags();
       if (state.active) {
-        api.clearStockSong();
+        if (!isCustomSong(api.getSong())) enterSongMode(makeCustomSong());
         api.markDebugUsed();
         state.endTime = state.chart.endTime;
         refreshLastBoard();
         try {
           const buildRun2 = api.original("buildRun");
           if (buildRun2) buildRun2();
-        } catch {
+        } catch (err) {
+          log2.error("Could not rebuild the custom run", err);
         }
       }
       const result = next(h);
@@ -2299,35 +2929,30 @@
         state.wantCustom = false;
       }
       if (state.active && state.startAt > 0.05) seekTo(state.startAt, { resume: true });
+      notifyImporter();
       return result;
     });
     api.hook("buildRun", (next) => {
       stopSong();
-      state.holding = false;
-      resetAutoplay();
+      resetChartFlags();
       return next();
-    });
-    api.hook("hurt", (next, p, x) => {
-      next(p, x);
-      if (state.noFail && p) p.hp = Math.min(p.hp || 0, Math.max(0, api.getMd().life - 1));
-    });
-    api.hook("snap", (next, q, x) => {
-      if (state.noFail) return;
-      return next(q, x);
     });
     api.hook("finish", (next, c) => {
       if (state.active && c && nowSafe() < clearAt()) return;
+      if (state.active) {
+        if (!c || !songStillPlaying()) stopSong();
+        endCustomRun(api);
+        return;
+      }
       if (!c || !songStillPlaying()) stopSong();
       const result = next(c);
       state.active = false;
+      notifyImporter();
       return result;
     });
     api.hook("tick", (next, dt) => {
       if (state.scrollDirty && state.active && (api.getMode() === "play" || api.getMode() === "wait" || api.getMode() === "pause")) {
         relayoutScroll(nowSafe());
-      }
-      if (state.active && state.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) {
-        runAutoplay(nowSafe());
       }
       next(dt);
       if (!state.active) return;
@@ -2337,14 +2962,8 @@
         api.callPoseHammer(dt, ts);
       } catch {
       }
-      if (state.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) runAutoplay(ts);
-      updateScrubber(ts);
-      if (api.getMode() === "play" && ts > clearAt()) {
-        try {
-          api.callFinish(true);
-        } catch {
-        }
-      }
+      notifyImporter();
+      if (api.getMode() === "play" && ts > clearAt()) endCustomRun(api);
     });
     api.hook("audioOn", (next) => {
       next();
@@ -2361,99 +2980,694 @@
       return next();
     });
     api.hook("resumeRun", (next) => {
-      setSfxScope("bg");
-      let result;
-      try {
-        result = next();
-      } finally {
-        setSfxScope("");
-      }
       state.songStarted = false;
-      return result;
-    });
-    api.hook("label", (next) => {
-      const saved = api.getMade();
-      let result;
-      try {
-        if (state.active) api.setMade(pictureStage(saved));
-        result = next();
-      } finally {
-        api.setMade(saved);
-      }
-      markMadeSound();
-      return result;
+      return next();
     });
     api.hook("boardDone", (next, i) => {
       if (!state.active) return next(i);
       api.markDebugUsed();
-      const bpm = api.readBpmOf(i + 1, SCROLL_BPM);
-      const P = 60 / (bpm || SCROLL_BPM);
-      api.setMade(i + 1);
-      api.callScBoard(i);
-      const stage = pictureStage(api.getMade());
-      const last = pictureStage(1e9);
-      const pic2 = api.getPic();
-      if (api.getMade() > last && pic2 && pic2.n === stage) {
-        api.setPopAt(api.getTm() + P * 0.8);
-        return;
-      }
-      api.callPicGo(stage, P * 1.6);
-      api.setPopAt(api.getTm() + P * 0.8);
-      api.callSetBack(api.readPlaceSky(stage));
-    });
-    api.hook("hit", (next, k, vol, rate, when, bus) => {
-      const mute = shouldMuteSfx(k, bus);
-      clearMadeSound();
-      if (mute) return;
-      return next(k, vol, rate, when, bus);
+      return next(i);
     });
     api.hook("toTitle", (next) => {
       stopSong();
       state.active = false;
       state.wantCustom = false;
-      state.scrubbing = false;
       const result = next();
       refreshSongButton();
+      notifyImporter();
       return result;
     });
+    if (api.original("songGo")) {
+      api.hook("songGo", (next, song) => {
+        if (isCustomSong(song)) {
+          playCustomSong();
+          return;
+        }
+        return next(song);
+      });
+    }
+    if (api.original("songEnd")) {
+      api.hook("songEnd", (next) => {
+        if (state.active) {
+          stopSong();
+          state.active = false;
+          notifyImporter();
+        }
+        return next();
+      });
+    }
     if (api.original("songList")) {
       api.hook("songList", (next, h) => {
         const result = next(h);
-        installSongButton();
+        installSongButton(api);
         return result;
       });
     }
+    if (api.original("i18nDom")) {
+      api.hook("i18nDom", (next) => {
+        next();
+        refreshSongButton();
+      });
+    }
   }
-  __name(registerAdoFaiHooks, "registerAdoFaiHooks");
+  __name(registerCustomHooks, "registerCustomHooks");
 
-  // src/coremods/adofai/index.ts
-  var adofaiMod = {
-    id: "adofai",
-    prepare() {
-      wrapAudioContexts();
+  // src/coremods/custom/index.ts
+  var apiRef = null;
+  var stopWatch = null;
+  var customMod = {
+    id: "custom",
+    name: "Custom charts",
+    core: true,
+    load(api) {
+      apiRef = api;
+      registerCustomHooks(api);
+      installSongButton(api);
+      stopWatch = onImporterChange(() => refreshSongButton());
     },
-    setup(api) {
-      registerAdoFaiHooks(api);
-    },
-    afterReady() {
-      mountPanel();
-      installSongButton();
-      exposeDebugApi();
+    unload() {
+      stopWatch?.();
+      stopWatch = null;
+      if (state.active || state.wantCustom) {
+        try {
+          apiRef?.callToTitle();
+        } catch {
+        }
+      }
+      stopSong();
+      state.active = false;
+      state.wantCustom = false;
+      removeSongButton();
+      notifyImporter();
+      apiRef = null;
     }
   };
 
-  // src/meta.ts
-  var META = {
-    name: "Kanaderu Modloader",
-    namespace: "kanaderu-modloader",
-    version: "1.8.3",
-    description: "Modloader for Kanaderu. Bundled: ADOFAI Importer Mod",
-    matches: [
-      "https://sbcg.succi-brand.com/games/kanaderu/*",
-      "https://sbcg.succi-brand.com/kanaderu/*"
-    ],
-    runAt: "document-idle",
-    grant: "none"
+  // src/coremods/qol/autoplay.ts
+  function runAutoplay(service, ts) {
+    const chart2 = service.chart();
+    if (!chart2) return;
+    const live = /* @__PURE__ */ new Map();
+    for (const note of chartNotes(getNotes())) {
+      if (note.custom) live.set(note.custom, note);
+    }
+    for (const src of chart2.notes) {
+      if (src.t > ts) break;
+      if (src.autoHit) continue;
+      const note = live.get(src);
+      if (!note) continue;
+      if (note.st || note.hd) {
+        src.autoHit = true;
+        continue;
+      }
+      if (!autoHit(note)) break;
+      src.autoHit = true;
+    }
+  }
+  __name(runAutoplay, "runAutoplay");
+  function autoHit(note) {
+    const lane = note.l || 0;
+    const hammers = getHams();
+    const hammer = hammers[lane] && hammers[lane].u;
+    if (!hammer || hammer.hold) return false;
+    const ts = note.tp;
+    if (note.k === 4) {
+      note.hd = 1;
+      hammer.hold = note;
+      hammer.pid = "adofai-auto";
+      hammer.tick = 0;
+      callPullOn(note, ts);
+      return true;
+    }
+    const ez = readEasy(note.bd.i);
+    callDrive(note, ts, hammer, ez);
+    return note.st === 1;
+  }
+  __name(autoHit, "autoHit");
+
+  // src/coremods/qol/combo.ts
+  var ROW_ID = "kanaderu-combo";
+  var row = null;
+  var label2 = null;
+  var value = null;
+  var shown = -1;
+  function copyBox(from, to) {
+    const style = getComputedStyle(from);
+    to.style.display = style.display;
+    to.style.justifyContent = style.justifyContent;
+    to.style.alignItems = style.alignItems;
+    to.style.gap = style.gap;
+    to.style.marginTop = style.marginTop;
+    to.style.paddingRight = style.paddingRight;
+  }
+  __name(copyBox, "copyBox");
+  function copyText(from, to) {
+    const style = getComputedStyle(from);
+    to.style.fontSize = style.fontSize;
+    to.style.letterSpacing = style.letterSpacing;
+    to.style.fontVariantNumeric = style.fontVariantNumeric;
+    to.style.display = style.display;
+    to.style.transformOrigin = style.transformOrigin;
+    to.style.willChange = style.willChange;
+  }
+  __name(copyText, "copyText");
+  function mountCombo() {
+    const host = document.getElementById("jd");
+    const miss = document.getElementById("ms");
+    const missLabel = document.getElementById("jl");
+    const missValue = document.getElementById("jn");
+    if (!host || !miss || !missLabel || !missValue) return;
+    if (!row) {
+      row = miss.cloneNode(true);
+      row.id = ROW_ID;
+      const spans = row.querySelectorAll("span");
+      label2 = spans[0] || null;
+      value = spans[1] || null;
+      if (label2) {
+        label2.removeAttribute("id");
+        label2.textContent = "COMBO";
+      }
+      if (value) value.removeAttribute("id");
+    }
+    copyBox(miss, row);
+    if (label2) copyText(missLabel, label2);
+    if (value) copyText(missValue, value);
+    if (row.parentElement !== host) host.appendChild(row);
+  }
+  __name(mountCombo, "mountCombo");
+  function syncCombo(api) {
+    mountCombo();
+    if (!value) return;
+    const next = Math.max(0, api.getStreak() | 0);
+    if (next === shown) return;
+    shown = next;
+    value.textContent = String(next);
+  }
+  __name(syncCombo, "syncCombo");
+  function resetCombo() {
+    shown = -1;
+  }
+  __name(resetCombo, "resetCombo");
+  function hideCombo() {
+    row?.remove();
+    row = null;
+    label2 = null;
+    value = null;
+    shown = -1;
+  }
+  __name(hideCombo, "hideCombo");
+
+  // src/coremods/qol/sfx.ts
+  var sfxState = {
+    nailSfx: true,
+    hammerSfx: true,
+    bgSfx: true,
+    muteSfx: false
+  };
+  var madeSound = false;
+  var sfxScope = "";
+  function markMadeSound() {
+    madeSound = true;
+    queueMicrotask(() => {
+      madeSound = false;
+    });
+  }
+  __name(markMadeSound, "markMadeSound");
+  function clearMadeSound() {
+    madeSound = false;
+  }
+  __name(clearMadeSound, "clearMadeSound");
+  function setSfxScope(scope) {
+    sfxScope = scope;
+  }
+  __name(setSfxScope, "setSfxScope");
+  function sfxKind(k, bus) {
+    if (madeSound || sfxScope === "bg") return "bg";
+    try {
+      if (calibrationActive()) return "music";
+      if (bus && bus === getBusMus()) return "music";
+    } catch {
+    }
+    const mode2 = getMode();
+    if (mode2 === "title" || mode2 === "result" || mode2 === "pull") return "bg";
+    const key = String(k || "");
+    if (SFX_KEYS.nail.test(key) || SFX_KEYS.nailExact.has(key)) return "nail";
+    if (SFX_KEYS.hammer.has(key)) return "hammer";
+    return "bg";
+  }
+  __name(sfxKind, "sfxKind");
+  function shouldMuteSfx(k, bus) {
+    const kind = sfxKind(k, bus);
+    if (kind === "music") return false;
+    if (sfxState.muteSfx) return true;
+    if (kind === "nail") return !sfxState.nailSfx;
+    if (kind === "hammer") return !sfxState.hammerSfx;
+    return !sfxState.bgSfx;
+  }
+  __name(shouldMuteSfx, "shouldMuteSfx");
+  function setMuteSfx(on) {
+    sfxState.muteSfx = !!on;
+  }
+  __name(setMuteSfx, "setMuteSfx");
+
+  // src/coremods/qol/storage.ts
+  var KEY2 = "kanaderu-qol";
+  var defaultQolSettings = {
+    noFail: false,
+    autoplay: false,
+    combo: true,
+    nailSfx: true,
+    hammerSfx: true,
+    bgSfx: true,
+    muteSfx: false,
+    scrollPct: 100
+  };
+  var current2 = { ...defaultQolSettings };
+  function asBool(value2, fallback) {
+    return typeof value2 === "boolean" ? value2 : fallback;
+  }
+  __name(asBool, "asBool");
+  function asScroll(value2, fallback) {
+    const n = typeof value2 === "number" ? value2 : Number(value2);
+    return Number.isFinite(n) ? n : fallback;
+  }
+  __name(asScroll, "asScroll");
+  function readLegacyFlag(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === "1") return true;
+      if (raw === "0") return false;
+    } catch {
+    }
+    return null;
+  }
+  __name(readLegacyFlag, "readLegacyFlag");
+  function readLegacyScroll() {
+    try {
+      const raw = localStorage.getItem("adofai-scroll-pct");
+      if (raw == null || raw === "") return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    } catch {
+      return null;
+    }
+  }
+  __name(readLegacyScroll, "readLegacyScroll");
+  function normalize(raw) {
+    const next = { ...defaultQolSettings, ...raw || {} };
+    return {
+      noFail: asBool(next.noFail, defaultQolSettings.noFail),
+      autoplay: asBool(next.autoplay, defaultQolSettings.autoplay),
+      combo: asBool(next.combo, defaultQolSettings.combo),
+      nailSfx: asBool(next.nailSfx, defaultQolSettings.nailSfx),
+      hammerSfx: asBool(next.hammerSfx, defaultQolSettings.hammerSfx),
+      bgSfx: asBool(next.bgSfx, defaultQolSettings.bgSfx),
+      muteSfx: asBool(next.muteSfx, defaultQolSettings.muteSfx),
+      scrollPct: asScroll(next.scrollPct, defaultQolSettings.scrollPct)
+    };
+  }
+  __name(normalize, "normalize");
+  function readStored() {
+    try {
+      const raw = localStorage.getItem(KEY2);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      return normalize(parsed);
+    } catch {
+      return null;
+    }
+  }
+  __name(readStored, "readStored");
+  function writeStored(settings) {
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(settings));
+    } catch {
+    }
+  }
+  __name(writeStored, "writeStored");
+  function loadQolSettings() {
+    const stored = readStored();
+    if (stored) {
+      current2 = stored;
+      return current2;
+    }
+    current2 = { ...defaultQolSettings };
+    const noFail = readLegacyFlag("adofai-nofail");
+    const autoplay = readLegacyFlag("adofai-auto");
+    const scrollPct2 = readLegacyScroll();
+    if (noFail != null) current2.noFail = noFail;
+    if (autoplay != null) current2.autoplay = autoplay;
+    if (scrollPct2 != null) current2.scrollPct = scrollPct2;
+    writeStored(current2);
+    return current2;
+  }
+  __name(loadQolSettings, "loadQolSettings");
+  function saveQolSettings(patch) {
+    current2 = normalize({ ...current2, ...patch });
+    writeStored(current2);
+    return current2;
+  }
+  __name(saveQolSettings, "saveQolSettings");
+
+  // src/coremods/qol/ui.ts
+  var DIALOG_ID2 = "kanaderu-qol";
+  var OPEN_ID2 = "kanaderu-qol-open";
+  var dialog2 = null;
+  var openButton2 = null;
+  var seek = null;
+  var seekLabel = null;
+  var scroll = null;
+  var scrollPct = null;
+  var scrubbing = false;
+  var serviceRef = null;
+  var onComboChange = null;
+  function formatTime(value2) {
+    const t = Math.max(0, value2 || 0);
+    const m = Math.floor(t / 60);
+    const s = t - m * 60;
+    return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
+  }
+  __name(formatTime, "formatTime");
+  function updateScrubber(service, ts) {
+    if (!seek || !seekLabel || !dialog2 || dialog2.hidden) return;
+    if (!service || !service.chart()) {
+      seek.disabled = true;
+      seek.max = "1";
+      seek.value = "0";
+      seekLabel.textContent = "0:00.0 / 0:00.0";
+      return;
+    }
+    const max = service.scrubMax();
+    const maxText = String(max || 1);
+    seek.disabled = false;
+    if (seek.max !== maxText) seek.max = maxText;
+    const shown2 = scrubbing ? Number(seek.value) : service.active() ? Math.max(0, ts ?? service.now()) : service.startAt();
+    const shownText = String(Math.min(max || 0, shown2));
+    if (!scrubbing && seek.value !== shownText) seek.value = shownText;
+    const label3 = formatTime(shown2) + " / " + formatTime(max);
+    if (seekLabel.textContent !== label3) seekLabel.textContent = label3;
+  }
+  __name(updateScrubber, "updateScrubber");
+  function bindSwitch(api, id, label3, checked, onChange) {
+    const button = api.ui.cloneSwitch(id, label3, checked);
+    button.addEventListener("click", () => {
+      const next = !api.ui.switchChecked(button);
+      api.ui.setSwitch(button, next);
+      onChange(next);
+    });
+    return button;
+  }
+  __name(bindSwitch, "bindSwitch");
+  function mountQolUi(api, flags2, service, comboChange) {
+    serviceRef = service;
+    onComboChange = comboChange || null;
+    if (!openButton2) {
+      openButton2 = api.ui.cloneFooterButton("QOL", OPEN_ID2);
+      openButton2.addEventListener("click", () => {
+        if (!dialog2) return;
+        api.ui.openDialog(dialog2);
+        updateScrubber(serviceRef);
+      });
+      api.ui.insertFooterButton(openButton2);
+    }
+    if (dialog2) return;
+    const parts = api.ui.cloneDialog(DIALOG_ID2, "QOL");
+    dialog2 = parts.box;
+    parts.body.append(
+      bindSwitch(api, "adofai-nofail", "No Fail", flags2.noFail, (value2) => {
+        flags2.noFail = value2;
+        saveQolSettings({ noFail: value2 });
+      }),
+      bindSwitch(api, "adofai-auto", "Autoplay", flags2.autoplay, (value2) => {
+        flags2.autoplay = value2;
+        saveQolSettings({ autoplay: value2 });
+      }),
+      bindSwitch(api, "qol-combo", "Combo counter", flags2.combo, (value2) => {
+        flags2.combo = value2;
+        saveQolSettings({ combo: value2 });
+        onComboChange?.(value2);
+      }),
+      bindSwitch(api, "adofai-nail-sfx", "Nail sounds", sfxState.nailSfx, (value2) => {
+        sfxState.nailSfx = value2;
+        saveQolSettings({ nailSfx: value2 });
+      }),
+      bindSwitch(api, "adofai-hammer-sfx", "Hammer sounds", sfxState.hammerSfx, (value2) => {
+        sfxState.hammerSfx = value2;
+        saveQolSettings({ hammerSfx: value2 });
+      }),
+      bindSwitch(api, "adofai-bg-sfx", "Background sounds", sfxState.bgSfx, (value2) => {
+        sfxState.bgSfx = value2;
+        saveQolSettings({ bgSfx: value2 });
+      })
+    );
+    const mute = api.ui.cloneButton(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX", "adofai-mute-sfx");
+    mute.addEventListener("click", () => {
+      setMuteSfx(!sfxState.muteSfx);
+      saveQolSettings({ muteSfx: sfxState.muteSfx });
+      mute.textContent = sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX";
+    });
+    const muteRow = document.createElement("div");
+    muteRow.className = "bt";
+    muteRow.appendChild(mute);
+    parts.body.appendChild(muteRow);
+    const seekTitle = api.ui.statusText("adofai-seek-label");
+    seekTitle.textContent = "Song";
+    seekTitle.style.fontWeight = "700";
+    seekTitle.style.marginTop = "4px";
+    seek = api.ui.rangeInput("adofai-seek", 0, 1, 0.1, 0);
+    seekLabel = api.ui.statusText("adofai-seek-time");
+    seekLabel.style.textAlign = "center";
+    seek.addEventListener("pointerdown", () => {
+      scrubbing = true;
+    });
+    seek.addEventListener("input", () => {
+      scrubbing = true;
+      updateScrubber(serviceRef, Number(seek.value));
+    });
+    const finishSeek = /* @__PURE__ */ __name(() => {
+      if (!scrubbing || !seek) return;
+      scrubbing = false;
+      serviceRef?.seekTo(Number(seek.value));
+    }, "finishSeek");
+    seek.addEventListener("change", finishSeek);
+    seek.addEventListener("pointerup", finishSeek);
+    parts.body.append(seekTitle, seek, seekLabel);
+    const scrollTitle = api.ui.statusText("adofai-scroll-label");
+    scrollTitle.textContent = "Scroll speed";
+    scrollTitle.style.fontWeight = "700";
+    scroll = api.ui.rangeInput("adofai-scroll", SCROLL_SLIDER_MIN, SCROLL_SLIDER_MAX, 5, service?.scrollPct() || 100);
+    scrollPct = api.ui.numberInput("adofai-scroll-pct", SCROLL_MIN, SCROLL_MAX, service?.scrollPct() || 100);
+    scroll.addEventListener("input", () => {
+      const next = serviceRef?.setScrollPct(scroll.value) ?? 100;
+      if (scrollPct) scrollPct.value = String(next);
+      saveQolSettings({ scrollPct: next });
+    });
+    scrollPct.addEventListener("change", () => {
+      const next = serviceRef?.setScrollPct(scrollPct.value) ?? 100;
+      if (scroll) scroll.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, next)));
+      scrollPct.value = String(next);
+      saveQolSettings({ scrollPct: next });
+    });
+    const scrollRow = document.createElement("div");
+    scrollRow.style.display = "flex";
+    scrollRow.style.alignItems = "center";
+    scrollRow.style.gap = "10px";
+    scrollRow.append(scroll, scrollPct);
+    parts.body.append(scrollTitle, scrollRow);
+    const close = api.ui.cloneButton("Close", "kanaderu-qol-close");
+    close.classList.add("k");
+    close.addEventListener("click", () => {
+      if (dialog2) api.ui.closeDialog(dialog2);
+    });
+    parts.actions.appendChild(close);
+    updateScrubber(service);
+  }
+  __name(mountQolUi, "mountQolUi");
+  function syncQolUi(service) {
+    serviceRef = service;
+    if (service && scroll && scrollPct) {
+      scroll.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, service.scrollPct())));
+      scrollPct.value = String(service.scrollPct());
+    }
+    updateScrubber(service);
+  }
+  __name(syncQolUi, "syncQolUi");
+  function unmountQolUi() {
+    dialog2?.remove();
+    openButton2?.remove();
+    dialog2 = null;
+    openButton2 = null;
+    seek = null;
+    seekLabel = null;
+    scroll = null;
+    scrollPct = null;
+    serviceRef = null;
+    onComboChange = null;
+    scrubbing = false;
+  }
+  __name(unmountQolUi, "unmountQolUi");
+
+  // src/coremods/qol/index.ts
+  var flags = {
+    noFail: false,
+    autoplay: false,
+    combo: true
+  };
+  var stopWatch2 = null;
+  var apiRef2 = null;
+  function serviceOf(api) {
+    return api.use("adofai");
+  }
+  __name(serviceOf, "serviceOf");
+  function customActive(api) {
+    const service = serviceOf(api);
+    return !!(service && service.active());
+  }
+  __name(customActive, "customActive");
+  function applyCombo(api) {
+    if (flags.combo) syncCombo(api);
+    else hideCombo();
+  }
+  __name(applyCombo, "applyCombo");
+  function bindService(api) {
+    stopWatch2?.();
+    stopWatch2 = null;
+    const service = serviceOf(api) || null;
+    if (service) {
+      service.setScrollPct(loadQolSettings().scrollPct);
+      stopWatch2 = service.onChange(() => updateScrubber(service));
+    }
+    syncQolUi(service);
+  }
+  __name(bindService, "bindService");
+  var qolMod = {
+    id: "qol",
+    name: "QOL",
+    load(api) {
+      apiRef2 = api;
+      const settings = loadQolSettings();
+      flags.noFail = settings.noFail;
+      flags.autoplay = settings.autoplay;
+      flags.combo = settings.combo;
+      sfxState.nailSfx = settings.nailSfx;
+      sfxState.hammerSfx = settings.hammerSfx;
+      sfxState.bgSfx = settings.bgSfx;
+      setMuteSfx(settings.muteSfx);
+      mountQolUi(api, flags, serviceOf(api) || null, () => applyCombo(api));
+      bindService(api);
+      applyCombo(api);
+      api.hook("hurt", (next, p, x) => {
+        next(p, x);
+        if (flags.noFail && customActive(api) && p) p.hp = Math.min(p.hp || 0, Math.max(0, api.getMd().life - 1));
+      });
+      api.hook("snap", (next, q, x) => {
+        if (flags.noFail && customActive(api)) return;
+        return next(q, x);
+      });
+      api.hook("hit", (next, k, vol, rate, when, bus) => {
+        const mute = shouldMuteSfx(k, bus);
+        clearMadeSound();
+        if (mute) return;
+        return next(k, vol, rate, when, bus);
+      });
+      api.hook("label", (next) => {
+        const result = next();
+        markMadeSound();
+        return result;
+      });
+      api.hook("resumeRun", (next) => {
+        setSfxScope("bg");
+        try {
+          return next();
+        } finally {
+          setSfxScope("");
+        }
+      });
+      api.hook("grow", (next, ts) => {
+        const result = next(ts);
+        const service = serviceOf(api);
+        if (service && service.active() && flags.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) {
+          runAutoplay(service, ts);
+        }
+        return result;
+      });
+      api.hook("tick", (next, dt) => {
+        const service = serviceOf(api);
+        if (service && !stopWatch2) bindService(api);
+        if (service && service.active() && flags.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) {
+          runAutoplay(service, service.now());
+        }
+        next(dt);
+        if (service && service.active() && flags.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) {
+          runAutoplay(service, service.now());
+        }
+        if (flags.combo) syncCombo(api);
+        updateScrubber(service || null);
+      });
+      api.hook("start", (next, h) => {
+        const result = next(h);
+        bindService(api);
+        resetCombo();
+        applyCombo(api);
+        return result;
+      });
+      if (api.original("i18nDom")) {
+        api.hook("i18nDom", (next) => {
+          next();
+          const open = document.getElementById("kanaderu-qol-open");
+          if (open) open.textContent = "QOL";
+          applyCombo(api);
+        });
+      }
+      extendDebugApi({
+        setNoFail(v) {
+          flags.noFail = !!v;
+          saveQolSettings({ noFail: flags.noFail });
+        },
+        setAutoplay(v) {
+          flags.autoplay = !!v;
+          saveQolSettings({ autoplay: flags.autoplay });
+        },
+        setCombo(v) {
+          flags.combo = !!v;
+          saveQolSettings({ combo: flags.combo });
+          applyCombo(api);
+        },
+        setNailSfx(v) {
+          sfxState.nailSfx = !!v;
+          saveQolSettings({ nailSfx: sfxState.nailSfx });
+        },
+        setHammerSfx(v) {
+          sfxState.hammerSfx = !!v;
+          saveQolSettings({ hammerSfx: sfxState.hammerSfx });
+        },
+        setBgSfx(v) {
+          sfxState.bgSfx = !!v;
+          saveQolSettings({ bgSfx: sfxState.bgSfx });
+        },
+        setMuteSfx(v) {
+          setMuteSfx(v);
+          saveQolSettings({ muteSfx: sfxState.muteSfx });
+        }
+      });
+    },
+    unload() {
+      stopWatch2?.();
+      stopWatch2 = null;
+      flags.noFail = false;
+      flags.autoplay = false;
+      flags.combo = true;
+      sfxState.nailSfx = true;
+      sfxState.hammerSfx = true;
+      sfxState.bgSfx = true;
+      setMuteSfx(false);
+      hideCombo();
+      const service = apiRef2 ? serviceOf(apiRef2) : void 0;
+      service?.setScrollPct(100);
+      unmountQolUi();
+      apiRef2 = null;
+    }
   };
 
   // src/coremods/version/index.ts
@@ -2489,23 +3703,33 @@
     applyTitleSuffix();
   }
   __name(applyVersionLabels, "applyVersionLabels");
+  function removeVersionLabels() {
+    document.getElementById(SMALL_ID)?.remove();
+    document.title = (document.title || "").replace(TITLE_SUFFIX, "");
+    const titleDiv = document.querySelector("div.title");
+    if (titleDiv) titleDiv.textContent = (titleDiv.textContent || "").replace(TITLE_SUFFIX, "");
+  }
+  __name(removeVersionLabels, "removeVersionLabels");
   var versionMod = {
     id: "version",
-    setup(api) {
+    name: "Version label",
+    core: true,
+    load(api) {
       if (api.original("i18nDom")) {
         api.hook("i18nDom", (next) => {
           next();
           applyVersionLabels();
         });
       }
-    },
-    afterReady() {
       applyVersionLabels();
+    },
+    unload() {
+      removeVersionLabels();
     }
   };
 
   // src/coremods/index.ts
-  var coreMods = [versionMod, adofaiMod];
+  var coreMods = [versionMod, adofaiMod, customMod, qolMod];
 
   // src/modloader/external-mods.ts
   var externalMods = [];
@@ -2513,20 +3737,266 @@
   // src/modloader/registry.ts
   var bundledMods = [...coreMods, ...externalMods];
 
+  // src/modloader/services.ts
+  var services = /* @__PURE__ */ new Map();
+  function provideService(id, service) {
+    services.set(id, service);
+  }
+  __name(provideService, "provideService");
+  function useService(id) {
+    return services.get(id);
+  }
+  __name(useService, "useService");
+  function dropService(id) {
+    services.delete(id);
+  }
+  __name(dropService, "dropService");
+
+  // src/modloader/storage.ts
+  var KEY3 = "kanaderu-disabled-mods";
+  function readDisabledIds() {
+    const injected = window.__kanaderuDisabled;
+    if (Array.isArray(injected)) return injected.filter((id) => typeof id === "string");
+    try {
+      const raw = localStorage.getItem(KEY3);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string") : [];
+    } catch (err) {
+      log.warn("Could not read disabled mod flags", err);
+      return [];
+    }
+  }
+  __name(readDisabledIds, "readDisabledIds");
+  function writeDisabledIds(ids) {
+    window.__kanaderuDisabled = ids.slice();
+    try {
+      localStorage.setItem(KEY3, JSON.stringify(ids));
+    } catch (err) {
+      log.warn("Could not persist disabled mod flags", err);
+    }
+  }
+  __name(writeDisabledIds, "writeDisabledIds");
+
+  // src/modloader/runtime.ts
+  var API_VERSION = 1;
+  var records = /* @__PURE__ */ new Map();
+  var ready = false;
+  var publicApi = null;
+  function disabledSet() {
+    return new Set(readDisabledIds());
+  }
+  __name(disabledSet, "disabledSet");
+  function persistDisabled() {
+    const ids = [...records.values()].filter((record) => !record.mod.core && !record.enabled).map((record) => record.mod.id);
+    writeDisabledIds(ids);
+  }
+  __name(persistDisabled, "persistDisabled");
+  function makeApi(modId) {
+    const api = {
+      ...hookApi,
+      ui: kanaderuUi,
+      provide(service) {
+        provideService(modId, service);
+      },
+      use(id) {
+        return useService(id);
+      },
+      unhookAll() {
+        unhookOwner(modId);
+      },
+      hook(name, handler) {
+        return hookApi.hook(name, handler, modId);
+      }
+    };
+    return api;
+  }
+  __name(makeApi, "makeApi");
+  function validMod(mod) {
+    return !!mod && typeof mod.id === "string" && !!mod.id && typeof mod.load === "function";
+  }
+  __name(validMod, "validMod");
+  function modLabel(record) {
+    return record.mod.name ? record.mod.id + " (" + record.mod.name + ")" : record.mod.id;
+  }
+  __name(modLabel, "modLabel");
+  function loadRecord(record) {
+    if (record.loaded || !ready) return;
+    if (!record.enabled) {
+      log.info("Skipping disabled mod", modLabel(record));
+      return;
+    }
+    const api = makeApi(record.mod.id);
+    setHookOwner(record.mod.id);
+    try {
+      record.mod.load(api);
+      record.loaded = true;
+      log.info("Loaded mod", modLabel(record));
+    } catch (err) {
+      unhookOwner(record.mod.id);
+      dropService(record.mod.id);
+      record.loaded = false;
+      log.error("Failed to load mod", record.mod.id, err);
+    } finally {
+      setHookOwner("loader");
+    }
+  }
+  __name(loadRecord, "loadRecord");
+  function unloadRecord(record) {
+    if (!record.loaded) return;
+    try {
+      record.mod.unload?.();
+    } catch (err) {
+      log.error("Failed to unload mod", record.mod.id, err);
+    }
+    unhookOwner(record.mod.id);
+    dropService(record.mod.id);
+    record.loaded = false;
+    log.info("Unloaded mod", modLabel(record));
+  }
+  __name(unloadRecord, "unloadRecord");
+  function registerMod(mod, bundled = false) {
+    if (!validMod(mod)) throw new Error("Invalid Kanaderu mod");
+    if (records.has(mod.id)) {
+      log.warn("Ignoring duplicate mod id", mod.id);
+      return;
+    }
+    const enabled = !!mod.core || !disabledSet().has(mod.id);
+    const record = { mod, bundled, loaded: false, enabled };
+    records.set(mod.id, record);
+    if (!ready) log.info("Registered mod", modLabel(record), bundled ? "bundled" : "external");
+    if (ready) loadRecord(record);
+  }
+  __name(registerMod, "registerMod");
+  function unregisterMod(id) {
+    const record = records.get(id);
+    if (!record) {
+      log.warn("Cannot unregister unknown mod", id);
+      return;
+    }
+    if (record.mod.core) {
+      log.warn("Cannot unregister core mod", id);
+      return;
+    }
+    unloadRecord(record);
+    records.delete(id);
+  }
+  __name(unregisterMod, "unregisterMod");
+  function setModEnabled(id, enabled) {
+    const record = records.get(id);
+    if (!record) {
+      log.warn("Cannot toggle unknown mod", id);
+      return;
+    }
+    if (record.mod.core) {
+      log.warn("Cannot toggle core mod", id);
+      return;
+    }
+    if (record.enabled === enabled) return;
+    record.enabled = enabled;
+    persistDisabled();
+    log.info(enabled ? "Enabling mod" : "Disabling mod", modLabel(record));
+    if (enabled) loadRecord(record);
+    else unloadRecord(record);
+  }
+  __name(setModEnabled, "setModEnabled");
+  function listMods() {
+    return [...records.values()].map((record) => ({
+      id: record.mod.id,
+      name: record.mod.name || record.mod.id,
+      enabled: record.enabled,
+      loaded: record.loaded,
+      core: !!record.mod.core,
+      bundled: record.bundled
+    }));
+  }
+  __name(listMods, "listMods");
+  function prepareBundled() {
+    const disabled = disabledSet();
+    for (const mod of bundledMods) {
+      if (mod.core || !disabled.has(mod.id)) {
+        try {
+          mod.prepare?.();
+        } catch (err) {
+          log.error("Failed to prepare mod", mod.id, err);
+        }
+      }
+    }
+  }
+  __name(prepareBundled, "prepareBundled");
+  function drainPending() {
+    const pending = window.__kanaderuPending;
+    if (!Array.isArray(pending)) return;
+    window.__kanaderuPending = [];
+    for (const item of pending) {
+      try {
+        registerMod(item, false);
+      } catch (err) {
+        log.error("Failed to register pending mod", err);
+      }
+    }
+  }
+  __name(drainPending, "drainPending");
+  function publishLoader() {
+    publicApi = makeApi("loader");
+    const loader = {
+      apiVersion: API_VERSION,
+      version: META.version,
+      ready: false,
+      api: publicApi,
+      register(mod) {
+        registerMod(mod, false);
+      },
+      unregister(id) {
+        unregisterMod(id);
+      },
+      setEnabled(id, enabled) {
+        setModEnabled(id, enabled);
+      },
+      list() {
+        return listMods();
+      }
+    };
+    window.__kanaderu = loader;
+    log.info("Published window.__kanaderu API", API_VERSION);
+    drainPending();
+  }
+  __name(publishLoader, "publishLoader");
+  function finishBoot() {
+    ready = true;
+    for (const mod of bundledMods) registerMod(mod, true);
+    drainPending();
+    const loader = window.__kanaderu;
+    if (loader) loader.ready = true;
+    const loaded = [...records.values()].filter((record) => record.loaded).map((record) => record.mod.id);
+    log.info("Modloader ready", loaded);
+  }
+  __name(finishBoot, "finishBoot");
+
   // src/modloader/index.ts
   function bootModLoader() {
     const win = window;
-    if (win.__kanaderuModLoaderPage || win.__adofaiMod) return;
+    if (win.__kanaderuModLoaderPage) {
+      log.warn("Page bundle already started");
+      return;
+    }
     win.__kanaderuModLoaderPage = true;
-    for (const mod of bundledMods) mod.prepare?.();
+    log.info("Starting modloader", META.version);
+    prepareBundled();
+    publishLoader();
     const boot = /* @__PURE__ */ __name(() => {
       if (!gameReady()) {
         setTimeout(boot, 50);
         return;
       }
-      installDispatcher();
-      for (const mod of bundledMods) mod.setup(hookApi);
-      for (const mod of bundledMods) mod.afterReady?.();
+      try {
+        installDispatcher();
+      } catch (err) {
+        log.error("Failed to install game hooks", err);
+        return;
+      }
+      log.info("Game ready, hooks installed");
+      finishBoot();
     }, "boot");
     boot();
   }
@@ -2538,30 +4008,84 @@
 `;
       doc.documentElement.appendChild(script);
       script.remove();
+      log.info("Injected page bundle");
     }
     __name(injectInto, "injectInto");
-    if (/\/games\/kanaderu\/?/.test(location.pathname)) {
-      injectInto(document);
-      return;
-    }
-    const watch = /* @__PURE__ */ __name(() => {
+    function gameWindow() {
+      if (/\/games\/kanaderu\/?/.test(location.pathname)) return pageWin;
       const frame = document.querySelector(GAME_DOM.parentFrame);
-      if (!frame) return;
-      const run = /* @__PURE__ */ __name(() => {
+      try {
+        return frame && frame.contentWindow;
+      } catch {
+        return null;
+      }
+    }
+    __name(gameWindow, "gameWindow");
+    function copyParentPending(target) {
+      const pending = pageWin.__kanaderuPending;
+      if (!Array.isArray(pending) || !pending.length) return;
+      target.__kanaderuPending = [...target.__kanaderuPending || [], ...pending];
+      pageWin.__kanaderuPending = [];
+      const loader = target.__kanaderu;
+      if (loader && loader.ready) {
+        for (const mod of (target.__kanaderuPending || []).splice(0)) loader.register(mod);
+      }
+    }
+    __name(copyParentPending, "copyParentPending");
+    if (/\/games\/kanaderu\/?/.test(location.pathname)) {
+      injectInto(document, pageWin);
+    } else {
+      const watch = /* @__PURE__ */ __name(() => {
+        const frame = document.querySelector(GAME_DOM.parentFrame);
+        if (!frame) return;
+        const run = /* @__PURE__ */ __name(() => {
+          try {
+            const doc = frame.contentDocument;
+            const win = frame.contentWindow;
+            if (!doc || !win) return;
+            copyParentPending(win);
+            if (win.__kanaderuModLoaderPage || win.__kanaderu) return;
+            injectInto(doc, win);
+          } catch {
+          }
+        }, "run");
+        frame.addEventListener("load", run);
+        run();
+      }, "watch");
+      watch();
+      new MutationObserver(watch).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (window.top !== window) return;
+    const menuIds = /* @__PURE__ */ new Map();
+    function refreshMenu() {
+      if (typeof GM_registerMenuCommand !== "function") return;
+      for (const id of menuIds.values()) {
         try {
-          const doc = frame.contentDocument;
-          const win = frame.contentWindow;
-          if (!doc) return;
-          if (doc.getElementById("adofai-mod")) return;
-          if (win && (win.__adofaiMod || win.__kanaderuModLoaderPage)) return;
-          injectInto(doc);
+          if (typeof GM_unregisterMenuCommand === "function") GM_unregisterMenuCommand(id);
         } catch {
         }
-      }, "run");
-      frame.addEventListener("load", run);
-      run();
-    }, "watch");
-    watch();
-    new MutationObserver(watch).observe(document.documentElement, { childList: true, subtree: true });
+      }
+      menuIds.clear();
+      const win = gameWindow();
+      const loader = win && win.__kanaderu;
+      if (!loader || !loader.ready) {
+        setTimeout(refreshMenu, 200);
+        return;
+      }
+      for (const mod of loader.list()) {
+        const label = mod.core ? mod.name + " (required)" : (mod.enabled ? "Disable " : "Enable ") + mod.name;
+        const commandId = GM_registerMenuCommand(label, () => {
+          if (mod.core) return;
+          const enabled = !mod.enabled;
+          loader.setEnabled(mod.id, enabled);
+          const disabled = loader.list().filter((item) => !item.core && !item.enabled).map((item) => item.id);
+          gmSetDisabled(disabled);
+          refreshMenu();
+        });
+        menuIds.set(mod.id, commandId);
+      }
+    }
+    __name(refreshMenu, "refreshMenu");
+    refreshMenu();
   })();
 })();

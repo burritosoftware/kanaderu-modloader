@@ -9,19 +9,10 @@ export type ModState = {
   songStarted: boolean;
   decoding: boolean;
   active: boolean;
-  noFail: boolean;
-  autoplay: boolean;
-  nailSfx: boolean;
-  hammerSfx: boolean;
-  bgSfx: boolean;
-  muteSfx: boolean;
-  menuOpen: boolean;
   lastBoard: number;
   endTime: number;
   ac: AudioContext | null;
-  holding: boolean;
   startAt: number;
-  scrubbing: boolean;
   songChart0: number;
   songCtx0: number;
   scrollPct: number;
@@ -39,19 +30,10 @@ export const state: ModState = {
   songStarted: false,
   decoding: false,
   active: false,
-  noFail: false,
-  autoplay: false,
-  nailSfx: true,
-  hammerSfx: true,
-  bgSfx: true,
-  muteSfx: false,
-  menuOpen: true,
   lastBoard: 0,
   endTime: 0,
   ac: null,
-  holding: false,
   startAt: 0,
-  scrubbing: false,
   songChart0: 0,
   songCtx0: 0,
   scrollPct: 100,
@@ -61,3 +43,14 @@ export const state: ModState = {
 };
 
 export const captured = { ac: null as AudioContext | null };
+
+const listeners = new Set<() => void>();
+
+export function onImporterChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export function notifyImporter(): void {
+  for (const listener of listeners) listener();
+}

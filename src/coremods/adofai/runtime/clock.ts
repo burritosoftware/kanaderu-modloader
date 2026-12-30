@@ -28,12 +28,28 @@ import {
   setSimT,
   setT0
 } from "../../../hooking/api.ts";
+import type { HoldNote } from "../chart/types.ts";
 import { chartNotes } from "../notes.ts";
-import { updateScrubber } from "../ui/panel.ts";
 import { songDuration, startSong, stopSong } from "./audio.ts";
 import { BOARD_SEC } from "./constants.ts";
 import { boardOf, pictureStage, syncScroll } from "./spawn.ts";
-import { state } from "./state.ts";
+import { notifyImporter, state } from "./state.ts";
+
+let holdChart: typeof state.chart = null;
+let holdNotes: HoldNote[] = [];
+
+function chartHolds(): HoldNote[] {
+  if (!state.chart) {
+    holdChart = null;
+    holdNotes = [];
+    return holdNotes;
+  }
+  if (holdChart !== state.chart) {
+    holdChart = state.chart;
+    holdNotes = state.chart.notes.filter((note): note is HoldNote => note.kind === "hold");
+  }
+  return holdNotes;
+}
 
 export function nowSafe(): number {
   try { return readNow(); } catch {
@@ -42,20 +58,10 @@ export function nowSafe(): number {
   }
 }
 
-export function activeHold(ts: number) {
-  if (!state.chart) return null;
-  for (const note of state.chart.notes) {
-    if (note.t > ts) break;
-    if (note.kind === "hold" && ts < note.end) return note;
-  }
-  return null;
-}
-
 export function visualTime(ts: number): number {
   if (!state.chart) return ts;
   let shift = 0;
-  for (const note of state.chart.notes) {
-    if (note.kind !== "hold") continue;
+  for (const note of chartHolds()) {
     if (ts <= note.t) break;
     if (ts < note.end) return ts - shift - (ts - note.t);
     shift += note.end - note.t;
@@ -137,7 +143,7 @@ export function seekTo(raw: number, opts?: { resume?: boolean | null }): number 
   const mode = getMode();
   if (!state.active || (mode !== "play" && mode !== "wait" && mode !== "pause")) {
     state.startAt = ts;
-    updateScrubber(ts);
+    notifyImporter();
     return ts;
   }
   const resumeAfter = opts && opts.resume != null
@@ -149,7 +155,6 @@ export function seekTo(raw: number, opts?: { resume?: boolean | null }): number 
   stopSong();
   rebuildAt(ts);
   setClock(ts);
-  state.holding = false;
   state.songStarted = false;
   state.startAt = ts;
   if (resumeAfter) {
@@ -163,6 +168,6 @@ export function seekTo(raw: number, opts?: { resume?: boolean | null }): number 
     const pause = getPz();
     if (pause) pause.ts = ts;
   }
-  updateScrubber(ts);
+  notifyImporter();
   return ts;
 }

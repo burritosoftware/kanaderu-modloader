@@ -1,40 +1,49 @@
-import type { HookApi } from "../../hooking/api.ts";
-import { chartNotes, type ChartGameNote } from "./notes.ts";
-import { resetAutoplay, runAutoplay } from "./runtime/autoplay.ts";
-import { startSong, stopSong } from "./runtime/audio.ts";
-import { clearAt, nowSafe, seekTo, songStillPlaying } from "./runtime/clock.ts";
-import { SCROLL_BPM } from "./runtime/constants.ts";
-import { clearMadeSound, markMadeSound, setSfxScope, shouldMuteSfx } from "./runtime/sfx.ts";
+import type { KanaderuApi } from "../../modloader/types.ts";
+import { log } from "../adofai/log.ts";
+import { chartNotes, type ChartGameNote } from "../adofai/notes.ts";
+import { startSong, stopSong } from "../adofai/runtime/audio.ts";
+import { clearAt, nowSafe, seekTo, songStillPlaying } from "../adofai/runtime/clock.ts";
 import {
   boardOf,
   hookedAddRow,
   notesForBoard,
-  pictureStage,
   refreshLastBoard,
   relayoutScroll,
   syncScroll
-} from "./runtime/spawn.ts";
-import { state } from "./runtime/state.ts";
-import { updateScrubber } from "./ui/panel.ts";
-import { installSongButton, refreshSongButton } from "./ui/song-list.ts";
+} from "../adofai/runtime/spawn.ts";
+import { notifyImporter, state } from "../adofai/runtime/state.ts";
+import { installSongButton, playCustomSong, refreshSongButton } from "./song-list.ts";
+import { enterSongMode, isCustomSong, makeCustomSong } from "./start.ts";
 
 function customPlan() {
   return { c: "", lv: 1, two: false, n: 0, p: -1, up: 2, hb: 0, side: 0, both: false };
 }
 
-function customRunWanted(stockSongActive: HookApi["stockSongActive"]): boolean {
-  if (!state.chart) return false;
-  if (state.wantCustom) return true;
-  return !stockSongActive();
+function resetChartFlags(): void {
+  if (!state.chart) return;
+  state.scrollDirty = false;
+  for (const note of state.chart.notes) {
+    note.autoHit = false;
+    note.seen = 0;
+  }
 }
 
-function takeNextBoard(api: HookApi): number {
+function takeNextBoard(api: KanaderuApi): number {
   const value = api.getNextB();
   api.setNextB(value + 1);
   return value;
 }
 
-export function registerAdoFaiHooks(api: HookApi): void {
+function endCustomRun(api: KanaderuApi): void {
+  stopSong();
+  state.active = false;
+  notifyImporter();
+  try { api.callSongEnd(); } catch (err) {
+    log.error("Could not finish the custom song", err);
+  }
+}
+
+export function registerCustomHooks(api: KanaderuApi): void {
   api.hook("plan", (next, i) => {
     if (!state.active) return next(i);
     return customPlan();
@@ -62,7 +71,6 @@ export function registerAdoFaiHooks(api: HookApi): void {
         if (live[n].bd === b) live.splice(n, 1);
       }
     }
-    if (!state.relayout && state.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) runAutoplay(ts);
   });
   api.hook("drum", (next, ts) => {
     if (!state.active) return next(ts);
@@ -70,20 +78,21 @@ export function registerAdoFaiHooks(api: HookApi): void {
   });
   api.hook("start", (next, h) => {
     stopSong();
-    const custom = customRunWanted(api.stockSongActive);
+    const custom = !!state.chart && state.wantCustom;
     if (!custom) state.wantCustom = false;
     state.active = custom;
-    state.holding = false;
-    resetAutoplay();
+    resetChartFlags();
     if (state.active) {
-      api.clearStockSong();
+      if (!isCustomSong(api.getSong())) enterSongMode(makeCustomSong());
       api.markDebugUsed();
       state.endTime = state.chart!.endTime;
       refreshLastBoard();
       try {
         const buildRun = api.original("buildRun");
         if (buildRun) buildRun();
-      } catch { /* ignore */ }
+      } catch (err) {
+        log.error("Could not rebuild the custom run", err);
+      }
     }
     const result = next(h);
     if (state.active) api.markDebugUsed();
@@ -93,46 +102,38 @@ export function registerAdoFaiHooks(api: HookApi): void {
       state.wantCustom = false;
     }
     if (state.active && state.startAt > 0.05) seekTo(state.startAt, { resume: true });
+    notifyImporter();
     return result;
   });
   api.hook("buildRun", (next) => {
     stopSong();
-    state.holding = false;
-    resetAutoplay();
+    resetChartFlags();
     return next();
-  });
-  api.hook("hurt", (next, p, x) => {
-    next(p, x);
-    if (state.noFail && p) p.hp = Math.min(p.hp || 0, Math.max(0, api.getMd().life - 1));
-  });
-  api.hook("snap", (next, q, x) => {
-    if (state.noFail) return;
-    return next(q, x);
   });
   api.hook("finish", (next, c) => {
     if (state.active && c && nowSafe() < clearAt()) return;
+    if (state.active) {
+      if (!c || !songStillPlaying()) stopSong();
+      endCustomRun(api);
+      return;
+    }
     if (!c || !songStillPlaying()) stopSong();
     const result = next(c);
     state.active = false;
+    notifyImporter();
     return result;
   });
   api.hook("tick", (next, dt) => {
     if (state.scrollDirty && state.active && (api.getMode() === "play" || api.getMode() === "wait" || api.getMode() === "pause")) {
       relayoutScroll(nowSafe());
     }
-    if (state.active && state.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) {
-      runAutoplay(nowSafe());
-    }
     next(dt);
     if (!state.active) return;
     const ts = nowSafe();
     syncScroll(ts);
     try { api.callPoseHammer(dt, ts); } catch { /* ignore */ }
-    if (state.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) runAutoplay(ts);
-    updateScrubber(ts);
-    if (api.getMode() === "play" && ts > clearAt()) {
-      try { api.callFinish(true); } catch { /* ignore */ }
-    }
+    notifyImporter();
+    if (api.getMode() === "play" && ts > clearAt()) endCustomRun(api);
   });
   api.hook("audioOn", (next) => {
     next();
@@ -149,62 +150,53 @@ export function registerAdoFaiHooks(api: HookApi): void {
     return next();
   });
   api.hook("resumeRun", (next) => {
-    setSfxScope("bg");
-    let result: unknown;
-    try { result = next(); } finally { setSfxScope(""); }
     state.songStarted = false;
-    return result;
-  });
-  api.hook("label", (next) => {
-    const saved = api.getMade();
-    let result: unknown;
-    try {
-      if (state.active) api.setMade(pictureStage(saved));
-      result = next();
-    } finally {
-      api.setMade(saved);
-    }
-    markMadeSound();
-    return result;
+    return next();
   });
   api.hook("boardDone", (next, i) => {
     if (!state.active) return next(i);
     api.markDebugUsed();
-    const bpm = api.readBpmOf(i + 1, SCROLL_BPM);
-    const P = 60 / (bpm || SCROLL_BPM);
-    api.setMade(i + 1);
-    api.callScBoard(i);
-    const stage = pictureStage(api.getMade());
-    const last = pictureStage(1e9);
-    const pic = api.getPic();
-    if (api.getMade() > last && pic && pic.n === stage) {
-      api.setPopAt(api.getTm() + P * 0.8);
-      return;
-    }
-    api.callPicGo(stage, P * 1.6);
-    api.setPopAt(api.getTm() + P * 0.8);
-    api.callSetBack(api.readPlaceSky(stage));
-  });
-  api.hook("hit", (next, k, vol, rate, when, bus) => {
-    const mute = shouldMuteSfx(k, bus);
-    clearMadeSound();
-    if (mute) return;
-    return next(k, vol, rate, when, bus);
+    return next(i);
   });
   api.hook("toTitle", (next) => {
     stopSong();
     state.active = false;
     state.wantCustom = false;
-    state.scrubbing = false;
     const result = next();
     refreshSongButton();
+    notifyImporter();
     return result;
   });
+  if (api.original("songGo")) {
+    api.hook("songGo", (next, song) => {
+      if (isCustomSong(song)) {
+        playCustomSong();
+        return;
+      }
+      return next(song);
+    });
+  }
+  if (api.original("songEnd")) {
+    api.hook("songEnd", (next) => {
+      if (state.active) {
+        stopSong();
+        state.active = false;
+        notifyImporter();
+      }
+      return next();
+    });
+  }
   if (api.original("songList")) {
     api.hook("songList", (next, h) => {
       const result = next(h);
-      installSongButton();
+      installSongButton(api);
       return result;
+    });
+  }
+  if (api.original("i18nDom")) {
+    api.hook("i18nDom", (next) => {
+      next();
+      refreshSongButton();
     });
   }
 }

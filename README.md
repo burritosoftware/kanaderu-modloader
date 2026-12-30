@@ -8,22 +8,39 @@ Extremely vibed modloader for [Kanaderu](https://sbcg.succi-brand.com/games/kana
 
 ## Install
 
-1. Install Tampermonkey or Violentmonkey.
-2. Add [`kanaderu-modloader.user.js`](kanaderu-modloader.user.js).
+1. Install Violentmonkey for desktop browsers or Android, or Userscripts/wBlock Scripts on iOS.
+2. Add [`kanaderu-modloader.min.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.min.user.js) (recommended, saves space) or [`kanaderu-modloader.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js) (code inspectable)
 3. Open https://sbcg.succi-brand.com/kanaderu/ or the game iframe URL directly https://sbcg.succi-brand.com/games/kanaderu/.
 
-You can load a level `.zip`, a `.adofai` file, and a song `.ogg` or `.wav`. You can find ADOFAI charts at https://tuforums.com/levels. Please respect artists' usage policies when doing so.
+Use the **ADOFAI** button to import a .adofai level and song (.ogg or .wav). It will then appear in song mode at the top of the list. You can find ADOFAI charts at https://tuforums.com/levels. Please respect artists' usage policies when doing so.
 
-## Develop (how to add more mods)
+QOL options such as No Fail, Autoplay, the combo counter, SFX mutes, the scrubber, and scroll speed are in the **QOL** button next to it. The combo counter is on by default, and QOL settings stay saved. No Fail and Autoplay apply only to custom charts, to prevent cheating on the base game.
+
+Use the userscript manager menu to enable or disable the ADOFAI importer, QOL, or any extra mods. Some core mods are required for the modloader to function and cannot be disabled.
+
+## Custom Mods
+
+You can install mods either by baking them into the userscript, or by installing them as an external, separate userscript. Custom mods have access to hooking and UI APIs that allow for easier development.
+
+### External Mods (recommended)
+Mod objects can also be shipped as a separate userscript that calls `window.__kanaderu.register(mod)`.
+
+### Baked-In Mods
+Custom mods can go in the `mods/` folder. Each `mods/<id>/index.ts` exports `const mod`. You then rebuild with `npm run build` to produce new minified and unminified userscripts that contain the mod.
+
+> [!TIP]
+> Core mods themselves are baked-in mods, and they live in `src/coremods/`. For reference in building mods, you can find the ADOFAI importer at `src/coremods/adofai/`, the custom chart song loader at `src/coremods/custom/`, and the quality-of-life mod at `src/coremods/qol/`.
+
+## Building
 
 ```bash
-npm install
+npm install # install build dependencies
 npm run build
-npm test
+npm test # run tests
 ```
 
-- Mods are compiled with the modloader into a single userscript (`kanaderu-modloader.user.js`) that is loaded into your preferred userscript manager. Use `npm run build` to build the userscript to copy into your manager.
-- Custom mods go in the `mods/` folder. each `mods/<id>/index.ts` exports `const mod`. `npm run build` regenerates `kanaderu-modloader.user.js`.
-- Core mods live in `src/coremods/`, including the ADOFAI importer in `src/coremods/adofai/`, so if you want to contribute to built-in mods, put them there.
 - After a Kanaderu site update, [`AGENTS.md`](AGENTS.md) houses documentation to aid a compatible coding agent in fixing anything that got changed.
-- Edit the TypeScript sources under `src/`. The modloader lives in `src/modloader/` and `src/hooking/`.
+- Edit the TypeScript sources under `src/`. The modloader lives in `src/modloader/`, `src/hooking/`, and `src/ui/`.
+
+Running `npm run build` writes both [`kanaderu-modloader.min.user.js`](kanaderu-modloader.min.user.js) and [`kanaderu-modloader.user.js`](kanaderu-modloader.user.js) with the loader and core mods plus any baked-in mods. Use the minified file in your manager. The unminified file is for code inspection.
+

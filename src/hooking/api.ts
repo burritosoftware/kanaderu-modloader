@@ -39,8 +39,14 @@ export {
   callRnd,
   callScBoard,
   callSetBack,
+  addSongClass,
+  callSongEnd,
+  callSongGo,
   callStart,
+  callToTitle,
   clearStockSong,
+  getSong,
+  hideSongBox,
   debugApi,
   gameHud,
   gameReady,
@@ -67,6 +73,7 @@ export {
   getPz,
   getSongH,
   getSpb,
+  getStreak,
   getTm,
   hideSongRanking,
   lastPicture,
@@ -88,17 +95,20 @@ export {
   setNotes,
   setPopAt,
   setPz,
+  setFresh,
   setSimT,
+  setSong,
+  setSongLast,
   setT0,
   stockSongActive,
   three
 } from "./bindings.ts";
-export { current, hook, original } from "./dispatch.ts";
+export { current, hook, original, unhookOwner } from "./dispatch.ts";
 export type { HookFns, HookHandler, HookName } from "./dispatch.ts";
 
 import * as bindings from "./bindings.ts";
 import { GAME_DOM } from "./dom.ts";
-import { current, hook, original } from "./dispatch.ts";
+import { current, hook, original, unhookOwner } from "./dispatch.ts";
 
 export const hookApi = {
   GAME_DOM,
@@ -121,8 +131,14 @@ export const hookApi = {
   callRnd: bindings.callRnd,
   callScBoard: bindings.callScBoard,
   callSetBack: bindings.callSetBack,
+  addSongClass: bindings.addSongClass,
+  callSongEnd: bindings.callSongEnd,
+  callSongGo: bindings.callSongGo,
   callStart: bindings.callStart,
+  callToTitle: bindings.callToTitle,
   clearStockSong: bindings.clearStockSong,
+  getSong: bindings.getSong,
+  hideSongBox: bindings.hideSongBox,
   current,
   debugApi: bindings.debugApi,
   gameHud: bindings.gameHud,
@@ -150,6 +166,7 @@ export const hookApi = {
   getPz: bindings.getPz,
   getSongH: bindings.getSongH,
   getSpb: bindings.getSpb,
+  getStreak: bindings.getStreak,
   getTm: bindings.getTm,
   hideSongRanking: bindings.hideSongRanking,
   hook,
@@ -173,10 +190,14 @@ export const hookApi = {
   setNotes: bindings.setNotes,
   setPopAt: bindings.setPopAt,
   setPz: bindings.setPz,
+  setFresh: bindings.setFresh,
   setSimT: bindings.setSimT,
+  setSong: bindings.setSong,
+  setSongLast: bindings.setSongLast,
   setT0: bindings.setT0,
   stockSongActive: bindings.stockSongActive,
-  three: bindings.three
+  three: bindings.three,
+  unhookOwner
 };
 
 export type HookApi = typeof hookApi;

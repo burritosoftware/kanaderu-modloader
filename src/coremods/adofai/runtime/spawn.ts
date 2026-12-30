@@ -32,13 +32,11 @@ import {
   BOARD_SEC,
   SCROLL_BPM,
   SCROLL_MAX,
-  SCROLL_MIN,
-  SCROLL_SLIDER_MAX,
-  SCROLL_SLIDER_MIN
+  SCROLL_MIN
 } from "./constants.ts";
 import { visualTime } from "./clock.ts";
 import { songDuration } from "./audio.ts";
-import { state } from "./state.ts";
+import { notifyImporter, state } from "./state.ts";
 
 export function pictureStage(n: number): number {
   const last = lastPicture() ?? n;
@@ -90,18 +88,14 @@ export function refreshLastBoard(): void {
   state.lastBoard = boardOf(Math.max(state.chart.endTime, songDuration())) + 2;
 }
 
-export function setScrollPct(value: unknown, keepBox?: boolean): number {
+export function setScrollPct(value: unknown): number {
   const next = clampScroll(value);
   if (next !== state.scrollPct) {
     state.scrollPct = next;
     refreshLastBoard();
     if (state.active) state.scrollDirty = true;
-    try { localStorage.setItem("adofai-scroll-pct", String(next)); } catch { /* ignore */ }
+    notifyImporter();
   }
-  const slider = document.getElementById("adofai-scroll") as HTMLInputElement | null;
-  const box = document.getElementById("adofai-scroll-pct") as HTMLInputElement | null;
-  if (slider) slider.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, next)));
-  if (box && !keepBox) box.value = String(next);
   return next;
 }
 
@@ -138,16 +132,18 @@ export function spawnCustomNail(board: GameBoard, i: number, src: ChartNote): Ga
   return q;
 }
 
+const scrollSeen = new Set<unknown>();
+
 export function syncScroll(ts: number): void {
   const speed = scrollSpeed();
   const x = visualTime(ts) * speed;
-  const seen = new Set<unknown>();
+  scrollSeen.clear();
   for (const board of getBoards()) {
     for (const plank of board.pl) {
       const line = plank.m && plank.m.parent;
-      if (line && !seen.has(line)) {
+      if (line && !scrollSeen.has(line)) {
         line.position.x = x;
-        seen.add(line);
+        scrollSeen.add(line);
       }
     }
   }
@@ -237,10 +233,10 @@ export function hookedAddRow(i: number, origAddRow: (i: number) => GameBoard): G
   const board = origAddRow(i);
   if (!state.active || i < 0) return board;
   const wanted = notesForBoard(i);
-  let spawned = getNotes().filter((n) => n.bd === board);
+  const spawned: GameNote[] = [];
+  for (const note of getNotes()) if (note.bd === board) spawned.push(note);
   while (spawned.length < wanted.length) {
-    spawnCustomNail(board, i, wanted[spawned.length]);
-    spawned = getNotes().filter((n) => n.bd === board);
+    spawned.push(spawnCustomNail(board, i, wanted[spawned.length]));
   }
   const speed = scrollSpeed();
   for (let k = 0; k < spawned.length; k++) {

@@ -1,25 +1,36 @@
-import { gameReady, hookApi } from "../hooking/api.ts";
+import { gameReady } from "../hooking/api.ts";
 import { installDispatcher } from "../hooking/dispatch.ts";
-import { bundledMods } from "./registry.ts";
+import { META } from "../meta.ts";
+import { log } from "./log.ts";
+import { finishBoot, prepareBundled, publishLoader } from "./runtime.ts";
 
 export function bootModLoader(): void {
   const win = window as Window & {
-    __adofaiMod?: unknown;
     __kanaderuModLoaderPage?: boolean;
   };
-  if (win.__kanaderuModLoaderPage || win.__adofaiMod) return;
+  if (win.__kanaderuModLoaderPage) {
+    log.warn("Page bundle already started");
+    return;
+  }
   win.__kanaderuModLoaderPage = true;
 
-  for (const mod of bundledMods) mod.prepare?.();
+  log.info("Starting modloader", META.version);
+  prepareBundled();
+  publishLoader();
 
   const boot = () => {
     if (!gameReady()) {
       setTimeout(boot, 50);
       return;
     }
-    installDispatcher();
-    for (const mod of bundledMods) mod.setup(hookApi);
-    for (const mod of bundledMods) mod.afterReady?.();
+    try {
+      installDispatcher();
+    } catch (err) {
+      log.error("Failed to install game hooks", err);
+      return;
+    }
+    log.info("Game ready, hooks installed");
+    finishBoot();
   };
 
   boot();

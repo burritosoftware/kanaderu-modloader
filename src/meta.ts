@@ -1,28 +1,20 @@
 export const META = {
   name: "Kanaderu Modloader",
   namespace: "kanaderu-modloader",
-  version: "1.8.3",
-  description: "Modloader for Kanaderu. Bundled: ADOFAI Importer Mod",
+  version: "2.0.0",
+  description: "Modloader for Kanaderu. Bundled: ADOFAI Importer and QOL mods",
   matches: [
     "https://sbcg.succi-brand.com/games/kanaderu/*",
     "https://sbcg.succi-brand.com/kanaderu/*"
   ],
   runAt: "document-idle",
-  grant: "none"
+  downloadUrl: "https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js",
+  downloadUrlMin: "https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.min.user.js",
+  grants: [
+    "GM_registerMenuCommand",
+    "GM_unregisterMenuCommand",
+    "GM_getValue",
+    "GM_setValue",
+    "unsafeWindow"
+  ]
 } as const;
-
-export function userscriptHeader(): string {
-  const lines = [
-    "// ==UserScript==",
-    `// @name         ${META.name}`,
-    `// @namespace    ${META.namespace}`,
-    `// @version      ${META.version}`,
-    `// @description  ${META.description}`,
-    ...META.matches.map((match) => `// @match        ${match}`),
-    `// @run-at       ${META.runAt}`,
-    `// @grant        ${META.grant}`,
-    "// ==/UserScript==",
-    ""
-  ];
-  return lines.join("\n");
-}
