@@ -1,6 +1,6 @@
 # Kanaderu Modloader
 
-Userscript that injects a Kanaderu modloader. The all-in-one build ships the version label, the ADOFAI custom chart importer, the custom chart song loader, and the QOL mod. The same mod contract can also be loaded later from a separate userscript. The game runs at `https://sbcg.succi-brand.com/games/kanaderu/` and the parent page `https://sbcg.succi-brand.com/kanaderu/`.
+Userscript that injects a Kanaderu modloader. The all-in-one build ships the version label, the ADOFAI custom chart importer, the custom chart song loader, the required My songs library, the optional chart editor, and the QOL mod. The same mod contract can also be loaded later from a separate userscript. The game runs at `https://sbcg.succi-brand.com/games/kanaderu/` and the parent page `https://sbcg.succi-brand.com/kanaderu/`.
 
 Source lives in `src/`. `npm run build` writes both installable userscripts: the unminified [`kanaderu-modloader.user.js`](kanaderu-modloader.user.js) and the minified [`kanaderu-modloader.min.user.js`](kanaderu-modloader.min.user.js). `npm run build:min` runs the same dual build. Every rebuild must write both files so they stay in sync. Edit TypeScript modules, then rebuild. Do not hand-edit the generated userscripts. Each userscript header includes `@downloadURL` and `@updateURL` pointing at its matching GitHub raw file on `master`.
 
@@ -17,6 +17,8 @@ Source lives in `src/`. `npm run build` writes both installable userscripts: the
 - `src/coremods/version/` — core version label: title-screen small `Modloader vx.x.x` and ` · Modloader vx.x.x` on `document.title` and `div.title`
 - `src/coremods/adofai/` — ADOFAI importer: chart parse/timeline/zip, IndexedDB persistence, import dialog, and the `adofai` service
 - `src/coremods/custom/` — custom chart song loader: song-list row, song-mode start/playback, and custom-run hooks. It provides the format-independent `custom` service. See [custom song loaders](docs/custom-song-loaders.md) for the chart contract and multi-entry examples
+- `src/coremods/editor/` — optional 3D chart editor. See [the editor guide](docs/editor.md). Use the `my-songs` service for saves and the library shortcut. Only the temporary playtest source belongs to the editor.
+- `src/coremods/my-songs/` — required song library. Keep .kanaderu files chart-only, keep audio separate in the existing kanaderu-editor IndexedDB database and register one custom source per saved song.
 - `src/coremods/qol/` — QOL mod: no-fail, autoplay, combo counter, SFX mutes, scrubber, and scroll speed. Combo counter is on by default. QOL settings persist in `kanaderu-qol`. No Fail, Autoplay, the scrubber, and scroll speed apply only while a custom chart is playing
 - `mods/` — gitignored custom-mod repo. Each `mods/<id>/index.ts` exports `const mod`. These are discovered at build time and compiled into the same userscript
 
@@ -43,7 +45,7 @@ The loader logs startup, hook install, mod load/unload, enable/disable, and fail
 - `cloneDialog(id, title)` from `#ask.box`
 - `cloneButton(label, id)` from a dialog `.bt` button
 - `cloneFooterButton(label, id)` from `#calb`
-- `insertFooterButton(button)` at the leftmost of `.foot`, with the game's 10px gap
+- `insertFooterButton(button, before?)` before a footer child or at the left of `.foot`, with the game's 10px gap
 - `cloneSwitch(id, label, checked)` from `#edl`
 - `hiddenFileInput`, `rangeInput`, and `numberInput` only because Kanaderu has no such widgets
 
@@ -77,7 +79,7 @@ export const mod = {
 - `prepare` runs before the game is ready, and only for enabled bundled mods
 - `load(api)` runs after the dispatcher is installed
 - `unload()` must remove UI, stop playback side effects, and drop services. Hooks owned by the mod are removed by the loader
-- `core: true` mods cannot be toggled. The version label and the custom chart loader are core
+- `core: true` mods cannot be toggled. The version label, custom chart loader and My songs are core
 - A compiled-in mod and an external userscript with the same `id` cannot both load. The first registration wins
 
 ## Adding a compiled-in mod
@@ -122,7 +124,7 @@ function register() {
 register();
 ```
 
-The all-in-one userscript already contains the official mods. An external copy of `adofai`, `custom`, or `qol` is ignored if that id is already registered.
+The all-in-one userscript already contains the official mods. An external copy of `adofai`, `custom`, `my-songs`, `editor`, or `qol` is ignored if that id is already registered.
 
 ## Manager toggles
 
@@ -144,9 +146,9 @@ Disabling ADOFAI returns to the title only for its own run. Other loaders keep t
 
 - Kanaderu bent nails stop the track until the nail is pulled. Custom holds freeze scroll from the hold start through the release, then the track resumes from that frozen place. Song time keeps moving during the hold, so nail positions and board scroll use visual time: song time minus every hold already spent.
 - Seek must set the game clock so `now()` equals the requested song time, including audio latency. Starting the song from a lagging clock leaves the music ahead of the chart.
-- Custom runs must stay marked debug. Song mode already hides the building pictures, so custom playback no longer drives Main-mode picture stages.
+- Custom runs must stay marked debug. Native songEnd ignores that flag for ranking. Suppress ranking setup, best scores, submissions and the #rk button with #rkn for custom songs through results, even after state.active clears. Song mode already hides the building pictures, so custom playback no longer drives Main-mode picture stages.
 - Song files are `.ogg` or `.wav`.
-- Song mode lists a custom chart at the top of `#sgl`. The button shows the chart song title and artist, with `Custom` instead of stars. `Custom` uses the page serif stack, not the stock `em` sans-serif. Starting it uses the chosen Normal, Hard, or Nightmare difficulty.
+- Song mode lists a custom chart at the top of `#sgl`. The button shows the chart song title and artist, with a native ★ and number for an optional integer `stars` rating from 1 to 10, or `Custom` when unrated. `Custom` uses the page serif stack, not the stock `em` sans-serif. Starting it uses the chosen Normal, Hard, or Nightmare difficulty.
 - Each source registers a separate row with `api.use("custom").registerSource({ id, title, hint, onEmpty })`. Dispose all handles on unload. The empty ADOFAI row opens the import dialog.
 - A custom chart starts through the song-mode path: hide `#sgb`, set `SONG` to a synthetic song with a unique id, add `body.song`, set `fresh=false`, then `start(songH)`. Native `songGo` looks the id up in `SONGS`, so the custom loader hooks `songGo` and starts the imported chart itself. Again after the result screen also calls `songGo(songLast)`.
 - While `SONG` is set, `boardDone` returns immediately, `picStep` hides the building pictures, and `body.song` hides `#pt`. Custom playback still replaces `plan`, `chart`, `grow`, `drum`, and board scroll so the imported nails and song play. Custom runs end with `songEnd`, not Main-mode `finish`.
@@ -177,17 +179,17 @@ The default page bundle must stay an unminified classic IIFE. Module scope and r
 
 ### Binding catalog
 
-Hooked functions: `strikeAt`, `releaseAt`, `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `i18nDom`.
+Hooked functions: `strikeAt`, `releaseAt`, `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `songRk`, `rkNote`, `i18nDom`.
 
-Mutated or read `let`s: `mode`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `streak`, `SONG`, `songH`, `songLast`, `fresh`, `lines`, `hams`, `busMus`, `cal`, `pic`.
+Mutated or read `let`s: `mode`, `cnt`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `streak`, `SONG`, `songH`, `songLast`, `fresh`, `lines`, `hams`, `busMus`, `cal`, `pic`.
 
-Read-only consts and helpers: `now`, `latency`, `bpmOf`, `beatOf`, `freeRow`, `drive`, `pullOn`, `easy`, `poseHammer`, `heldOff`, `scBoard`, `picGo`, `picReset`, `setBack`, `placeSky`, `nsOf`, `rnd`, `dent`, `songRk`, `SPB`, `MD`, `BB`, `LASTP`, `TOP`, `THREE`, `nailG`, `NT`, `MN`, `MH`, `OLDN`, `OLD`, `FAT`, `dbg`, `LANG`. The HUD refresh is the page `ui` function. `window.__k` is the debug object. `self.LANG` is the live game language.
+Read-only consts and helpers: `now`, `latency`, `bpmOf`, `beatOf`, `freeRow`, `drive`, `pullOn`, `easy`, `poseHammer`, `heldOff`, `scBoard`, `picGo`, `picReset`, `setBack`, `placeSky`, `nsOf`, `rnd`, `dent`, `SPB`, `MD`, `BB`, `LASTP`, `TOP`, `THREE`, `nailG`, `NT`, `MN`, `MH`, `OLDN`, `OLD`, `FAT`, `dbg`, `LANG`. The HUD refresh is the page `ui` function. `window.__k` is the debug object. `self.LANG` is the live game language.
 
 SFX keys: nail `t`/`k`/`g`, `tk`, `gu`, `pon`, `pf`; hammer `dent`, `crack`, `bent`, `boom`, `wood`, `cb`; music bus `busMus`; calibration `cal`. Background includes the made-text chime.
 
 ## Testing
 
-- Run `npm test` for timeline, localization, and custom loader integration tests.
+- Run `npm test` for timeline, localization, editor round trips, and custom loader integration tests.
 - Local Camellia and yararara chart packs live in `charts/`. That folder is gitignored.
 - The OFNR chart used for hold and WAV checks lives at `/Users/username/Downloads/Once Forgotten, Nothing Remains/ofnr.adofai` with `OnceForgottenNothingRemains.wav`.
 - Mute all SFX before playback tests. The song should stay audible.

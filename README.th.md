@@ -1,11 +1,11 @@
 [English](README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | ไทย
 
-# Kanaderu Modloader + ADOFAI Importer Mod
+# Kanaderu Modloader
 
 > [!WARNING]
 > README และข้อความในม็อดของภาษานี้แปลด้วย AI อาจมีข้อผิดพลาดได้
 
-ม็อดโหลดเดอร์สำหรับ [Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/) ที่ทำแบบไวบ์จัด ๆ มีตัวนำเข้าชาร์ต A Dance of Fire and Ice มาให้ จึงเล่นชาร์ต ADOFAI ในเกมนี้ได้
+ม็อดโหลดเดอร์สำหรับ [Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/) ที่ทำแบบไวบ์จัด ๆ มีตัวนำเข้าชาร์ต A Dance of Fire and Ice มาให้ จึงเล่นชาร์ต ADOFAI ในเกมนี้ได้ นอกจากนี้ยังมีตัวแก้ไขเลเวลแบบพื้นฐาน ตัวเรียกดูเพลง และฟีเจอร์ปรับปรุง QOL เช่น No Fail, Autoplay, ความเร็วการเลื่อน, แถบเลื่อนเพลง และการเปิดปิดเสียงเอฟเฟกต์ เป็นต้น
 
 > [!WARNING]
 > ตัวเกมเองก็เขียนแบบไวบ์โค้ด ม็อดโหลดเดอร์นี้จึงเป็นไวบ์โค้ดเหมือนกัน เขียนแบบปล่อยมือมาก และไม่ได้คุณภาพอย่างที่อยากได้ แต่ใช้งานได้  
@@ -13,17 +13,24 @@
 
 ## ติดตั้ง
 
-1. ติดตั้ง Violentmonkey สำหรับเบราว์เซอร์เดสก์ท็อปหรือ Android หรือใช้ Userscripts/wBlock Scripts บน iOS
+1. ติดตั้ง [Violentmonkey](https://violentmonkey.github.io/) สำหรับเบราว์เซอร์เดสก์ท็อปหรือ Android หรือ [Userscripts](https://apps.apple.com/th/app/userscripts/id1463298887) บน iOS
 2. เพิ่ม [`kanaderu-modloader.min.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.min.user.js) (แนะนำ ประหยัดพื้นที่) หรือ [`kanaderu-modloader.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js) (เปิดดูโค้ดได้)
 3. เปิด https://sbcg.succi-brand.com/kanaderu/ หรือเปิด URL ของ iframe เกมโดยตรงที่ https://sbcg.succi-brand.com/games/kanaderu/
 
+## วิธีใช้งาน
+ใช้เมนูของตัวจัดการ userscript เพื่อเปิดหรือปิดตัวนำเข้า ADOFAI, QOL หรือม็อดเสริมอื่น ม็อดหลักบางตัวจำเป็นต่อการทำงานของม็อดโหลดเดอร์ จึงปิดไม่ได้
+
+### ตัวนำเข้า ADOFAI
 ใช้ปุ่ม **ADOFAI** เพื่อนำเข้าเลเวล .adofai และเพลง (.ogg หรือ .wav) จากนั้นชาร์ตจะโผล่ด้านบนของรายการโหมดเพลง หาชาร์ต ADOFAI ได้ที่ https://tuforums.com/levels โปรดเคารพนโยบายการใช้งานของศิลปินด้วย
 
+### การปรับปรุง QOL
 ตัวเลือก QOL เช่น No Fail, Autoplay, ตัวนับคอมโบ, ปิดเสียงเอฟเฟกต์, แถบเลื่อนเพลง และความเร็วการเลื่อน อยู่ในปุ่ม **QOL** ข้าง ๆ ตัวนับคอมโบเปิดไว้เป็นค่าเริ่มต้น และการตั้งค่า QOL จะถูกบันทึกไว้ No Fail, Autoplay, แถบเลื่อนเพลง และความเร็วการเลื่อนใช้ได้เฉพาะชาร์ตกำหนดเอง เพื่อกันการโกงในเกมหลัก
 
-เมื่อเปิด Autoplay ในชาร์ตกำหนดเอง คุณจะตอกตะปูเองไม่ได้ แต่ยังหยุดเกมชั่วคราวและใช้เมนูได้ เมื่อปิดโหมดนี้จะกลับมาเล่นเองได้ทันที หากเปิด Autoplay หรือ No Fail ระหว่างเล่น ชื่อฟีเจอร์นั้นจะแสดงข้างคะแนน และหากเลื่อนตำแหน่งเพลงก็จะแสดง Scrubber ด้วย เมื่อใช้ครบทั้งสามฟีเจอร์ จะแสดง **คะแนน (ใช้ Autoplay, No Fail & Scrubber)** จนถึงหน้าผลการเล่นรอบนั้น
+### เพลงกำหนดเอง
+**เพลงของฉัน** ช่วยให้คุณนำเข้า เล่น ส่งออก และลบชาร์ตจากรายการเพลงของคุณได้ เพลงจะปรากฏในรายการโหมดเพลง Normal/Hard/Nightmare ให้เลือกเล่น
 
-ใช้เมนูของตัวจัดการ userscript เพื่อเปิดหรือปิดตัวนำเข้า ADOFAI, QOL หรือม็อดเสริมอื่น ม็อดหลักบางตัวจำเป็นต่อการทำงานของม็อดโหลดเดอร์ จึงปิดไม่ได้
+### ตัวแก้ไขเลเวล
+เปิด **ตัวแก้ไข** เพื่อสร้างชาร์ต [ไฟล์ `.kanaderu`](docs/editor.md) ที่บันทึกจะมีเฉพาะชาร์ต ให้เก็บไฟล์เสียงแยกไว้ และส่งทั้งสองไฟล์พร้อมกันเมื่อแชร์
 
 ## ม็อดกำหนดเอง
 

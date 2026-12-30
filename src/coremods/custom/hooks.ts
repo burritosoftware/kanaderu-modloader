@@ -44,6 +44,30 @@ function endCustomRun(api: KanaderuApi): void {
 }
 
 export function registerCustomHooks(api: KanaderuApi): void {
+  // SONG survives into results, after active playback has already stopped.
+  const unranked = () => state.active || isCustomSong(api.getSong());
+  let restoreRanking: (() => void) | undefined;
+  function setUnranked(on: boolean) {
+    if (!on) {
+      restoreRanking?.();
+      restoreRanking = undefined;
+      return;
+    }
+    const button = document.getElementById(api.GAME_DOM.rankingButton) as HTMLButtonElement | null;
+    const notice = document.getElementById(api.GAME_DOM.rankingNotice);
+    if (button) {
+      const { hidden, disabled } = button;
+      restoreRanking ??= () => { button.hidden = hidden; button.disabled = disabled; };
+      button.hidden = button.disabled = true;
+    }
+    if (notice) notice.hidden = true;
+  }
+
+  if (api.original("songRk")) api.hook("songRk", (next, on) => {
+    if (!on || !unranked()) return next(on);
+  });
+  if (api.original("rkNote")) api.hook("rkNote", (next, on) => next(on && !unranked()));
+
   api.hook("plan", (next, i) => {
     if (!state.active) return next(i);
     return customPlan();
@@ -81,6 +105,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
     const custom = !!state.chart && state.wantCustom;
     state.wantCustom = false;
     state.active = custom;
+    setUnranked(custom);
     resetChartFlags();
     if (state.active) {
       if (!isCustomSong(api.getSong())) enterSongMode(makeCustomSong());
@@ -152,6 +177,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
     stopSong();
     state.active = false;
     state.wantCustom = false;
+    setUnranked(false);
     const result = next();
     refreshRows();
     notifyChange();
@@ -169,12 +195,14 @@ export function registerCustomHooks(api: KanaderuApi): void {
   }
   if (api.original("songEnd")) {
     api.hook("songEnd", (next) => {
+      if (!unranked()) return next();
+      setUnranked(true);
       if (state.active) {
         stopSong();
         state.active = false;
         notifyChange();
       }
-      return next();
+      return api.withUnrankedSongResult(next);
     });
   }
   if (api.original("songList")) {

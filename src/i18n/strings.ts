@@ -62,6 +62,16 @@ export const STRINGS: Record<string, Translation> = {
     ko: "커스텀 채보",
     th: "ชาร์ตกำหนดเอง"
   },
+  "My songs": {
+    ja: "マイ楽曲",
+    ko: "내 곡",
+    th: "เพลงของฉัน"
+  },
+  "Chart editor": {
+    ja: "譜面エディター",
+    ko: "채보 에디터",
+    th: "ตัวแก้ไขชาร์ต"
+  },
   "QOL": {
     ja: "QOL",
     ko: "QOL",
@@ -176,6 +186,11 @@ export const STRINGS: Record<string, Translation> = {
     ja: "ADOFAIメニューで読み込んでください",
     ko: "ADOFAI 메뉴에서 불러오세요",
     th: "โหลดจากเมนู ADOFAI"
+  },
+  "Difficulty": {
+    ja: "難しさ",
+    ko: "난이도",
+    th: "ความยาก"
   },
   "Custom": {
     ja: "カスタム",

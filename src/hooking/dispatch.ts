@@ -24,6 +24,8 @@ import {
   currentResumeRun,
   currentSnap,
   currentI18nDom,
+  currentSongRk,
+  currentRkNote,
   currentSongEnd,
   currentSongGo,
   currentSongList,
@@ -49,6 +51,8 @@ import {
   replaceResumeRun,
   replaceSnap,
   replaceI18nDom,
+  replaceSongRk,
+  replaceRkNote,
   replaceSongEnd,
   replaceSongGo,
   replaceSongList,
@@ -83,6 +87,8 @@ export const HOOK_NAMES = [
   "boardDone",
   "songList",
   "songGo",
+  "songRk",
+  "rkNote",
   "songEnd",
   "i18nDom"
 ] as const;
@@ -113,6 +119,8 @@ export type HookFns = {
   boardDone: (i: number) => unknown;
   songList: (h?: number) => unknown;
   songGo: (song: unknown) => unknown;
+  songRk: (on: number) => unknown;
+  rkNote: (on: boolean) => void;
   songEnd: () => unknown;
   i18nDom: () => void;
 };
@@ -153,6 +161,8 @@ const handlers: { [K in HookName]: Array<HandlerEntry<K>> } = {
   boardDone: [],
   songList: [],
   songGo: [],
+  songRk: [],
+  rkNote: [],
   songEnd: [],
   i18nDom: []
 };
@@ -184,7 +194,7 @@ function invoke<K extends HookName>(name: K, args: Parameters<HookFns[K]>): Retu
   return callAt(0, args);
 }
 
-type RequiredHook = Exclude<HookName, "songList" | "songGo" | "songEnd" | "i18nDom" | "strikeAt" | "releaseAt">;
+type RequiredHook = Exclude<HookName, "songList" | "songGo" | "songRk" | "rkNote" | "songEnd" | "i18nDom" | "strikeAt" | "releaseAt">;
 
 function wrapRequired<K extends RequiredHook>(
   name: K,
@@ -243,6 +253,17 @@ export function installDispatcher(): void {
     replaceSongGo((song) => invoke("songGo", [song]));
   } else {
     log.warn("songGo is missing; song-mode starts are unavailable");
+  }
+
+  const ranking = currentSongRk();
+  if (ranking) {
+    originals.songRk = ranking;
+    replaceSongRk(on => invoke("songRk", [on]));
+  }
+  const notice = currentRkNote();
+  if (notice) {
+    originals.rkNote = notice;
+    replaceRkNote(on => invoke("rkNote", [on]));
   }
 
   const songEndFn = currentSongEnd();
@@ -323,6 +344,8 @@ export function current<K extends HookName>(name: K): HookFns[K] | undefined {
     const live = currentSongGo();
     return (live || originals.songGo) as HookFns[K] | undefined;
   }
+  if (name === "songRk") return (currentSongRk() ?? originals.songRk) as HookFns[K] | undefined;
+  if (name === "rkNote") return (currentRkNote() ?? originals.rkNote) as HookFns[K] | undefined;
   if (name === "songEnd") {
     const live = currentSongEnd();
     return (live || originals.songEnd) as HookFns[K] | undefined;

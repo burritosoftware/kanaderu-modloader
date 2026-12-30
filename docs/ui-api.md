@@ -62,7 +62,7 @@ Use unique IDs across the whole page. `cloneDialog` appends a hidden dialog to t
 | Method | Behavior |
 | --- | --- |
 | `cloneFooterButton(label, id?)` | Copies the calibration button and clears its original action and translation marker. |
-| `insertFooterButton(button)` | Places it at the left of the footer with the game's 10px gap. |
+| `insertFooterButton(button, before?)` | Inserts before a direct footer child or defaults to the left edge with a 10px gap. Cloned footer buttons track the native Adjust rhythm font size across resizes. The [editor](../src/coremods/editor/index.ts) passes the element identified by `api.GAME_DOM.calibrationButton`. |
 | `cloneDialog(id, title)` | Returns `{ box, panel, body, actions }`. Add content to `body` and dialog buttons to `actions`. The heading ID is `id + "-title"`. |
 | `openDialog(box)`, `closeDialog(box)` | Toggle `hidden`. Clicking the backdrop also closes the dialog. Opening a dialog does not pause gameplay. |
 | `cloneButton(label, id?)` | Clones a dialog action. Add a click listener and append it to a host. |

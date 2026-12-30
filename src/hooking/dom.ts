@@ -1,4 +1,6 @@
 export const GAME_DOM = {
+  rankingButton: "rk",
+  rankingNotice: "rkn",
   scoreLabel: "scl",
   songBox: "sgb",
   songList: "sgl",
@@ -8,5 +10,6 @@ export const GAME_DOM = {
   endlessSwitch: "edl",
   titleMenu: "menu",
   footer: ".foot",
+  calibrationButton: "calb",
   parentFrame: "#frame iframe, iframe[src*='kanaderu']"
 } as const;

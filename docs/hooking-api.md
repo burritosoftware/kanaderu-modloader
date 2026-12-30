@@ -57,7 +57,9 @@ Arguments below exclude `next`. A question mark indicates an optional argument. 
 | `boardDone` | `i` | Board completion |
 | `songList` | `h?` | Populate the difficulty's song list |
 | `songGo` | `song` | Song selection or Again |
-| `songEnd` | none | Song results |
+| `songEnd` | none | Song results. The custom loader uses `api.withUnrankedSongResult(next)` to skip native best-score and submission logic while preserving judgement counts. |
+| `songRk` | `on` | Select Song mode rankings (1) or reset (0) |
+| `rkNote` | `on` | Show or dismiss the ranking prompt |
 | `i18nDom` | none | Refresh translated DOM |
 
 The last four hooks and the two hammer input hooks depend on optional game functions. Guard with `api.original(name)`. Registering a handler for a missing optional function succeeds but it will never fire. An unknown hook name throws.

@@ -117,6 +117,7 @@ Try this file as `practice.json`.
 | --- | --- |
 | `song` | Required string. An empty string uses the row's title. |
 | `artist`, `author` | Optional strings. Artist takes precedence on the second line. |
+| `stars` | Optional integer from 1 to 10. For example, `entry.set({ song: "Practice", stars: 8, notes })` displays ★8 in Song mode. Omit the field to show Custom. The rating describes the chart and does not change gameplay difficulty or enable rankings. |
 | `notes` | Required array. The core copies and sorts notes by start time. |
 | `t` | Finite chart time in seconds relative to audio start. Convert beats, offsets and milliseconds before publishing. |
 | `kind: "tap"` | Optional nail `type` of 1, 2 or 3. Defaults to 1. |
@@ -128,10 +129,13 @@ Try this file as `practice.json`.
 
 The runtime uses a single lane. Overlapping holds are rejected. One hold may start at the exact instant another ends. Avoid taps inside holds and duplicate release taps. Scroll freezes during a hold while song time continues. Supply absolute song times without subtracting hold durations. Convert format-specific effects into ordinary timing, nail types and scale. Validate your format's limits and reject malformed input before publishing. Invalid note times, types or ranges throw synchronously. The core limits timestamps, chart length and pitch-adjusted audio duration to 24 hours to bound board allocation. Validation failures leave the previous entry intact. Encoded audio is checked once decoded. If deferred decoding fails, the chart continues without audio.
 
+All custom sources are unranked, including previews and retries. The loader preserves the score display and judgement counts, skips Song mode best-score updates and submissions, and hides the ranking control through results.
+
 ## Audio and editing
 
-- `entry.set(chart, audio?)` replaces the row's snapshot. Supply encoded `Uint8Array` bytes, a decoded `AudioBuffer` or no audio. Pass the audio again on each replacement. Keep supplied buffers unchanged.
-- For a local file, read `const bytes = new Uint8Array(await file.arrayBuffer())`. Use `entry.set(chart, (await custom.decode(bytes)) ?? bytes)` to decode immediately when a game audio context exists. Otherwise playback can decode the bytes later. Catch decode failures. The browser must support the codec.
+- `entry.set(chart, audio?)` replaces the row's snapshot. Supply an encoded `Blob` or `File`, `Uint8Array` bytes, a decoded `AudioBuffer` or no audio. Pass the audio again on each replacement. Keep supplied buffers unchanged.
+- For a library like [My songs](editor.md#manage-songs), pass `entry.set(chart, file)` to defer reading and decoding each stored file until playback.
+- For immediate decoding, read `const bytes = new Uint8Array(await file.arrayBuffer())`. Use `entry.set(chart, (await custom.decode(bytes)) ?? bytes)` to decode immediately when a game audio context exists. Otherwise playback can decode the bytes later. Catch decode failures. The browser must support the codec.
 - `entry.play()` follows the same path as a click using the selected difficulty. Call it from a user gesture. For previews, publish a snapshot when the user presses Test. Replacing an active entry returns to title, so avoid publishing on every keystroke.
 - `entry.clear()` drops the chart and audio and restores the empty action. `entry.dispose()` also removes the row and releases the ID. Dispose handles as soon as you remove an entry. The loader also cleans up entries and change subscriptions created through your mod’s API when loading fails or the mod unloads. The global loader API has a separate lifetime. A disposed handle ignores late writes.
 - Publishing a chart while idle selects it. Updating another entry during a custom run leaves the run alone. Clearing or disposing the playing entry ends that run. The core stores entries in memory. Save the original project and audio under your own storage key if you want restore across reloads.

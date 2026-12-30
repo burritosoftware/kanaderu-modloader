@@ -43,7 +43,7 @@ Object.assign(kanaderuUi, {
 let hits = 0, releases = 0, driven = 0;
 for (const name of HOOK_NAMES) globalThis[name] = () => {};
 Object.assign(globalThis, {
-  window: globalThis, LANG: "en", __kanaderuDisabled: ["adofai"],
+  window: globalThis, LANG: "en", __kanaderuDisabled: ["adofai", "editor"],
   document: {
     getElementById: id => controls.get(id), querySelector: () => null, createElement: control
   },

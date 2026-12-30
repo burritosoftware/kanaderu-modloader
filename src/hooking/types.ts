@@ -123,6 +123,8 @@ declare global {
   var songGo: ((song: unknown) => unknown) | undefined;
   var songEnd: (() => unknown) | undefined;
   var i18nDom: (() => void) | undefined;
+  var cnt: { sc: number } | null;
+  var rkNote: ((on: boolean) => void) | undefined;
   var songRk: ((on: number) => unknown) | undefined;
   var songLast: unknown;
   var fresh: boolean;

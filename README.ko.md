@@ -1,11 +1,11 @@
 [English](README.md) | [日本語](README.ja.md) | 한국어 | [ไทย](README.th.md)
 
-# Kanaderu Modloader + ADOFAI Importer Mod
+# Kanaderu Modloader
 
 > [!WARNING]
 > 이 언어의 README와 모드 화면은 AI로 번역했습니다. 오류가 있을 수 있습니다.
 
-[Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/)용으로 꽤 즉흥적으로 만든 모드로더입니다. A Dance of Fire and Ice 채보 가져오기가 들어 있어서, 이 게임에서 ADOFAI 채보를 플레이할 수 있습니다.
+[Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/)용으로 꽤 즉흥적으로 만든 모드로더입니다. A Dance of Fire and Ice 채보 가져오기가 들어 있어서, 이 게임에서 ADOFAI 채보를 플레이할 수 있습니다. 또한 간단한 채보 에디터, 곡 브라우저, No Fail, Autoplay, 스크롤 속도, 곡 스크러버, 효과음 켜기/끄기 등의 QOL 개선 기능도 포함되어 있습니다.
 
 > [!WARNING]
 > 게임 자체가 바이브 코딩이라서, 이 모드로더도 바이브 코딩입니다. 꽤 손 놓은 방식으로 쓰였고 제가 원하는 품질은 아니지만, 동작합니다.  
@@ -13,17 +13,24 @@
 
 ## 설치
 
-1. 데스크톱 브라우저나 Android에서는 Violentmonkey를, iOS에서는 Userscripts/wBlock Scripts를 설치합니다.
+1. 데스크톱 브라우저나 Android에서는 [Violentmonkey](https://violentmonkey.github.io/)를, iOS에서는 [Userscripts](https://apps.apple.com/kr/app/userscripts/id1463298887)를 설치합니다.
 2. [`kanaderu-modloader.min.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.min.user.js)(권장, 용량이 작음) 또는 [`kanaderu-modloader.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js)(코드 확인 가능)를 추가합니다.
 3. https://sbcg.succi-brand.com/kanaderu/ 또는 게임 iframe URL https://sbcg.succi-brand.com/games/kanaderu/ 를 직접 엽니다.
 
+## 사용법
+유저스크립트 관리자 메뉴에서 ADOFAI 가져오기, QOL, 추가 모드를 켜거나 끌 수 있습니다. 일부 코어 모드는 모드로더 동작에 필요해서 끌 수 없습니다.
+
+### ADOFAI 가져오기
 **ADOFAI** 버튼으로 .adofai 레벨과 곡(.ogg 또는 .wav)을 가져옵니다. 그러면 곡 모드 목록 맨 위에 나타납니다. ADOFAI 채보는 https://tuforums.com/levels 에서 찾을 수 있습니다. 이용할 때는 아티스트의 이용 방침을 지켜 주세요.
 
+### QOL 개선
 No Fail, Autoplay, 콤보 표시, 효과음 끄기, 스크러버, 스크롤 속도 같은 QOL 설정은 옆의 **QOL** 버튼에 있습니다. 콤보 표시는 기본으로 켜져 있고, QOL 설정은 저장됩니다. No Fail, Autoplay, 스크러버, 스크롤 속도는 커스텀 채보에서만 동작하며, 본편에서의 치트를 막습니다.
 
-커스텀 채보에서 Autoplay를 켜면 직접 못을 칠 수 없습니다. 일시 정지와 메뉴 조작은 계속 사용할 수 있습니다. Autoplay를 끄면 즉시 직접 플레이할 수 있습니다. 플레이 중 한 번이라도 켠 Autoplay와 No Fail은 점수 옆에 표시되며, 재생 위치를 변경하면 Scrubber도 표시됩니다. 세 기능을 모두 사용하면 결과 화면까지 **점수 (Autoplay, No Fail & Scrubber 사용)** 표시가 유지됩니다.
+### 커스텀 곡
+**내 곡**에서 곡 목록의 채보를 가져오고, 플레이하고, 내보내고, 삭제할 수 있습니다. 곡은 Normal/Hard/Nightmare 곡 모드 목록에 표시되며 플레이할 수 있습니다.
 
-유저스크립트 관리자 메뉴에서 ADOFAI 가져오기, QOL, 추가 모드를 켜거나 끌 수 있습니다. 일부 코어 모드는 모드로더 동작에 필요해서 끌 수 없습니다.
+### 채보 에디터
+**에디터**를 열어 채보를 만드세요. [`.kanaderu` 파일](docs/editor.md)에는 채보만 들어 있습니다. 오디오 파일은 따로 보관하고 공유할 때 두 파일을 함께 보내세요.
 
 ## 커스텀 모드
 

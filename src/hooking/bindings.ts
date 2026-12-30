@@ -400,6 +400,34 @@ export function replaceSongGo(fn: (song: unknown) => unknown): void {
   songGo = fn;
 }
 
+export function currentSongRk() {
+  return typeof songRk === "function" ? songRk : undefined;
+}
+
+export function replaceSongRk(fn: (on: number) => unknown): void {
+  songRk = fn;
+}
+
+export function currentRkNote() {
+  return typeof rkNote === "function" ? rkNote : undefined;
+}
+
+export function replaceRkNote(fn: (on: boolean) => void): void {
+  rkNote = fn;
+}
+
+// Native songEnd checks cnt.sc > 0 independently of dbg.used before
+// writing songBest and calling SBRank.run/report. The result breakdown
+// reads the judgement counts, and the displayed score is already painted.
+export function withUnrankedSongResult(next: () => unknown): unknown {
+  if (typeof cnt === "undefined" || !cnt) return next();
+  const original = cnt;
+  const result = { ...original, sc: 0 };
+  cnt = result;
+  try { return next(); }
+  finally { if (cnt === result) cnt = original; }
+}
+
 export function currentSongEnd(): (() => unknown) | null {
   try { return typeof songEnd === "function" ? songEnd : null; } catch { return null; }
 }

@@ -13,13 +13,14 @@ export type ChartInput = {
   song: string;
   artist?: string;
   author?: string;
+  stars?: number;
   notes: readonly NoteInput[];
   endTime?: number;
   pitch?: number;
   volume?: number;
 };
 
-export type CustomChart = Omit<Required<ChartInput>, "notes"> & { notes: ChartNote[] };
+export type CustomChart = Omit<Required<ChartInput>, "notes" | "stars"> & { notes: ChartNote[]; stars?: number };
 
 export type SourceOptions = {
   id: string;
@@ -29,7 +30,7 @@ export type SourceOptions = {
 };
 
 export type SongSource = {
-  set(chart: ChartInput, audio?: Uint8Array | AudioBuffer | null): void;
+  set(chart: ChartInput, audio?: Uint8Array | Blob | AudioBuffer | null): void;
   clear(): void;
   play(): void;
   dispose(): void;
@@ -42,12 +43,15 @@ export function validateDuration(seconds: number): void {
 }
 
 export function normalizeChart(input: ChartInput): CustomChart {
-  const { song, artist = "", author = "", pitch = 1, volume = 1 } = input;
+  const { song, artist = "", author = "", stars, pitch = 1, volume = 1 } = input;
   let endTime = input.endTime ?? 0;
   if (typeof song !== "string" || typeof artist !== "string" || typeof author !== "string" ||
       !Array.isArray(input.notes) ||
       !Number.isFinite(endTime) || !Number.isFinite(pitch) || pitch <= 0 ||
       !Number.isFinite(volume) || volume < 0) throw new Error("Invalid custom chart");
+  if (stars !== undefined && (!Number.isInteger(stars) || stars < 1 || stars > 10)) {
+    throw new RangeError("Chart stars must be an integer from 1 to 10");
+  }
   validateDuration(endTime);
   const notes = input.notes.map((note: NoteInput, i) => {
     const end = note.kind === "hold" ? note.end : note.t;
@@ -69,5 +73,5 @@ export function normalizeChart(input: ChartInput): CustomChart {
     if (note.t < release) throw new Error("Overlapping holds are not supported");
     release = note.end;
   }
-  return { song, artist, author, pitch, volume, notes, endTime: Math.max(0, endTime) };
+  return { song, artist, author, stars, pitch, volume, notes, endTime: Math.max(0, endTime) };
 }
