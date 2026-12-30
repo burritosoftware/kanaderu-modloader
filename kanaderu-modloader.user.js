@@ -21,6 +21,8 @@
 
   // src/hooking/dom.ts
   var GAME_DOM = {
+    rankingButton: "rk",
+    rankingNotice: "rkn",
     scoreLabel: "scl",
     songBox: "sgb",
     songList: "sgl",
@@ -30,6 +32,7 @@
     endlessSwitch: "edl",
     titleMenu: "menu",
     footer: ".foot",
+    calibrationButton: "calb",
     parentFrame: "#frame iframe, iframe[src*='kanaderu']"
   };
 
@@ -145,6 +148,16 @@
       ko: "\uCEE4\uC2A4\uD140 \uCC44\uBCF4",
       th: "\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07"
     },
+    "My songs": {
+      ja: "\u30DE\u30A4\u697D\u66F2",
+      ko: "\uB0B4 \uACE1",
+      th: "\u0E40\u0E1E\u0E25\u0E07\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19"
+    },
+    "Chart editor": {
+      ja: "\u8B5C\u9762\u30A8\u30C7\u30A3\u30BF\u30FC",
+      ko: "\uCC44\uBCF4 \uC5D0\uB514\uD130",
+      th: "\u0E15\u0E31\u0E27\u0E41\u0E01\u0E49\u0E44\u0E02\u0E0A\u0E32\u0E23\u0E4C\u0E15"
+    },
     "QOL": {
       ja: "QOL",
       ko: "QOL",
@@ -259,6 +272,11 @@
       ja: "ADOFAI\u30E1\u30CB\u30E5\u30FC\u3067\u8AAD\u307F\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044",
       ko: "ADOFAI \uBA54\uB274\uC5D0\uC11C \uBD88\uB7EC\uC624\uC138\uC694",
       th: "\u0E42\u0E2B\u0E25\u0E14\u0E08\u0E32\u0E01\u0E40\u0E21\u0E19\u0E39 ADOFAI"
+    },
+    "Difficulty": {
+      ja: "\u96E3\u3057\u3055",
+      ko: "\uB09C\uC774\uB3C4",
+      th: "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E01"
     },
     "Custom": {
       ja: "\u30AB\u30B9\u30BF\u30E0",
@@ -443,6 +461,8 @@
 
   // src/hooking/dom.ts
   var GAME_DOM = {
+    rankingButton: "rk",
+    rankingNotice: "rkn",
     scoreLabel: "scl",
     songBox: "sgb",
     songList: "sgl",
@@ -452,6 +472,7 @@
     endlessSwitch: "edl",
     titleMenu: "menu",
     footer: ".foot",
+    calibrationButton: "calb",
     parentFrame: "#frame iframe, iframe[src*='kanaderu']"
   };
 
@@ -1067,6 +1088,34 @@
     songGo = fn;
   }
   __name(replaceSongGo, "replaceSongGo");
+  function currentSongRk() {
+    return typeof songRk === "function" ? songRk : void 0;
+  }
+  __name(currentSongRk, "currentSongRk");
+  function replaceSongRk(fn) {
+    songRk = fn;
+  }
+  __name(replaceSongRk, "replaceSongRk");
+  function currentRkNote() {
+    return typeof rkNote === "function" ? rkNote : void 0;
+  }
+  __name(currentRkNote, "currentRkNote");
+  function replaceRkNote(fn) {
+    rkNote = fn;
+  }
+  __name(replaceRkNote, "replaceRkNote");
+  function withUnrankedSongResult(next) {
+    if (typeof cnt === "undefined" || !cnt) return next();
+    const original2 = cnt;
+    const result = { ...original2, sc: 0 };
+    cnt = result;
+    try {
+      return next();
+    } finally {
+      if (cnt === result) cnt = original2;
+    }
+  }
+  __name(withUnrankedSongResult, "withUnrankedSongResult");
   function currentSongEnd() {
     try {
       return typeof songEnd === "function" ? songEnd : null;
@@ -1192,6 +1241,8 @@
     "boardDone",
     "songList",
     "songGo",
+    "songRk",
+    "rkNote",
     "songEnd",
     "i18nDom"
   ];
@@ -1219,6 +1270,8 @@
     boardDone: [],
     songList: [],
     songGo: [],
+    songRk: [],
+    rkNote: [],
     songEnd: [],
     i18nDom: []
   };
@@ -1298,6 +1351,16 @@
     } else {
       log.warn("songGo is missing; song-mode starts are unavailable");
     }
+    const ranking = currentSongRk();
+    if (ranking) {
+      originals.songRk = ranking;
+      replaceSongRk((on) => invoke("songRk", [on]));
+    }
+    const notice = currentRkNote();
+    if (notice) {
+      originals.rkNote = notice;
+      replaceRkNote((on) => invoke("rkNote", [on]));
+    }
     const songEndFn = currentSongEnd();
     if (songEndFn) {
       originals.songEnd = songEndFn;
@@ -1373,6 +1436,8 @@
       const live = currentSongGo();
       return live || originals.songGo;
     }
+    if (name === "songRk") return currentSongRk() ?? originals.songRk;
+    if (name === "rkNote") return currentRkNote() ?? originals.rkNote;
     if (name === "songEnd") {
       const live = currentSongEnd();
       return live || originals.songEnd;
@@ -1449,6 +1514,7 @@
     getStreak,
     getTm,
     hideSongRanking,
+    withUnrankedSongResult,
     hook,
     lastPicture,
     markDebugUsed,
@@ -1593,6 +1659,16 @@
       ko: "\\uCEE4\\uC2A4\\uD140 \\uCC44\\uBCF4",
       th: "\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07"
     },
+    "My songs": {
+      ja: "\\u30DE\\u30A4\\u697D\\u66F2",
+      ko: "\\uB0B4 \\uACE1",
+      th: "\\u0E40\\u0E1E\\u0E25\\u0E07\\u0E02\\u0E2D\\u0E07\\u0E09\\u0E31\\u0E19"
+    },
+    "Chart editor": {
+      ja: "\\u8B5C\\u9762\\u30A8\\u30C7\\u30A3\\u30BF\\u30FC",
+      ko: "\\uCC44\\uBCF4 \\uC5D0\\uB514\\uD130",
+      th: "\\u0E15\\u0E31\\u0E27\\u0E41\\u0E01\\u0E49\\u0E44\\u0E02\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15"
+    },
     "QOL": {
       ja: "QOL",
       ko: "QOL",
@@ -1708,6 +1784,11 @@
       ko: "ADOFAI \\uBA54\\uB274\\uC5D0\\uC11C \\uBD88\\uB7EC\\uC624\\uC138\\uC694",
       th: "\\u0E42\\u0E2B\\u0E25\\u0E14\\u0E08\\u0E32\\u0E01\\u0E40\\u0E21\\u0E19\\u0E39 ADOFAI"
     },
+    "Difficulty": {
+      ja: "\\u96E3\\u3057\\u3055",
+      ko: "\\uB09C\\uC774\\uB3C4",
+      th: "\\u0E04\\u0E27\\u0E32\\u0E21\\u0E22\\u0E32\\u0E01"
+    },
     "Custom": {
       ja: "\\u30AB\\u30B9\\u30BF\\u30E0",
       ko: "\\uCEE4\\uC2A4\\uD140",
@@ -1794,9 +1875,9 @@
       th: "Scroll speed (\\u0E04\\u0E27\\u0E32\\u0E21\\u0E40\\u0E23\\u0E47\\u0E27\\u0E01\\u0E32\\u0E23\\u0E40\\u0E25\\u0E37\\u0E48\\u0E2D\\u0E19, \\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
     }
   };
-  function lookup(text, lang2) {
-    if (lang2 === "en") return text;
-    return STRINGS[text]?.[lang2] || text;
+  function lookup(text2, lang2) {
+    if (lang2 === "en") return text2;
+    return STRINGS[text2]?.[lang2] || text2;
   }
   __name(lookup, "lookup");
 
@@ -1816,9 +1897,9 @@
     return detectLang(win, live);
   }
   __name(lang, "lang");
-  function interpolate(text, vars) {
-    if (!vars) return text;
-    return text.replace(/\\{(\\w+)\\}/g, (match, key) => {
+  function interpolate(text2, vars) {
+    if (!vars) return text2;
+    return text2.replace(/\\{(\\w+)\\}/g, (match, key) => {
       return Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : match;
     });
   }
@@ -1829,9 +1910,9 @@
     return translated || map.en;
   }
   __name(fromMap, "fromMap");
-  function t(text, vars, win = window) {
+  function t(text2, vars, win = window) {
     const current3 = lang(win);
-    const raw = typeof text === "string" ? lookup(text, current3) : fromMap(text, current3);
+    const raw = typeof text2 === "string" ? lookup(text2, current3) : fromMap(text2, current3);
     return interpolate(raw, vars);
   }
   __name(t, "t");
@@ -1911,8 +1992,22 @@
     return button;
   }
   __name(cloneButton, "cloneButton");
+  var measuredTemplate;
+  var footerObserver;
+  function trackFooterFont(template) {
+    if (template === measuredTemplate || !template.parentElement) return;
+    const foot = template.parentElement;
+    const update = /* @__PURE__ */ __name(() => foot.style.setProperty("--kanaderu-footer-size", getComputedStyle(template).fontSize), "update");
+    update();
+    footerObserver?.disconnect();
+    footerObserver = new ResizeObserver(update);
+    footerObserver.observe(template);
+    footerObserver.observe(foot);
+    measuredTemplate = template;
+  }
+  __name(trackFooterFont, "trackFooterFont");
   function cloneFooterButton(label3, id) {
-    const template = document.getElementById("calb");
+    const template = document.getElementById(GAME_DOM.calibrationButton);
     if (!template) throw new Error("Kanaderu UI is missing #calb");
     const button = template.cloneNode(true);
     button.removeAttribute("id");
@@ -1921,18 +2016,21 @@
     button.replaceChildren();
     if (id) button.id = id;
     button.textContent = label3;
+    trackFooterFont(template);
     button.style.font = PAGE_FONT;
+    button.style.fontSize = "var(--kanaderu-footer-size, inherit)";
     button.style.width = "auto";
-    button.style.padding = "0 14px";
+    button.style.padding = "0 clamp(5px, calc(10vw - 26px), 14px)";
     button.style.whiteSpace = "nowrap";
     return button;
   }
   __name(cloneFooterButton, "cloneFooterButton");
-  function insertFooterButton(button) {
+  function insertFooterButton(button, before) {
     const foot = document.querySelector(GAME_DOM.footer);
     if (!foot) return;
     button.style.marginRight = "10px";
-    if (foot.firstChild !== button) foot.insertBefore(button, foot.firstChild);
+    const anchor = before?.parentElement === foot ? before : foot.firstChild;
+    if (anchor !== button) foot.insertBefore(button, anchor);
   }
   __name(insertFooterButton, "insertFooterButton");
   function paintSwitch(button, checked) {
@@ -2062,13 +2160,13 @@
     return input;
   }
   __name(hiddenFileInput, "hiddenFileInput");
-  function rangeInput(id, min, max, step, value2) {
+  function rangeInput(id, min, max, step2, value2) {
     const input = document.createElement("input");
     input.id = id;
     input.type = "range";
     input.min = String(min);
     input.max = String(max);
-    input.step = String(step);
+    input.step = String(step2);
     input.value = String(value2);
     input.style.font = PAGE_FONT;
     input.style.width = "100%";
@@ -2123,6 +2221,1618 @@
     statusText
   };
 
+  // src/coremods/my-songs/labels.ts
+  var songsText = {
+    library: ["My songs", "\\u30DE\\u30A4\\u697D\\u66F2", "\\uB0B4 \\uACE1", "\\u0E40\\u0E1E\\u0E25\\u0E07\\u0E02\\u0E2D\\u0E07\\u0E09\\u0E31\\u0E19"],
+    open: ["Edit", "\\u7DE8\\u96C6", "\\uD3B8\\uC9D1", "\\u0E41\\u0E01\\u0E49\\u0E44\\u0E02"],
+    import: ["Import", "\\u8AAD\\u307F\\u8FBC\\u3080", "\\uAC00\\uC838\\uC624\\uAE30", "\\u0E19\\u0E33\\u0E40\\u0E02\\u0E49\\u0E32"],
+    export: ["Export", "\\u66F8\\u304D\\u51FA\\u3059", "\\uB0B4\\uBCF4\\uB0B4\\uAE30", "\\u0E2A\\u0E48\\u0E07\\u0E2D\\u0E2D\\u0E01"],
+    save: ["Save", "\\u4FDD\\u5B58", "\\uC800\\uC7A5", "\\u0E1A\\u0E31\\u0E19\\u0E17\\u0E36\\u0E01"],
+    saved: ["Saved in Song mode", "\\u66F2\\u30E2\\u30FC\\u30C9\\u306B\\u4FDD\\u5B58\\u3057\\u307E\\u3057\\u305F", "\\uACE1 \\uBAA8\\uB4DC\\uC5D0 \\uC800\\uC7A5\\uB428", "\\u0E1A\\u0E31\\u0E19\\u0E17\\u0E36\\u0E01\\u0E43\\u0E19\\u0E42\\u0E2B\\u0E21\\u0E14\\u0E40\\u0E1E\\u0E25\\u0E07\\u0E41\\u0E25\\u0E49\\u0E27"],
+    close: ["Close", "\\u9589\\u3058\\u308B", "\\uB2EB\\uAE30", "\\u0E1B\\u0E34\\u0E14"],
+    detach: ["Remove audio", "\\u97F3\\u6E90\\u3092\\u5916\\u3059", "\\uC624\\uB514\\uC624 \\uC81C\\uAC70", "\\u0E19\\u0E33\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E2D\\u0E2D\\u0E01"],
+    audio: ["Load audio", "\\u97F3\\u6E90\\u3092\\u9078\\u629E", "\\uC624\\uB514\\uC624 \\uC120\\uD0DD", "\\u0E40\\u0E25\\u0E37\\u0E2D\\u0E01\\u0E44\\u0E1F\\u0E25\\u0E4C\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07"],
+    silent: ["No audio", "\\u97F3\\u6E90\\u306A\\u3057", "\\uC624\\uB514\\uC624 \\uC5C6\\uC74C", "\\u0E44\\u0E21\\u0E48\\u0E21\\u0E35\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07"],
+    missing: ["Select the audio file", "\\u97F3\\u6E90\\u3092\\u9078\\u629E\\u3057\\u3066\\u304F\\u3060\\u3055\\u3044", "\\uC624\\uB514\\uC624 \\uD30C\\uC77C\\uC744 \\uC120\\uD0DD\\uD558\\uC138\\uC694", "\\u0E40\\u0E25\\u0E37\\u0E2D\\u0E01\\u0E44\\u0E1F\\u0E25\\u0E4C\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07"],
+    untitled: ["Untitled", "\\u7121\\u984C", "\\uC81C\\uBAA9 \\uC5C6\\uC74C", "\\u0E44\\u0E21\\u0E48\\u0E21\\u0E35\\u0E0A\\u0E37\\u0E48\\u0E2D"],
+    delete: ["Delete", "\\u524A\\u9664", "\\uC0AD\\uC81C", "\\u0E25\\u0E1A"],
+    count: ["{count} nails", "\\u91D8 {count} \\u672C", "\\uBABB {count}\\uAC1C", "\\u0E15\\u0E30\\u0E1B\\u0E39 {count} \\u0E15\\u0E31\\u0E27"],
+    play: ["Play", "\\u518D\\u751F", "\\uC7AC\\uC0DD", "\\u0E40\\u0E25\\u0E48\\u0E19"],
+    libraryHint: ["Saved songs appear in Song mode on this device. Export a .kanaderu chart and keep its audio separately.", "\\u4FDD\\u5B58\\u3057\\u305F\\u66F2\\u306F\\u3053\\u306E\\u7AEF\\u672B\\u306E\\u66F2\\u30E2\\u30FC\\u30C9\\u306B\\u8868\\u793A\\u3055\\u308C\\u307E\\u3059\\u3002.kanaderu \\u8B5C\\u9762\\u3068\\u97F3\\u6E90\\u306F\\u5225\\u3005\\u306B\\u4FDD\\u7BA1\\u3057\\u3066\\u304F\\u3060\\u3055\\u3044\\u3002", "\\uC800\\uC7A5\\uD55C \\uACE1\\uC740 \\uC774 \\uAE30\\uAE30\\uC758 \\uACE1 \\uBAA8\\uB4DC\\uC5D0 \\uD45C\\uC2DC\\uB429\\uB2C8\\uB2E4. .kanaderu \\uCC44\\uBCF4\\uC640 \\uC624\\uB514\\uC624\\uB294 \\uB530\\uB85C \\uBCF4\\uAD00\\uD558\\uC138\\uC694.", "\\u0E40\\u0E1E\\u0E25\\u0E07\\u0E17\\u0E35\\u0E48\\u0E1A\\u0E31\\u0E19\\u0E17\\u0E36\\u0E01\\u0E08\\u0E30\\u0E41\\u0E2A\\u0E14\\u0E07\\u0E43\\u0E19\\u0E42\\u0E2B\\u0E21\\u0E14\\u0E40\\u0E1E\\u0E25\\u0E07\\u0E1A\\u0E19\\u0E2D\\u0E38\\u0E1B\\u0E01\\u0E23\\u0E13\\u0E4C\\u0E19\\u0E35\\u0E49 \\u0E40\\u0E01\\u0E47\\u0E1A\\u0E44\\u0E1F\\u0E25\\u0E4C\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E41\\u0E22\\u0E01\\u0E08\\u0E32\\u0E01\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15 .kanaderu"],
+    remove: ["Delete this saved song and its audio from this device?", "\\u3053\\u306E\\u7AEF\\u672B\\u304B\\u3089\\u4FDD\\u5B58\\u3057\\u305F\\u66F2\\u3068\\u97F3\\u6E90\\u3092\\u524A\\u9664\\u3057\\u307E\\u3059\\u304B\\uFF1F", "\\uC774 \\uAE30\\uAE30\\uC5D0\\uC11C \\uC800\\uC7A5\\uD55C \\uACE1\\uACFC \\uC624\\uB514\\uC624\\uB97C \\uC0AD\\uC81C\\uD560\\uAE4C\\uC694?", "\\u0E25\\u0E1A\\u0E40\\u0E1E\\u0E25\\u0E07\\u0E41\\u0E25\\u0E30\\u0E44\\u0E1F\\u0E25\\u0E4C\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E17\\u0E35\\u0E48\\u0E40\\u0E01\\u0E47\\u0E1A\\u0E44\\u0E27\\u0E49\\u0E43\\u0E19\\u0E2D\\u0E38\\u0E1B\\u0E01\\u0E23\\u0E13\\u0E4C\\u0E19\\u0E35\\u0E49\\u0E44\\u0E2B\\u0E21"],
+    storage: ["Local storage unavailable. Export your chart before leaving.", "\\u4FDD\\u5B58\\u3067\\u304D\\u307E\\u305B\\u3093\\u3002\\u9589\\u3058\\u308B\\u524D\\u306B\\u8B5C\\u9762\\u3092\\u66F8\\u304D\\u51FA\\u3057\\u3066\\u304F\\u3060\\u3055\\u3044\\u3002", "\\uC800\\uC7A5\\uD560 \\uC218 \\uC5C6\\uC2B5\\uB2C8\\uB2E4. \\uB2EB\\uAE30 \\uC804\\uC5D0 \\uCC44\\uBCF4\\uB97C \\uB0B4\\uBCF4\\uB0B4\\uC138\\uC694.", "\\u0E1A\\u0E31\\u0E19\\u0E17\\u0E36\\u0E01\\u0E44\\u0E21\\u0E48\\u0E44\\u0E14\\u0E49 \\u0E42\\u0E1B\\u0E23\\u0E14\\u0E2A\\u0E48\\u0E07\\u0E2D\\u0E2D\\u0E01\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E48\\u0E2D\\u0E19\\u0E2D\\u0E2D\\u0E01"],
+    invalid: ["Could not open this chart or audio file.", "\\u8B5C\\u9762\\u307E\\u305F\\u306F\\u97F3\\u6E90\\u3092\\u958B\\u3051\\u307E\\u305B\\u3093\\u3002", "\\uCC44\\uBCF4 \\uB610\\uB294 \\uC624\\uB514\\uC624\\uB97C \\uC5F4 \\uC218 \\uC5C6\\uC2B5\\uB2C8\\uB2E4.", "\\u0E40\\u0E1B\\u0E34\\u0E14\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E2B\\u0E23\\u0E37\\u0E2D\\u0E44\\u0E1F\\u0E25\\u0E4C\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E44\\u0E21\\u0E48\\u0E44\\u0E14\\u0E49"],
+    loading: ["Loading\\u2026", "\\u8AAD\\u307F\\u8FBC\\u307F\\u4E2D\\u2026", "\\uBD88\\uB7EC\\uC624\\uB294 \\uC911\\u2026", "\\u0E01\\u0E33\\u0E25\\u0E31\\u0E07\\u0E42\\u0E2B\\u0E25\\u0E14\\u2026"],
+    empty: ["Place a nail first.", "\\u5148\\u306B\\u91D8\\u3092\\u914D\\u7F6E\\u3057\\u3066\\u304F\\u3060\\u3055\\u3044\\u3002", "\\uBA3C\\uC800 \\uBABB\\uC744 \\uB193\\uC73C\\uC138\\uC694.", "\\u0E27\\u0E32\\u0E07\\u0E15\\u0E30\\u0E1B\\u0E39\\u0E01\\u0E48\\u0E2D\\u0E19"],
+    exported: ["Chart exported. Keep the audio separately.", "\\u8B5C\\u9762\\u3092\\u66F8\\u304D\\u51FA\\u3057\\u307E\\u3057\\u305F\\u3002\\u97F3\\u6E90\\u306F\\u5225\\u306B\\u4FDD\\u7BA1\\u3057\\u3066\\u304F\\u3060\\u3055\\u3044\\u3002", "\\uCC44\\uBCF4\\uB97C \\uB0B4\\uBCF4\\uB0C8\\uC2B5\\uB2C8\\uB2E4. \\uC624\\uB514\\uC624\\uB294 \\uB530\\uB85C \\uBCF4\\uAD00\\uD558\\uC138\\uC694.", "\\u0E2A\\u0E48\\u0E07\\u0E2D\\u0E2D\\u0E01\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E41\\u0E25\\u0E49\\u0E27 \\u0E42\\u0E1B\\u0E23\\u0E14\\u0E40\\u0E01\\u0E47\\u0E1A\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E41\\u0E22\\u0E01\\u0E15\\u0E48\\u0E32\\u0E07\\u0E2B\\u0E32\\u0E01"],
+    cancel: ["Cancel", "\\u30AD\\u30E3\\u30F3\\u30BB\\u30EB", "\\uCDE8\\uC18C", "\\u0E22\\u0E01\\u0E40\\u0E25\\u0E34\\u0E01"],
+    back: ["Back to editor", "\\u7DE8\\u96C6\\u306B\\u623B\\u308B", "\\uD3B8\\uC9D1\\uAE30\\uB85C \\uB3CC\\uC544\\uAC00\\uAE30", "\\u0E01\\u0E25\\u0E31\\u0E1A\\u0E44\\u0E1B\\u0E41\\u0E01\\u0E49\\u0E44\\u0E02"]
+  };
+  function translate(api, key, count = 0) {
+    const [en, ja, ko, th] = songsText[key];
+    return api.t({ en: key === "count" && count === 1 ? "1 nail" : en, ja, ko, th }, { count });
+  }
+  __name(translate, "translate");
+
+  // src/coremods/custom/runtime/constants.ts
+  var SCROLL_BPM = 120;
+  var BOARD_SEC = 8 * 60 / SCROLL_BPM;
+  var MAX_SECONDS = 24 * 60 * 60;
+  var SCROLL_MIN = 10;
+  var SCROLL_MAX = 1e4;
+  var SCROLL_SLIDER_MIN = 25;
+  var SCROLL_SLIDER_MAX = 400;
+
+  // src/coremods/custom/types.ts
+  function validateDuration(seconds) {
+    if (!Number.isFinite(seconds) || Math.abs(seconds) > MAX_SECONDS) {
+      throw new RangeError("Custom song exceeds the 24-hour limit");
+    }
+  }
+  __name(validateDuration, "validateDuration");
+  function normalizeChart(input) {
+    const { song, artist = "", author = "", stars, pitch = 1, volume = 1 } = input;
+    let endTime = input.endTime ?? 0;
+    if (typeof song !== "string" || typeof artist !== "string" || typeof author !== "string" || !Array.isArray(input.notes) || !Number.isFinite(endTime) || !Number.isFinite(pitch) || pitch <= 0 || !Number.isFinite(volume) || volume < 0) throw new Error("Invalid custom chart");
+    if (stars !== void 0 && (!Number.isInteger(stars) || stars < 1 || stars > 10)) {
+      throw new RangeError("Chart stars must be an integer from 1 to 10");
+    }
+    validateDuration(endTime);
+    const notes2 = input.notes.map((note, i) => {
+      const end = note.kind === "hold" ? note.end : note.t;
+      if (!Number.isFinite(note.t) || !Number.isFinite(end) || end < note.t || note.scale !== void 0 && (!Number.isFinite(note.scale) || note.scale <= 0) || (note.kind === "hold" ? (note.type ?? 4) !== 4 : note.kind !== "tap" || ![1, 2, 3].includes(note.type ?? 1))) {
+        throw new Error("Invalid custom note at index " + i);
+      }
+      validateDuration(note.t);
+      validateDuration(end);
+      endTime = Math.max(endTime, end);
+      return { ...note };
+    });
+    notes2.sort((a, b) => a.t - b.t);
+    let release = -Infinity;
+    for (const note of notes2) {
+      if (note.kind !== "hold") continue;
+      if (note.t < release) throw new Error("Overlapping holds are not supported");
+      release = note.end;
+    }
+    return { song, artist, author, stars, pitch, volume, notes: notes2, endTime: Math.max(0, endTime) };
+  }
+  __name(normalizeChart, "normalizeChart");
+
+  // src/coremods/my-songs/model.ts
+  var grids = [1, 2, 3, 4, 6, 8, 0];
+  var clamp = /* @__PURE__ */ __name((v, min, max) => Math.min(max, Math.max(min, v)), "clamp");
+  var endOf = /* @__PURE__ */ __name((note) => note.kind === "hold" ? note.end : note.t, "endOf");
+  var nailType = /* @__PURE__ */ __name((note) => note.kind === "hold" ? 4 : note.type ?? 1, "nailType");
+  function createNote(type, t2, end, scale = 1) {
+    return type === 4 ? { kind: "hold", t: t2, end, scale } : { kind: "tap", type, t: t2, scale };
+  }
+  __name(createNote, "createNote");
+  function validateNotes(notes2) {
+    let prev;
+    for (const n of notes2) {
+      if (n.t < 0 || endOf(n) > MAX_SECONDS || !Number.isFinite(n.t) || !Number.isFinite(endOf(n)) || n.kind === "hold" && n.end <= n.t || (n.scale ?? 1) < 0.1 || (n.scale ?? 1) > 4) {
+        throw new Error("range");
+      }
+      if (prev && (n.t < endOf(prev) || n.t === endOf(prev) && (n.kind === "tap" || prev.kind === "tap"))) {
+        throw new Error("collision");
+      }
+      prev = n;
+    }
+  }
+  __name(validateNotes, "validateNotes");
+  function readProject(value2) {
+    if (!value2 || typeof value2 !== "object") throw new Error("invalid");
+    const data = value2;
+    const chart2 = normalizeChart(data);
+    const { bpm = 120, grid = 2, offsetMs = 0, audioName = "", endTime = 0 } = data;
+    if (!Number.isFinite(bpm) || bpm < 10 || bpm > 1e3 || !grids.includes(grid) || !Number.isFinite(offsetMs) || Math.abs(offsetMs) > MAX_SECONDS * 1e3 || typeof audioName !== "string" || endTime < 0 || chart2.pitch !== 1 || chart2.volume > 1) {
+      throw new Error("invalid");
+    }
+    validateNotes(chart2.notes);
+    const notes2 = chart2.notes.map((n) => createNote(nailType(n), n.t, endOf(n), n.scale));
+    return { ...chart2, notes: notes2, endTime, bpm, grid, offsetMs, audioName };
+  }
+  __name(readProject, "readProject");
+  function duration(p, audio = 0) {
+    return Math.max(p.endTime, audio, p.notes.length ? endOf(p.notes[p.notes.length - 1]) : 0);
+  }
+  __name(duration, "duration");
+  function chartForPlay(p, fallback) {
+    return {
+      song: p.song.trim() || fallback,
+      artist: p.artist,
+      author: p.author,
+      stars: p.stars,
+      notes: p.notes,
+      endTime: duration(p),
+      volume: p.volume
+    };
+  }
+  __name(chartForPlay, "chartForPlay");
+
+  // src/coremods/my-songs/storage.ts
+  function serialize(project) {
+    return JSON.stringify({ format: "kanaderu", version: 1, ...readProject(project) }, null, 2);
+  }
+  __name(serialize, "serialize");
+  function deserialize(text2) {
+    const data = JSON.parse(text2.replace(/^\\uFEFF/, ""));
+    if (data.format !== "kanaderu" || data.version !== 1) throw new Error("invalid");
+    return readProject(data);
+  }
+  __name(deserialize, "deserialize");
+  var database;
+  function open() {
+    return database ?? (database = new Promise((resolve, reject) => {
+      const request = indexedDB.open("kanaderu-editor", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("songs", { keyPath: "id" });
+      request.onerror = () => {
+        database = void 0;
+        reject(request.error);
+      };
+      request.onsuccess = () => resolve(request.result);
+    }));
+  }
+  __name(open, "open");
+  async function transaction(mode2, run) {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("songs", mode2);
+      const request = run(tx.objectStore("songs"));
+      tx.oncomplete = () => resolve(request.result);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+  __name(transaction, "transaction");
+  var library = {
+    list: /* @__PURE__ */ __name(() => transaction("readonly", (store) => store.getAll()), "list"),
+    save: /* @__PURE__ */ __name((record) => transaction("readwrite", (store) => store.put(record)), "save"),
+    remove: /* @__PURE__ */ __name((id) => transaction("readwrite", (store) => store.delete(id)), "remove")
+  };
+  function download(p) {
+    const file = new Blob([serialize(p)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = (p.song.replace(/[^\\p{L}\\p{N} _.-]/gu, "").trim() || "chart") + ".kanaderu";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1e3);
+  }
+  __name(download, "download");
+
+  // src/coremods/my-songs/service.ts
+  function createLibrary(custom, fallback, store = library) {
+    const songs = /* @__PURE__ */ new Map();
+    function publish(data) {
+      const source2 = songs.get(data.id)?.source ?? custom.registerSource({ id: "editor-" + data.id });
+      source2.set(chartForPlay(data.project, fallback()), data.audio);
+      songs.set(data.id, { data, source: source2 });
+    }
+    __name(publish, "publish");
+    async function restore() {
+      const records2 = await store.list();
+      for (const data of records2.sort((a, b) => a.modified - b.modified)) {
+        if (songs.has(data.id)) continue;
+        try {
+          publish({ ...data, project: readProject(data.project) });
+        } catch (err) {
+          console.warn("[Kanaderu:my-songs] Could not restore song", err);
+        }
+      }
+    }
+    __name(restore, "restore");
+    async function save(data) {
+      const record = { ...data, project: readProject(data.project) };
+      if (!record.project.notes.length) throw new Error("empty");
+      await store.save(record);
+      publish(record);
+    }
+    __name(save, "save");
+    async function remove(id) {
+      await store.remove(id);
+      songs.get(id)?.source.dispose();
+      songs.delete(id);
+    }
+    __name(remove, "remove");
+    return { restore, save, remove, entries: /* @__PURE__ */ __name(() => [...songs.values()].sort((a, b) => b.data.modified - a.data.modified), "entries") };
+  }
+  __name(createLibrary, "createLibrary");
+
+  // src/coremods/my-songs/audio.ts
+  async function decodeAudio(file) {
+    const context = new OfflineAudioContext(1, 1, 44100);
+    const buffer = await context.decodeAudioData(await file.arrayBuffer());
+    if (!buffer.duration || buffer.duration > MAX_SECONDS) throw new Error("range");
+    return buffer;
+  }
+  __name(decodeAudio, "decodeAudio");
+
+  // src/coremods/my-songs/index.ts
+  function mount(api) {
+    const custom = api.use("custom");
+    if (!custom) throw new Error("Missing custom song loader");
+    const t2 = /* @__PURE__ */ __name((key, n) => translate(api, key, n), "t");
+    const songs = createLibrary(custom, () => t2("untitled"));
+    let editor;
+    let show = /* @__PURE__ */ __name((_fromEditor) => {
+    }, "show");
+    let render = /* @__PURE__ */ __name(() => {
+    }, "render");
+    const service = {
+      async save(data) {
+        await songs.save(data);
+        render();
+      },
+      open(fromEditor2 = false) {
+        show(fromEditor2);
+      },
+      connectEditor(client) {
+        editor = client;
+        render();
+        return () => {
+          if (editor === client) {
+            editor = void 0;
+            render();
+          }
+        };
+      }
+    };
+    api.provide(service);
+    let loading = true, unavailable = false;
+    if (typeof indexedDB !== "undefined") {
+      void songs.restore().catch(() => {
+        unavailable = true;
+      }).finally(() => {
+        loading = false;
+        render();
+      });
+    } else {
+      loading = false;
+      unavailable = true;
+    }
+    const anchor = document.getElementById(api.GAME_DOM.calibrationButton);
+    const foot = anchor?.parentElement;
+    if (!anchor || !foot) return;
+    const open2 = api.ui.cloneFooterButton(t2("library"), "my-songs-open");
+    const { box, panel, body, actions } = api.ui.cloneDialog("my-songs", t2("library"));
+    panel.style.cssText = "box-sizing:border-box;width:min(820px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:20px;touch-action:pan-y";
+    panel.tabIndex = -1;
+    actions.style.flexWrap = "wrap";
+    const heading = panel.querySelector("p");
+    const chartFile = api.ui.hiddenFileInput("my-songs-file", ".kanaderu,.json,application/json");
+    const audioFile = api.ui.hiddenFileInput("my-songs-audio-file", ".ogg,.wav,audio/*");
+    const info = document.createElement("div");
+    info.setAttribute("role", "status");
+    info.style.cssText = "font-size:14px;margin-bottom:12px;overflow-wrap:anywhere";
+    const records2 = document.createElement("div");
+    body.append(info, records2, chartFile, audioFile);
+    let fromEditor = false, busy = false;
+    let message;
+    let draft;
+    function button(parent, key, click) {
+      const b = api.ui.cloneButton(t2(key));
+      b.removeAttribute("data-t");
+      b.style.cssText = "flex:0 0 auto;min-height:36px;padding:5px 12px;font-size:15px";
+      b.onclick = click;
+      parent.append(b);
+      return b;
+    }
+    __name(button, "button");
+    function close(back = false) {
+      api.ui.closeDialog(box);
+      draft = void 0;
+      if (back && fromEditor && editor) editor.back();
+      else open2.focus({ preventScroll: true });
+      fromEditor = false;
+    }
+    __name(close, "close");
+    async function run(task, error) {
+      if (busy) return;
+      busy = true;
+      message = void 0;
+      render();
+      try {
+        await task();
+      } catch (err) {
+        message = error;
+        console.warn("[Kanaderu:my-songs]", err);
+      } finally {
+        busy = false;
+        render();
+      }
+    }
+    __name(run, "run");
+    function row2(data) {
+      const item = document.createElement("div");
+      item.className = "bt";
+      item.style.cssText = "display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:12px 0;border-top:1px solid #d2cec7;text-align:left";
+      const description = document.createElement("div");
+      description.style.cssText = "flex:1 1 190px;overflow-wrap:anywhere";
+      const name = document.createElement("strong");
+      name.textContent = data.project.song || t2("untitled");
+      const detail = document.createElement("div");
+      const audio = data.audio?.name || (data.project.audioName ? t2("missing") + " \\xB7 " + data.project.audioName : t2("silent"));
+      const rating = data.project.stars ? "\\u2605 " + data.project.stars : "";
+      detail.textContent = [data.project.artist, rating, t2("count", data.project.notes.length), audio].filter(Boolean).join(" \\xB7 ");
+      detail.style.cssText = "font-size:13px;color:#645e55";
+      description.append(name, detail);
+      item.append(description);
+      records2.append(item);
+      return item;
+    }
+    __name(row2, "row");
+    render = /* @__PURE__ */ __name(() => {
+      open2.textContent = heading.textContent = t2("library");
+      if (box.hidden) return;
+      info.textContent = t2(busy || loading ? "loading" : message ?? (unavailable ? "storage" : "libraryHint"));
+      actions.replaceChildren();
+      records2.replaceChildren();
+      actions.inert = records2.inert = busy;
+      if (draft) {
+        const pending = draft;
+        const item = row2(pending);
+        button(item, "audio", () => audioFile.click());
+        if (pending.audio) button(item, "detach", () => {
+          pending.audio = null;
+          pending.project.audioName = "";
+          render();
+        });
+        button(actions, "cancel", () => {
+          draft = void 0;
+          message = void 0;
+          render();
+        });
+        button(actions, "save", () => void run(async () => {
+          await songs.save(pending);
+          draft = void 0;
+          message = "saved";
+        }, "storage")).classList.add("k");
+        return;
+      }
+      for (const { data, source: source2 } of songs.entries()) {
+        const item = row2(data);
+        button(item, "play", () => {
+          close();
+          source2.play();
+        });
+        if (editor) button(item, "open", () => {
+          if (editor?.edit(data)) {
+            api.ui.closeDialog(box);
+            fromEditor = false;
+          }
+        });
+        button(item, "export", () => {
+          download(data.project);
+          message = "exported";
+          render();
+        });
+        button(item, "delete", () => {
+          if (!confirm(t2("remove"))) return;
+          void run(async () => {
+            await songs.remove(data.id);
+            editor?.deleted(data.id);
+          }, "storage");
+        });
+      }
+      button(actions, "import", () => chartFile.click());
+      if (fromEditor && editor) button(actions, "back", () => close(true));
+      button(actions, "close", () => close()).classList.add("k");
+    }, "render");
+    chartFile.onchange = () => {
+      const file = chartFile.files?.[0];
+      chartFile.value = "";
+      if (!file) return;
+      void run(async () => {
+        const project = deserialize(await file.text());
+        if (box.hidden) return;
+        if (!project.notes.length) {
+          message = "empty";
+          return;
+        }
+        draft = { id: crypto.randomUUID(), project, audio: null, modified: Date.now() };
+      }, "invalid");
+    };
+    audioFile.onchange = () => {
+      const audio = audioFile.files?.[0], pending = draft;
+      audioFile.value = "";
+      if (!pending || !audio) return;
+      void run(async () => {
+        await decodeAudio(audio);
+        pending.audio = audio;
+        pending.project.audioName = audio.name;
+      }, "invalid");
+    };
+    show = /* @__PURE__ */ __name((linked) => {
+      if (api.getMode() !== "title") return;
+      fromEditor = linked;
+      message = void 0;
+      api.ui.openDialog(box);
+      panel.scrollTop = 0;
+      render();
+      panel.focus({ preventScroll: true });
+    }, "show");
+    open2.onclick = () => show(false);
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close(true);
+    });
+    box.addEventListener("click", (e) => {
+      if (e.target === box) close(true);
+    });
+    if (api.original("i18nDom")) api.hook("i18nDom", (next) => {
+      next();
+      render();
+    });
+    const margin = anchor.style.marginLeft, wrap = foot.style.flexWrap, gap = foot.style.rowGap;
+    const menu = document.getElementById(api.GAME_DOM.titleMenu);
+    const originalBottom = menu?.style.marginBottom ?? "";
+    const reserveSpace = /* @__PURE__ */ __name(() => {
+      if (!menu) return;
+      const extra = open2.hidden ? 0 : foot.offsetHeight - open2.offsetHeight;
+      menu.style.marginBottom = extra > 0 ? extra + "px" : originalBottom;
+    }, "reserveSpace");
+    new ResizeObserver(reserveSpace).observe(foot);
+    const footer = /* @__PURE__ */ __name(() => {
+      const title = api.getMode() === "title";
+      open2.hidden = !title;
+      anchor.style.marginLeft = title ? "0" : margin;
+      foot.style.flexWrap = title ? "wrap" : wrap;
+      foot.style.rowGap = title ? "6px" : gap;
+      reserveSpace();
+      if (!title && !box.hidden) close();
+    }, "footer");
+    open2.style.marginLeft = "auto";
+    api.ui.insertFooterButton(open2, anchor);
+    new MutationObserver(footer).observe(document.body, { attributes: true, attributeFilter: ["data-m"] });
+    footer();
+  }
+  __name(mount, "mount");
+  var mySongsMod = {
+    id: "my-songs",
+    name: "My songs",
+    version: "1.0.0",
+    core: true,
+    load: mount
+  };
+
+  // src/coremods/editor/audio.ts
+  async function decodeTrack(file) {
+    const buffer = await decodeAudio(file);
+    const samples = buffer.getChannelData(0);
+    const peaks = new Float32Array(Math.ceil(buffer.duration * 100));
+    const size = buffer.sampleRate / 100;
+    for (let i = 0; i < peaks.length; i++) {
+      let peak = 0;
+      const end = Math.min(samples.length, Math.floor((i + 1) * size));
+      for (let j = Math.floor(i * size); j < end; j++) peak = Math.max(peak, Math.abs(samples[j]));
+      peaks[i] = peak;
+    }
+    return { file, buffer, peaks };
+  }
+  __name(decodeTrack, "decodeTrack");
+  var _Preview = class _Preview {
+    constructor() {
+      this.track = null;
+      this.audio = new Audio();
+      this.frame = 0;
+      this.token = 0;
+    }
+    get playing() {
+      return this.frame !== 0;
+    }
+    stop() {
+      this.token++;
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.audio.pause();
+    }
+    attach(track) {
+      this.stop();
+      if (this.audio.src) URL.revokeObjectURL(this.audio.src);
+      this.audio.removeAttribute("src");
+      this.track = track;
+      if (track) this.audio.src = URL.createObjectURL(track.file);
+    }
+    play(start2, end, volume, update, fail) {
+      this.stop();
+      const request = this.token;
+      let origin = performance.now() - start2 * 1e3;
+      let sound = !!this.track && start2 < this.track.buffer.duration;
+      if (sound) {
+        this.audio.currentTime = start2;
+        this.audio.volume = volume;
+        this.audio.play().catch(() => {
+          if (this.token === request) {
+            this.stop();
+            fail();
+          }
+        });
+      }
+      const tick2 = /* @__PURE__ */ __name(() => {
+        const time = sound ? this.audio.currentTime : (performance.now() - origin) / 1e3;
+        if (sound && this.audio.ended) {
+          sound = false;
+          origin = performance.now() - time * 1e3;
+        }
+        if (time >= end) this.stop();
+        else this.frame = requestAnimationFrame(tick2);
+        update(Math.min(time, end));
+      }, "tick");
+      this.frame = requestAnimationFrame(tick2);
+    }
+  };
+  __name(_Preview, "Preview");
+  var Preview = _Preview;
+
+  // src/coremods/editor/model.ts
+  var round = /* @__PURE__ */ __name((v) => Math.round(v * 1e6) / 1e6, "round");
+  var beat = /* @__PURE__ */ __name((p) => 60 / p.bpm, "beat");
+  var step = /* @__PURE__ */ __name((p) => p.grid ? beat(p) / p.grid : 0.01, "step");
+  function snap2(p, time) {
+    const offset = p.offsetMs / 1e3;
+    const t2 = p.grid ? offset + Math.round((time - offset) / step(p)) * step(p) : time;
+    return clamp(round(t2), 0, MAX_SECONDS);
+  }
+  __name(snap2, "snap");
+  function blank() {
+    return { song: "", artist: "", notes: [], bpm: 120, grid: 2, offsetMs: 0, endTime: 0, audioName: "" };
+  }
+  __name(blank, "blank");
+  function moveNote(note, t2) {
+    return createNote(nailType(note), t2, round(t2 + endOf(note) - note.t), note.scale);
+  }
+  __name(moveNote, "moveNote");
+  function editNote(p, index, note) {
+    const notes2 = p.notes.slice();
+    if (index >= 0) notes2.splice(index, 1);
+    if (note) {
+      const next = notes2.findIndex((n) => n.t >= note.t);
+      notes2.splice(next < 0 ? notes2.length : next, 0, note);
+    }
+    validateNotes(notes2);
+    return { ...p, notes: notes2 };
+  }
+  __name(editNote, "editNote");
+  var _History = class _History {
+    constructor(p = blank()) {
+      this.past = [];
+      this.future = [];
+      this.project = p;
+    }
+    get canUndo() {
+      return !!this.past.length;
+    }
+    get canRedo() {
+      return !!this.future.length;
+    }
+    commit(next) {
+      this.past.push(this.project);
+      if (this.past.length > 80) this.past.shift();
+      this.future.length = 0;
+      this.project = next;
+    }
+    travel(redo) {
+      const next = (redo ? this.future : this.past).pop();
+      if (!next) return false;
+      (redo ? this.past : this.future).push(this.project);
+      this.project = next;
+      return true;
+    }
+  };
+  __name(_History, "History");
+  var History = _History;
+
+  // src/coremods/editor/view.ts
+  function timestamp(value2) {
+    const ms = Math.round(value2 * 1e3);
+    return Math.floor(ms / 6e4) + ":" + (ms / 1e3 % 60).toFixed(3).padStart(6, "0");
+  }
+  __name(timestamp, "timestamp");
+  function camera(width, height, angle, zoom, cursor) {
+    const cx = width * 0.28, cy = (height - 52) * 0.59;
+    const yaw = angle * Math.PI / 180;
+    const pitch = 0.62;
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    const rise = Math.sin(pitch), up = Math.cos(pitch);
+    const px = zoom * cos;
+    function point(x, y = 0, z = 0) {
+      return [cx + x * cos + z * sin, cy - y * up + (z * cos - x * sin) * rise];
+    }
+    __name(point, "point");
+    function timeAt(x, y) {
+      const offset = y === void 0 ? (x - cx) / cos : (x - cx) * cos - (y - cy) / rise * sin;
+      return cursor + offset / zoom;
+    }
+    __name(timeAt, "timeAt");
+    return { point, timeAt, cx, cy, px };
+  }
+  __name(camera, "camera");
+  function paint(canvas, scene) {
+    const { project: p, cursor, angle, zoom, selected: selected2, peaks } = scene;
+    const w = canvas.clientWidth || 600, h = canvas.clientHeight || 280;
+    const ratio = Math.min(2, devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * ratio)) canvas.width = Math.round(w * ratio);
+    if (canvas.height !== Math.round(h * ratio)) canvas.height = Math.round(h * ratio);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const { point, timeAt, cx, px } = camera(w, h, angle, zoom, cursor);
+    const ruler = h - 52;
+    const xAt = /* @__PURE__ */ __name((t2) => (t2 - cursor) * zoom, "xAt");
+    const left = timeAt(-100), right = timeAt(w + 100);
+    const hits = [];
+    const half = Math.min(75, h * 0.22);
+    function line(a2, b2, color, size = 1) {
+      ctx.beginPath();
+      ctx.moveTo(...a2);
+      ctx.lineTo(...b2);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = size;
+      ctx.stroke();
+    }
+    __name(line, "line");
+    function face(vertices, color) {
+      ctx.beginPath();
+      for (const v of vertices) ctx.lineTo(...point(...v));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    __name(face, "face");
+    function disc(at, radius, color, aspect = 1) {
+      ctx.beginPath();
+      ctx.ellipse(...at, radius, radius * aspect, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    __name(disc, "disc");
+    function strip(x, end, y, depth, color) {
+      face([[x, y, -depth], [end, y, -depth], [end, y, depth], [x, y, depth]], color);
+    }
+    __name(strip, "strip");
+    ctx.fillStyle = "#e9e4db";
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, ruler);
+    ctx.clip();
+    const a = xAt(Math.max(0, left)), b = xAt(right);
+    strip(a, b, -30, half + 4, "#46342126");
+    face([[a, 0, half], [b, 0, half], [b, -19, half], [a, -19, half]], "#a66b40");
+    face([[a, 0, -half], [a, 0, half], [a, -19, half], [a, -19, -half]], "#895733");
+    strip(a, b, 0, half, "#e8ba7d");
+    for (let k = 0; k < 24; k++) {
+      const z = half * (k / 12 - 1);
+      line(point(a, 0, z), point(b, 0, z), k % 3 ? "#77441613" : "#fff8cb50", 1 + k % 3);
+    }
+    line(point(a, 0, half), point(b, 0, half), "#ffdfa6", 2);
+    line(point(a, 0), point(b, 0), "#75411888", 1);
+    const origin = p.offsetMs / 1e3, interval = p.grid ? step(p) : beat(p);
+    const subdivisions = p.grid || 1;
+    const stride = px * interval < 6 ? subdivisions : 1;
+    const first = Math.floor((Math.max(left, 0) - origin) / interval / stride) * stride;
+    const marks = [];
+    for (let i = first; origin + i * interval <= right; i += stride) {
+      const t2 = origin + interval * i;
+      if (t2 < 0) continue;
+      const x = xAt(t2), strong = i % subdivisions === 0;
+      const bar = i % (4 * subdivisions) === 0;
+      line(point(x, 0, -half), point(x, 0, half), bar ? "#5c371daf" : strong ? "#703b2366" : "#ffffff80", bar ? 2 : 1);
+      if (bar) line(point(x, 0, half), point(x, -19, half), "#58371e", 2);
+      if (strong) marks.push({ x: point(x)[0], beat: i / subdivisions });
+    }
+    strip(-1.5, 1.5, 0, half, "#bd3d25");
+    const colors = ["", "#455466", "#a95f22", "#25252a", "#91452f"];
+    function nail(x, note, index) {
+      const type = nailType(note), color = colors[type];
+      const scale = Math.min(1.75, note.scale ?? 1) * Math.min(1, h / 280);
+      const height = [0, 47, 40, 68, 56][type] * scale;
+      const r = [0, 8, 9, 12, 13][type] * scale;
+      const bend = type === 4 ? -r * 1.25 : 0;
+      const base = point(x), head = point(x + bend, height);
+      const active = index === selected2 || index < 0;
+      const end = xAt(endOf(note));
+      if (type === 4) {
+        strip(x, end, 1, 9, "#8d3823");
+        strip(x, end, 1.2, 4, "#f9b698");
+        disc(point(end), 9, "#772c1e");
+        disc(point(end), 5, "#fff1d5");
+        hits.push({ index, release: true, a: point(end), b: point(end), radius: 17 });
+      }
+      if (index >= 0) hits.push({ index, release: false, a: base, b: head, radius: Math.max(11, r + 3) });
+      line(base, point(x + height * 0.5, 0, 18), "#4c291f38", r * 0.8);
+      disc(base, r * 1.1, "#49281970", 0.58);
+      if (active) {
+        disc(base, r + 6, "#006d69", 0.58);
+        disc(base, r + 3, "#fff9ee", 0.58);
+        line(head, base, "#00766d", r * 1.3);
+      }
+      const rings = [
+        [0, 0, r * 0.34],
+        [0, height * 0.5, r * 0.33],
+        [bend, height - 6, r * 0.33],
+        [bend, height - 6, r],
+        [bend, height, type === 2 ? r * 0.65 : r]
+      ];
+      if (type === 2) rings.push([bend, height + 2, r * 0.24]);
+      const sides = 16;
+      const vertex = /* @__PURE__ */ __name((ring, k) => {
+        const [dx, y, size] = rings[ring];
+        const phi = k * 2 * Math.PI / sides;
+        return [x + dx + Math.cos(phi) * size, y, Math.sin(phi) * size];
+      }, "vertex");
+      for (let j = 1; j < rings.length; j++) {
+        for (let k = 0; k < sides; k++) {
+          const phi = (k + 0.5) * 2 * Math.PI / sides;
+          if (Math.sin(phi - angle * Math.PI / 180) < 0) continue;
+          const quad = [vertex(j - 1, k), vertex(j - 1, k + 1), vertex(j, k + 1), vertex(j, k)];
+          face(quad, color);
+          const light = Math.sin(phi - 0.95);
+          face(quad, light > 0 ? "rgba(255,255,255," + light ** 5 * 0.68 + ")" : "#0004");
+        }
+      }
+      face(Array.from({ length: sides }, (_, k) => vertex(rings.length - 1, k)), active ? "#006d69" : color);
+      if (type !== 2) disc(head, r * 0.62, active ? "#67dacf" : ["", "#adbac7", "#ffc875", "#78787b", "#d0895c"][type], 0.58);
+    }
+    __name(nail, "nail");
+    for (let i = p.notes.length - 1; i >= 0; i--) {
+      const n = p.notes[i];
+      if (n.t > right || scene.moving === i) continue;
+      if (endOf(n) < left) break;
+      nail(xAt(n.t), n, i);
+    }
+    if (scene.ghost) {
+      ctx.globalAlpha = 0.65;
+      nail(xAt(scene.ghost.t), scene.ghost, -1);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    ctx.fillStyle = "#f9f7f3";
+    ctx.fillRect(0, ruler, w, 52);
+    ctx.fillStyle = "#67645f";
+    ctx.font = "bold 12px Georgia,serif";
+    let previous = -60;
+    for (const mark of marks) {
+      const bar = mark.beat % 4 === 0;
+      line([mark.x, ruler], [mark.x, ruler + (bar ? 10 : 5)], bar ? "#35312c" : "#afa99f");
+      if (mark.x - previous > 46) {
+        ctx.fillText(String(mark.beat + 1), mark.x + 4, ruler + 13);
+        previous = mark.x;
+      }
+    }
+    if (peaks) {
+      for (let x = 0; x < w; x += 2) {
+        const i = Math.floor(timeAt(x) * 100);
+        if (i < 0 || i >= peaks.length) continue;
+        const v = 14 * Math.sqrt(peaks[i]);
+        line([x, h - 18 - v], [x, h - 18 + v], "#476e69", 1.5);
+      }
+    } else line([0, h - 18], [w, h - 18], "#d0c8bf");
+    for (const n of p.notes) {
+      if (n.t > right) break;
+      if (endOf(n) < left) continue;
+      const x = point(xAt(n.t))[0];
+      ctx.fillStyle = colors[nailType(n)];
+      ctx.fillRect(x - 1.5, h - 6, Math.max(3, (endOf(n) - n.t) * px), 5);
+    }
+    line([cx, ruler], [cx, h], "#bd3d25", 2);
+    disc([cx, ruler + 3], 4, "#bd3d25");
+    function pick(x, y) {
+      let best, distance = Infinity;
+      for (const hit2 of hits) {
+        const [ax, ay] = hit2.a, dx = hit2.b[0] - ax, dy = hit2.b[1] - ay;
+        const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        const d = Math.hypot(x - ax - k * dx, y - ay - k * dy);
+        if (d < hit2.radius && d < distance) {
+          distance = d;
+          best = hit2;
+        }
+      }
+      return best;
+    }
+    __name(pick, "pick");
+    return { pick, timeAt, ruler, px };
+  }
+  __name(paint, "paint");
+
+  // src/coremods/editor/board.ts
+  function bindBoard(ui2, app) {
+    const canvas = ui2.canvas;
+    let view;
+    let ghost;
+    let drag;
+    function draw() {
+      if (ui2.box.hidden || ui2.workspace.hidden || !canvas.clientWidth) return;
+      view = paint(canvas, {
+        project: app.project(),
+        cursor: app.cursor(),
+        selected: app.selected(),
+        zoom: Number(ui2.zoom.value),
+        angle: Number(ui2.camera.value),
+        peaks: app.peaks(),
+        ghost,
+        moving: ghost ? drag?.index : void 0
+      });
+    }
+    __name(draw, "draw");
+    function cancel() {
+      ghost = drag = void 0;
+      draw();
+    }
+    __name(cancel, "cancel");
+    function xy(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * canvas.clientWidth / rect.width,
+        y: (e.clientY - rect.top) * canvas.clientHeight / rect.height
+      };
+    }
+    __name(xy, "xy");
+    canvas.oncontextmenu = (event) => event.preventDefault();
+    canvas.onpointerdown = (e) => {
+      if (!view || drag || !e.isPrimary) return;
+      e.preventDefault();
+      canvas.focus({ preventScroll: true });
+      app.stop();
+      const { x, y } = xy(e);
+      const ruler = y >= view.ruler;
+      const hit2 = !ruler ? view.pick(x, y) : void 0;
+      if (!ruler && (app.brush() === 5 || e.button === 2)) {
+        if (hit2) app.edit(hit2.index);
+        return;
+      }
+      const time = clamp(view.timeAt(x), 0, MAX_SECONDS);
+      const index = hit2?.index ?? -1;
+      drag = { pointer: e.pointerId, x, y, time, index, moved: false, ruler, release: !!hit2?.release, note: app.project().notes[index] };
+      canvas.setPointerCapture(e.pointerId);
+      if (ruler) app.seek(time);
+      else if (!hit2) {
+        const p = app.project();
+        const t2 = snap2(p, time);
+        ghost = createNote(app.brush(), t2, round(t2 + beat(p)));
+        draw();
+      }
+    };
+    canvas.onpointermove = (e) => {
+      if (!view) return;
+      const { x, y } = xy(e);
+      if (!drag) {
+        canvas.style.cursor = y >= view.ruler ? "ew-resize" : view.pick(x, y) ? "grab" : "crosshair";
+        return;
+      }
+      if (e.pointerId !== drag.pointer) return;
+      const delta = (x - drag.x) / view.px;
+      if (drag.ruler) {
+        app.seek(drag.time + delta);
+        return;
+      }
+      if (Math.hypot(x - drag.x, y - drag.y) < 4 && !drag.moved) return;
+      drag.moved = true;
+      const p = app.project();
+      const note = drag.note;
+      if (note) {
+        ghost = drag.release && note.kind === "hold" ? { ...note, end: snap2(p, note.end + delta) } : moveNote(note, snap2(p, note.t + delta));
+      } else {
+        const a = snap2(p, drag.time), b = snap2(p, drag.time + delta);
+        ghost = app.brush() === 4 ? createNote(4, Math.min(a, b), a === b ? round(a + beat(p)) : Math.max(a, b)) : createNote(app.brush(), b, b);
+      }
+      draw();
+    };
+    canvas.onpointerup = (e) => {
+      if (!drag || drag.pointer !== e.pointerId) return;
+      const action = drag, next = ghost;
+      drag = ghost = void 0;
+      if (action.ruler) return;
+      if (next) app.edit(action.index, next);
+      else app.select(action.index);
+    };
+    canvas.onlostpointercapture = () => {
+      if (drag) cancel();
+    };
+    canvas.onpointercancel = cancel;
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (drag) return;
+      const delta = e.deltaY || e.deltaX;
+      if (e.ctrlKey || e.metaKey) {
+        ui2.zoom.value = String(Number(ui2.zoom.value) * Math.exp(-delta / 500));
+        draw();
+      } else app.seek(app.cursor() + Math.sign(delta) * Math.max(step(app.project()), Math.abs(delta) / view.px));
+    }, { passive: false });
+    ui2.camera.oninput = ui2.zoom.oninput = draw;
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    return { draw, cancel, dragging: /* @__PURE__ */ __name(() => !!drag, "dragging"), dispose: /* @__PURE__ */ __name(() => observer.disconnect(), "dispose") };
+  }
+  __name(bindBoard, "bindBoard");
+
+  // src/coremods/editor/labels.ts
+  var text = {
+    ...songsText,
+    editor: ["Editor", "\\u30A8\\u30C7\\u30A3\\u30BF\\u30FC", "\\uC5D0\\uB514\\uD130", "\\u0E15\\u0E31\\u0E27\\u0E41\\u0E01\\u0E49\\u0E44\\u0E02"],
+    new: ["New", "\\u65B0\\u898F", "\\uC0C8\\uB85C \\uB9CC\\uB4E4\\uAE30", "\\u0E2A\\u0E23\\u0E49\\u0E32\\u0E07\\u0E43\\u0E2B\\u0E21\\u0E48"],
+    copy: ["Save a copy", "\\u5225\\u540D\\u3067\\u4FDD\\u5B58", "\\uC0AC\\uBCF8 \\uC800\\uC7A5", "\\u0E1A\\u0E31\\u0E19\\u0E17\\u0E36\\u0E01\\u0E2A\\u0E33\\u0E40\\u0E19\\u0E32"],
+    test: ["Test play", "\\u30C6\\u30B9\\u30C8\\u30D7\\u30EC\\u30A4", "\\uD14C\\uC2A4\\uD2B8 \\uD50C\\uB808\\uC774", "\\u0E17\\u0E14\\u0E25\\u0E2D\\u0E07\\u0E40\\u0E25\\u0E48\\u0E19"],
+    testHere: ["Test from here", "\\u3053\\u3053\\u304B\\u3089\\u30C6\\u30B9\\u30C8", "\\uC5EC\\uAE30\\uC11C \\uD14C\\uC2A4\\uD2B8", "\\u0E17\\u0E14\\u0E25\\u0E2D\\u0E07\\u0E08\\u0E32\\u0E01\\u0E08\\u0E38\\u0E14\\u0E19\\u0E35\\u0E49"],
+    song: ["Title", "\\u66F2\\u540D", "\\uACE1\\uBA85", "\\u0E0A\\u0E37\\u0E48\\u0E2D\\u0E40\\u0E1E\\u0E25\\u0E07"],
+    artist: ["Artist", "\\u30A2\\u30FC\\u30C6\\u30A3\\u30B9\\u30C8", "\\uC544\\uD2F0\\uC2A4\\uD2B8", "\\u0E28\\u0E34\\u0E25\\u0E1B\\u0E34\\u0E19"],
+    stars: ["Stars", "\\u96E3\\u3057\\u3055", "\\uB09C\\uC774\\uB3C4", "\\u0E04\\u0E27\\u0E32\\u0E21\\u0E22\\u0E32\\u0E01"],
+    unrated: ["Unrated", "\\u672A\\u8A2D\\u5B9A", "\\uBBF8\\uC9C0\\uC815", "\\u0E22\\u0E31\\u0E07\\u0E44\\u0E21\\u0E48\\u0E23\\u0E30\\u0E1A\\u0E38"],
+    bpm: ["BPM", "BPM", "BPM", "BPM"],
+    offset: ["Beat offset (ms)", "\\u62CD\\u306E\\u4F4D\\u7F6E (ms)", "\\uBC15\\uC790 \\uC624\\uD504\\uC14B (ms)", "\\u0E2D\\u0E2D\\u0E1F\\u0E40\\u0E0B\\u0E47\\u0E15\\u0E08\\u0E31\\u0E07\\u0E2B\\u0E27\\u0E30 (ms)"],
+    length: ["End (s)", "\\u7D42\\u4E86 (\\u79D2)", "\\uC885\\uB8CC (\\uCD08)", "\\u0E08\\u0E1A (\\u0E27\\u0E34\\u0E19\\u0E32\\u0E17\\u0E35)"],
+    volume: ["Volume %", "\\u97F3\\u91CF %", "\\uC74C\\uB7C9 %", "\\u0E04\\u0E27\\u0E32\\u0E21\\u0E14\\u0E31\\u0E07 %"],
+    grid: ["Snap", "\\u62CD\\u306B\\u5408\\u308F\\u305B\\u308B", "\\uC2A4\\uB0C5", "\\u0E08\\u0E31\\u0E14\\u0E40\\u0E02\\u0E49\\u0E32\\u0E08\\u0E31\\u0E07\\u0E2B\\u0E27\\u0E30"],
+    free: ["Free", "\\u81EA\\u7531", "\\uC790\\uC720", "\\u0E2D\\u0E34\\u0E2A\\u0E23\\u0E30"],
+    beat: ["beat", "\\u62CD", "\\uBC15", "\\u0E08\\u0E31\\u0E07\\u0E2B\\u0E27\\u0E30"],
+    regular: ["Standard", "\\u666E\\u901A", "\\uC77C\\uBC18", "\\u0E1B\\u0E01\\u0E15\\u0E34"],
+    dome: ["Round", "\\u4E38\\u982D", "\\uB465\\uADFC \\uBA38\\uB9AC", "\\u0E2B\\u0E31\\u0E27\\u0E01\\u0E25\\u0E21"],
+    large: ["Large", "\\u5927", "\\uB300\\uD615", "\\u0E43\\u0E2B\\u0E0D\\u0E48"],
+    hold: ["Hold", "\\u9577\\u62BC\\u3057", "\\uAE38\\uAC8C \\uB204\\uB974\\uAE30", "\\u0E01\\u0E14\\u0E04\\u0E49\\u0E32\\u0E07"],
+    erase: ["Eraser", "\\u6D88\\u3057\\u30B4\\u30E0", "\\uC9C0\\uC6B0\\uAC1C", "\\u0E22\\u0E32\\u0E07\\u0E25\\u0E1A"],
+    add: ["Place here", "\\u3053\\u3053\\u306B\\u914D\\u7F6E", "\\uC5EC\\uAE30\\uC5D0 \\uB193\\uAE30", "\\u0E27\\u0E32\\u0E07\\u0E15\\u0E23\\u0E07\\u0E19\\u0E35\\u0E49"],
+    undo: ["Undo", "\\u5143\\u306B\\u623B\\u3059", "\\uC2E4\\uD589 \\uCDE8\\uC18C", "\\u0E40\\u0E25\\u0E34\\u0E01\\u0E17\\u0E33"],
+    redo: ["Redo", "\\u3084\\u308A\\u76F4\\u3059", "\\uB2E4\\uC2DC \\uC2E4\\uD589", "\\u0E17\\u0E33\\u0E0B\\u0E49\\u0E33"],
+    start: ["Start (s)", "\\u958B\\u59CB (\\u79D2)", "\\uC2DC\\uC791 (\\uCD08)", "\\u0E40\\u0E23\\u0E34\\u0E48\\u0E21 (\\u0E27\\u0E34\\u0E19\\u0E32\\u0E17\\u0E35)"],
+    release: ["Release (s)", "\\u96E2\\u3059 (\\u79D2)", "\\uB193\\uAE30 (\\uCD08)", "\\u0E1B\\u0E25\\u0E48\\u0E2D\\u0E22 (\\u0E27\\u0E34\\u0E19\\u0E32\\u0E17\\u0E35)"],
+    size: ["Size %", "\\u5927\\u304D\\u3055 %", "\\uD06C\\uAE30 %", "\\u0E02\\u0E19\\u0E32\\u0E14 %"],
+    type: ["Nail", "\\u91D8", "\\uBABB", "\\u0E15\\u0E30\\u0E1B\\u0E39"],
+    pause: ["Pause", "\\u4E00\\u6642\\u505C\\u6B62", "\\uC77C\\uC2DC \\uC815\\uC9C0", "\\u0E2B\\u0E22\\u0E38\\u0E14\\u0E0A\\u0E31\\u0E48\\u0E27\\u0E04\\u0E23\\u0E32\\u0E27"],
+    position: ["Position", "\\u518D\\u751F\\u4F4D\\u7F6E", "\\uC7AC\\uC0DD \\uC704\\uCE58", "\\u0E15\\u0E33\\u0E41\\u0E2B\\u0E19\\u0E48\\u0E07"],
+    camera: ["View", "\\u8996\\u70B9", "\\uC2DC\\uC810", "\\u0E21\\u0E38\\u0E21\\u0E21\\u0E2D\\u0E07"],
+    zoom: ["Zoom", "\\u62E1\\u5927", "\\uD655\\uB300", "\\u0E0B\\u0E39\\u0E21"],
+    instructions: ["Tap the board to place a nail. Drag a nail to move it. Drag the ruler to seek.", "\\u677F\\u3092\\u30BF\\u30C3\\u30D7\\u3057\\u3066\\u91D8\\u3092\\u914D\\u7F6E\\u3002\\u91D8\\u3092\\u30C9\\u30E9\\u30C3\\u30B0\\u3057\\u3066\\u79FB\\u52D5\\u3002\\u76EE\\u76DB\\u308A\\u3092\\u30C9\\u30E9\\u30C3\\u30B0\\u3057\\u3066\\u518D\\u751F\\u4F4D\\u7F6E\\u3092\\u5909\\u66F4\\u3002", "\\uD310\\uC744 \\uB20C\\uB7EC \\uBABB\\uC744 \\uB193\\uACE0 \\uB4DC\\uB798\\uADF8\\uD574 \\uC62E\\uAE30\\uC138\\uC694. \\uB208\\uAE08\\uC790\\uB97C \\uB4DC\\uB798\\uADF8\\uD558\\uBA74 \\uC7AC\\uC0DD \\uC704\\uCE58\\uAC00 \\uBC14\\uB01D\\uB2C8\\uB2E4.", "\\u0E41\\u0E15\\u0E30\\u0E01\\u0E23\\u0E30\\u0E14\\u0E32\\u0E19\\u0E40\\u0E1E\\u0E37\\u0E48\\u0E2D\\u0E27\\u0E32\\u0E07\\u0E15\\u0E30\\u0E1B\\u0E39 \\u0E25\\u0E32\\u0E01\\u0E15\\u0E30\\u0E1B\\u0E39\\u0E40\\u0E1E\\u0E37\\u0E48\\u0E2D\\u0E22\\u0E49\\u0E32\\u0E22 \\u0E25\\u0E32\\u0E01\\u0E41\\u0E16\\u0E1A\\u0E40\\u0E27\\u0E25\\u0E32\\u0E40\\u0E1E\\u0E37\\u0E48\\u0E2D\\u0E40\\u0E25\\u0E37\\u0E48\\u0E2D\\u0E19\\u0E40\\u0E1E\\u0E25\\u0E07"],
+    holdHint: ["Drag across the board to draw a hold. Drag the end dot to change its release.", "\\u677F\\u3092\\u30C9\\u30E9\\u30C3\\u30B0\\u3057\\u3066\\u9577\\u62BC\\u3057\\u3092\\u4F5C\\u6210\\u3002\\u7D42\\u70B9\\u3092\\u30C9\\u30E9\\u30C3\\u30B0\\u3057\\u3066\\u9577\\u3055\\u3092\\u8ABF\\u6574\\u3002", "\\uD310\\uC744 \\uB4DC\\uB798\\uADF8\\uD574 \\uAE34 \\uB178\\uD2B8\\uB97C \\uB9CC\\uB4E4\\uACE0 \\uB05D\\uC810\\uC744 \\uB4DC\\uB798\\uADF8\\uD574 \\uAE38\\uC774\\uB97C \\uC870\\uC808\\uD558\\uC138\\uC694.", "\\u0E25\\u0E32\\u0E01\\u0E1A\\u0E19\\u0E01\\u0E23\\u0E30\\u0E14\\u0E32\\u0E19\\u0E40\\u0E1E\\u0E37\\u0E48\\u0E2D\\u0E2A\\u0E23\\u0E49\\u0E32\\u0E07\\u0E42\\u0E19\\u0E49\\u0E15\\u0E01\\u0E14\\u0E04\\u0E49\\u0E32\\u0E07 \\u0E25\\u0E32\\u0E01\\u0E08\\u0E38\\u0E14\\u0E1B\\u0E25\\u0E32\\u0E22\\u0E40\\u0E1E\\u0E37\\u0E48\\u0E2D\\u0E1B\\u0E23\\u0E31\\u0E1A\\u0E04\\u0E27\\u0E32\\u0E21\\u0E22\\u0E32\\u0E27"],
+    eraseHint: ["Tap a nail to remove it.", "\\u91D8\\u3092\\u30BF\\u30C3\\u30D7\\u3057\\u3066\\u524A\\u9664\\u3002", "\\uBABB\\uC744 \\uB20C\\uB7EC \\uC0AD\\uC81C\\uD558\\uC138\\uC694.", "\\u0E41\\u0E15\\u0E30\\u0E15\\u0E30\\u0E1B\\u0E39\\u0E40\\u0E1E\\u0E37\\u0E48\\u0E2D\\u0E25\\u0E1A"],
+    discard: ["Discard unsaved edits?", "\\u672A\\u4FDD\\u5B58\\u306E\\u7DE8\\u96C6\\u3092\\u7834\\u68C4\\u3057\\u307E\\u3059\\u304B\\uFF1F", "\\uC800\\uC7A5\\uD558\\uC9C0 \\uC54A\\uC740 \\uBCC0\\uACBD \\uC0AC\\uD56D\\uC744 \\uBC84\\uB9B4\\uAE4C\\uC694?", "\\u0E17\\u0E34\\u0E49\\u0E07\\u0E01\\u0E32\\u0E23\\u0E41\\u0E01\\u0E49\\u0E44\\u0E02\\u0E17\\u0E35\\u0E48\\u0E22\\u0E31\\u0E07\\u0E44\\u0E21\\u0E48\\u0E44\\u0E14\\u0E49\\u0E1A\\u0E31\\u0E19\\u0E17\\u0E36\\u0E01\\u0E44\\u0E2B\\u0E21"],
+    collision: ["Nails cannot overlap. Move the note or shorten the hold.", "\\u91D8\\u304C\\u91CD\\u306A\\u308A\\u307E\\u3059\\u3002\\u4F4D\\u7F6E\\u3084\\u9577\\u3055\\u3092\\u8ABF\\u6574\\u3057\\u3066\\u304F\\u3060\\u3055\\u3044\\u3002", "\\uBABB\\uC774 \\uACB9\\uCE69\\uB2C8\\uB2E4. \\uC704\\uCE58\\uB098 \\uAE38\\uC774\\uB97C \\uC870\\uC808\\uD558\\uC138\\uC694.", "\\u0E15\\u0E30\\u0E1B\\u0E39\\u0E0B\\u0E49\\u0E2D\\u0E19\\u0E01\\u0E31\\u0E19 \\u0E42\\u0E1B\\u0E23\\u0E14\\u0E22\\u0E49\\u0E32\\u0E22\\u0E2B\\u0E23\\u0E37\\u0E2D\\u0E22\\u0E48\\u0E2D\\u0E42\\u0E19\\u0E49\\u0E15\\u0E01\\u0E14\\u0E04\\u0E49\\u0E32\\u0E07"],
+    range: ["Check the time, size and release values.", "\\u6642\\u523B\\u3001\\u5927\\u304D\\u3055\\u3001\\u7D42\\u4E86\\u4F4D\\u7F6E\\u3092\\u78BA\\u8A8D\\u3057\\u3066\\u304F\\u3060\\u3055\\u3044\\u3002", "\\uC2DC\\uAC04, \\uD06C\\uAE30\\uC640 \\uC885\\uB8CC \\uC704\\uCE58\\uB97C \\uD655\\uC778\\uD558\\uC138\\uC694.", "\\u0E15\\u0E23\\u0E27\\u0E08\\u0E2A\\u0E2D\\u0E1A\\u0E40\\u0E27\\u0E25\\u0E32 \\u0E02\\u0E19\\u0E32\\u0E14 \\u0E41\\u0E25\\u0E30\\u0E40\\u0E27\\u0E25\\u0E32\\u0E1B\\u0E25\\u0E48\\u0E2D\\u0E22"],
+    settings: ["Song settings", "\\u66F2\\u306E\\u8A2D\\u5B9A", "\\uACE1 \\uC124\\uC815", "\\u0E15\\u0E31\\u0E49\\u0E07\\u0E04\\u0E48\\u0E32\\u0E40\\u0E1E\\u0E25\\u0E07"],
+    duplicate: ["Duplicate", "\\u8907\\u88FD", "\\uBCF5\\uC81C", "\\u0E17\\u0E33\\u0E2A\\u0E33\\u0E40\\u0E19\\u0E32"]
+  };
+  function translate2(api, key, count = 0) {
+    const [en, ja, ko, th] = text[key];
+    return api.t({ en: key === "count" && count === 1 ? "1 nail" : en, ja, ko, th }, { count });
+  }
+  __name(translate2, "translate");
+
+  // src/coremods/editor/ui.ts
+  var types = ["regular", "dome", "large", "hold", "erase"];
+  function buildUi(api) {
+    const ui2 = api.ui;
+    const t2 = /* @__PURE__ */ __name((key, count) => translate2(api, key, count), "t");
+    const { box, body, panel, actions } = ui2.cloneDialog("chart-editor", t2("editor"));
+    const heading = panel.querySelector("p");
+    const translations = [];
+    function label3(node, key) {
+      const paint2 = /* @__PURE__ */ __name(() => {
+        node.textContent = t2(key);
+      }, "paint");
+      translations.push(paint2);
+      paint2();
+    }
+    __name(label3, "label");
+    function row2(parent) {
+      const node = document.createElement("div");
+      node.className = "bt";
+      node.style.cssText = "display:flex;align-items:center;flex-wrap:wrap;gap:6px";
+      parent.append(node);
+      return node;
+    }
+    __name(row2, "row");
+    function button(parent, key, id) {
+      const node = ui2.cloneButton(t2(key), id && "editor-" + id);
+      node.removeAttribute("data-t");
+      node.style.cssText = "flex:0 0 auto;min-height:34px;padding:5px 10px;font:inherit;font-weight:700;line-height:1.2";
+      parent.append(node);
+      return node;
+    }
+    __name(button, "button");
+    function action(parent, key) {
+      const node = button(parent, key, key);
+      label3(node, key);
+      return node;
+    }
+    __name(action, "action");
+    function field(parent, key, control, width) {
+      const wrapper = document.createElement("label");
+      wrapper.style.cssText = "font-weight:700;font-size:12px;display:grid;gap:3px;flex:1 1 " + width + "px";
+      const caption = document.createElement("span");
+      label3(caption, key);
+      control.id = "editor-" + key;
+      control.style.cssText = "font:inherit;font-size:14px;line-height:1.25;color:inherit;background:#faf9f6;padding:5px 7px;border:1px solid #aba69e;border-radius:4px;width:100%;min-height:33px;user-select:text;-webkit-user-select:text";
+      wrapper.append(caption, control);
+      parent.append(wrapper);
+      return control;
+    }
+    __name(field, "field");
+    function numeric(parent, key, min, max, width) {
+      const control = ui2.numberInput("editor-" + key, min, max, 0);
+      control.step = "any";
+      return field(parent, key, control, width);
+    }
+    __name(numeric, "numeric");
+    function slider(parent, key, min, max, value2) {
+      const control = ui2.rangeInput("editor-" + key, min, max, 1, value2);
+      field(parent, key, control, 88);
+      control.style.cssText = "width:100%;margin:0;accent-color:#151515;height:18px";
+      return control;
+    }
+    __name(slider, "slider");
+    function file(id, accept) {
+      const node = ui2.hiddenFileInput("editor-" + id, accept);
+      box.append(node);
+      return node;
+    }
+    __name(file, "file");
+    box.style.zIndex = "15";
+    panel.style.cssText = "box-sizing:border-box;width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding:clamp(10px,2vw,22px);font-size:14px;touch-action:pan-y";
+    panel.tabIndex = -1;
+    body.style.marginBottom = "8px";
+    body.style.gap = "10px";
+    actions.style.cssText = "flex-wrap:wrap;align-items:center;gap:6px";
+    const header = row2(body);
+    header.append(heading);
+    heading.style.cssText = "font-size:22px;line-height:1.25;margin:0 auto 0 0";
+    label3(heading, "editor");
+    const songs = action(header, "library");
+    const fresh2 = action(header, "new");
+    const load = action(header, "import");
+    const download2 = action(header, "export");
+    const save = action(header, "save");
+    save.classList.add("k");
+    const copy = action(header, "copy");
+    const close = action(header, "close");
+    const chartFile = file("file", ".kanaderu,.json,application/json");
+    const audioFile = file("audio-file", ".ogg,.wav,audio/*");
+    const workspace = document.createElement("div");
+    workspace.style.cssText = "display:grid;gap:9px;grid-template-columns:minmax(0,1fr)";
+    body.append(workspace);
+    const meta = row2(workspace);
+    meta.style.alignItems = "end";
+    const title = field(meta, "song", document.createElement("input"), 145);
+    const artist = field(meta, "artist", document.createElement("input"), 115);
+    const stars = field(meta, "stars", document.createElement("select"), 96);
+    const bpm = numeric(meta, "bpm", 10, 1e3, 62);
+    const snap3 = field(meta, "grid", document.createElement("select"), 92);
+    const more = action(meta, "settings");
+    const settings = row2(workspace);
+    settings.hidden = true;
+    const offset = numeric(settings, "offset", -864e5, 864e5, 110);
+    const end = numeric(settings, "length", 0, 86400, 88);
+    const volume = numeric(settings, "volume", 0, 100, 82);
+    const audioRow = row2(workspace);
+    const audio = action(audioRow, "audio");
+    const filename = document.createElement("span");
+    filename.style.cssText = "flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#625d55";
+    audioRow.append(filename);
+    const detach = action(audioRow, "detach");
+    const undo = action(audioRow, "undo");
+    const redo = action(audioRow, "redo");
+    const tools = row2(workspace);
+    const brushes = types.map((key, i) => {
+      const b = action(tools, key);
+      b.style.flex = "1 1 auto";
+      b.setAttribute("aria-keyshortcuts", String(i + 1));
+      return b;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.id = "editor-board";
+    canvas.tabIndex = 0;
+    canvas.style.cssText = "display:block;width:100%;height:clamp(210px,35dvh,420px);border-radius:7px;touch-action:none;cursor:crosshair";
+    workspace.append(canvas);
+    const transport = row2(workspace);
+    const play = button(transport, "play", "play");
+    play.classList.add("k");
+    const clock = document.createElement("output");
+    clock.style.cssText = "font-variant-numeric:tabular-nums;font-weight:700";
+    transport.append(clock);
+    const position = ui2.rangeInput("editor-position", 0, 30, 1e-3, 0);
+    position.style.cssText = "flex:1 1 145px;accent-color:#151515;min-width:90px";
+    transport.append(position);
+    const add = action(transport, "add");
+    const zoom = slider(transport, "zoom", 35, 650, 170);
+    const camera2 = slider(transport, "camera", -18, 18, 7);
+    const inspector = row2(workspace);
+    inspector.style.alignItems = "end";
+    const type = field(inspector, "type", document.createElement("select"), 100);
+    const start2 = numeric(inspector, "start", 0, 86400, 74);
+    const release = numeric(inspector, "release", 0, 86400, 74);
+    const size = numeric(inspector, "size", 10, 400, 62);
+    const duplicate = action(inspector, "duplicate");
+    const remove = action(inspector, "delete");
+    const status = document.createElement("div");
+    status.setAttribute("role", "status");
+    status.style.cssText = "flex:1 1 250px;text-align:left;font-size:13px";
+    actions.append(status);
+    const here = action(actions, "testHere");
+    const test = action(actions, "test");
+    test.classList.add("k");
+    function localize() {
+      for (const paint2 of translations) paint2();
+      const oldGrid = snap3.value, oldType = type.value, oldStars = stars.value;
+      stars.replaceChildren(
+        new Option(t2("unrated"), ""),
+        ...Array.from({ length: 10 }, (_, i) => new Option("\\u2605 " + (i + 1), String(i + 1)))
+      );
+      stars.value = oldStars;
+      snap3.replaceChildren(...grids.map((n) => new Option(n ? (n === 1 ? "1" : "1/" + n) + " " + t2("beat") : t2("free"), String(n))));
+      type.replaceChildren(...types.slice(0, 4).map((k, i) => new Option(t2(k), String(i + 1))));
+      if (oldGrid) snap3.value = oldGrid;
+      if (oldType) type.value = oldType;
+      canvas.setAttribute("aria-label", t2("instructions"));
+      position.setAttribute("aria-label", t2("position"));
+      title.placeholder = t2("untitled");
+    }
+    __name(localize, "localize");
+    localize();
+    return {
+      t: t2,
+      row: row2,
+      button,
+      box,
+      panel,
+      songs,
+      fresh: fresh2,
+      load,
+      download: download2,
+      save,
+      close,
+      chartFile,
+      audioFile,
+      copy,
+      workspace,
+      title,
+      artist,
+      stars,
+      bpm,
+      snap: snap3,
+      more,
+      settings,
+      offset,
+      end,
+      volume,
+      audio,
+      filename,
+      detach,
+      undo,
+      redo,
+      brushes,
+      canvas,
+      play,
+      clock,
+      position,
+      add,
+      zoom,
+      camera: camera2,
+      inspector,
+      type,
+      start: start2,
+      release,
+      size,
+      duplicate,
+      remove,
+      status,
+      here,
+      test,
+      localize
+    };
+  }
+  __name(buildUi, "buildUi");
+
+  // src/coremods/editor/index.ts
+  function mount2(api) {
+    const custom = api.use("custom");
+    if (!custom) throw new Error("Missing custom song loader");
+    const anchor = document.getElementById(api.GAME_DOM.calibrationButton);
+    if (!anchor || !anchor.parentElement) throw new Error("Missing calibration button");
+    const library2 = api.use("my-songs");
+    if (!library2) throw new Error("Missing My songs service");
+    const open2 = api.ui.cloneFooterButton(translate2(api, "editor"), "editor-open");
+    const ui2 = buildUi(api);
+    const { t: t2 } = ui2;
+    const preview = new Preview();
+    let testSource;
+    let live = true, busy = false, dirty = false;
+    let history = new History();
+    let currentId = null;
+    let selected2 = -1, brush = 1, cursor = 0;
+    let message;
+    const project = /* @__PURE__ */ __name(() => history.project, "project");
+    const selectedNote = /* @__PURE__ */ __name(() => project().notes[selected2], "selectedNote");
+    const length = /* @__PURE__ */ __name(() => duration(project(), preview.track?.buffer.duration), "length");
+    const viewEnd = /* @__PURE__ */ __name(() => Math.min(MAX_SECONDS, Math.max(30, length() + 4, cursor + 2)), "viewEnd");
+    const board = bindBoard(ui2, {
+      project,
+      selected: /* @__PURE__ */ __name(() => selected2, "selected"),
+      cursor: /* @__PURE__ */ __name(() => cursor, "cursor"),
+      brush: /* @__PURE__ */ __name(() => brush, "brush"),
+      peaks: /* @__PURE__ */ __name(() => preview.track?.peaks, "peaks"),
+      stop,
+      select: select2,
+      seek: seek2,
+      edit
+    });
+    function status(key) {
+      message = key;
+      const hint = brush === 4 ? "holdHint" : brush === 5 ? "eraseHint" : "instructions";
+      ui2.status.textContent = key ? t2(key) : t2("count", project().notes.length) + " \\xB7 " + t2(hint);
+      ui2.status.style.color = key && ["invalid", "storage", "collision", "range", "empty"].includes(key) ? "#a22c18" : "";
+    }
+    __name(status, "status");
+    function draw() {
+      ui2.clock.textContent = timestamp(cursor);
+      ui2.position.max = String(viewEnd());
+      ui2.position.value = String(cursor);
+      ui2.play.textContent = t2(preview.playing ? "pause" : "play");
+      board.draw();
+    }
+    __name(draw, "draw");
+    function render() {
+      const p = project();
+      ui2.title.value = p.song;
+      ui2.artist.value = p.artist;
+      ui2.stars.value = String(p.stars ?? "");
+      ui2.bpm.value = String(p.bpm);
+      ui2.offset.value = String(p.offsetMs);
+      ui2.volume.value = String(Math.round((p.volume ?? 1) * 100));
+      ui2.end.value = String(p.endTime);
+      ui2.snap.value = String(p.grid);
+      ui2.filename.textContent = preview.track?.file.name || (p.audioName ? t2("missing") + " \\xB7 " + p.audioName : t2("silent"));
+      ui2.detach.hidden = !p.audioName;
+      ui2.undo.disabled = !history.canUndo;
+      ui2.redo.disabled = !history.canRedo;
+      ui2.save.textContent = t2("save") + (dirty ? " *" : "");
+      ui2.copy.disabled = !p.notes.length;
+      ui2.brushes.forEach((b, i) => {
+        b.classList.toggle("k", brush === i + 1);
+        b.setAttribute("aria-pressed", String(brush === i + 1));
+      });
+      ui2.add.disabled = brush === 5;
+      for (const b of [ui2.undo, ui2.redo, ui2.add, ui2.copy]) b.style.opacity = b.disabled ? "0.42" : "1";
+      const note = selectedNote();
+      ui2.inspector.hidden = !note;
+      if (note) {
+        ui2.start.value = String(note.t);
+        ui2.release.value = String(endOf(note));
+        ui2.release.parentElement.hidden = note.kind !== "hold";
+        ui2.size.value = String(Math.round(100 * (note.scale ?? 1)));
+        ui2.type.value = String(nailType(note));
+      }
+      status(message);
+      draw();
+    }
+    __name(render, "render");
+    function stop() {
+      preview.stop();
+      ui2.play.textContent = t2("play");
+    }
+    __name(stop, "stop");
+    function seek2(time) {
+      stop();
+      cursor = round(clamp(time, 0, MAX_SECONDS));
+      draw();
+    }
+    __name(seek2, "seek");
+    function select2(index) {
+      selected2 = index;
+      message = void 0;
+      render();
+    }
+    __name(select2, "select");
+    function change(p, index = -1) {
+      stop();
+      history.commit(p);
+      dirty = true;
+      select2(index);
+    }
+    __name(change, "change");
+    function edit(index, note) {
+      try {
+        const p = editNote(project(), index, note);
+        change(p, note ? p.notes.indexOf(note) : -1);
+      } catch (err) {
+        status(err instanceof Error && err.message === "collision" ? "collision" : "range");
+        render();
+      }
+    }
+    __name(edit, "edit");
+    function travel(redo) {
+      stop();
+      if (history.travel(redo)) {
+        dirty = true;
+        select2(-1);
+      }
+    }
+    __name(travel, "travel");
+    function choose(tool) {
+      brush = tool;
+      select2(-1);
+    }
+    __name(choose, "choose");
+    function place() {
+      if (brush === 5) return;
+      const p = project(), time = snap2(p, cursor);
+      edit(-1, createNote(brush, time, round(time + beat(p))));
+    }
+    __name(place, "place");
+    function play() {
+      if (preview.playing) {
+        stop();
+        return;
+      }
+      const end = length() || viewEnd();
+      if (cursor >= end) cursor = 0;
+      preview.play(cursor, end, project().volume ?? 1, (time) => {
+        cursor = time;
+        draw();
+      }, () => {
+        stop();
+        status("invalid");
+      });
+      draw();
+    }
+    __name(play, "play");
+    ui2.brushes.forEach((b, i) => b.onclick = () => choose(i + 1));
+    ui2.position.oninput = () => seek2(Number(ui2.position.value));
+    ui2.play.onclick = play;
+    ui2.add.onclick = place;
+    ui2.remove.onclick = () => edit(selected2);
+    ui2.duplicate.onclick = () => {
+      const n = selectedNote();
+      if (n) edit(-1, moveNote(n, round(endOf(n) + step(project()))));
+    };
+    ui2.undo.onclick = () => travel(false);
+    ui2.redo.onclick = () => travel(true);
+    ui2.more.onclick = () => {
+      ui2.settings.hidden = !ui2.settings.hidden;
+    };
+    ui2.title.onchange = () => change({ ...project(), song: ui2.title.value.trim() }, selected2);
+    ui2.artist.onchange = () => change({ ...project(), artist: ui2.artist.value.trim() }, selected2);
+    ui2.stars.onchange = () => change({ ...project(), stars: ui2.stars.value ? Number(ui2.stars.value) : void 0 }, selected2);
+    ui2.snap.onchange = () => change({ ...project(), grid: Number(ui2.snap.value) }, selected2);
+    for (const [control, key] of [[ui2.bpm, "bpm"], [ui2.offset, "offsetMs"], [ui2.end, "endTime"], [ui2.volume, "volume"]]) {
+      control.onchange = () => {
+        if (!control.value || !control.validity.valid) {
+          status("range");
+          render();
+          return;
+        }
+        change({ ...project(), [key]: control.valueAsNumber / (key === "volume" ? 100 : 1) }, selected2);
+      };
+    }
+    for (const control of [ui2.start, ui2.release, ui2.size, ui2.type]) {
+      control.onchange = () => {
+        const n = selectedNote();
+        if (!n) return;
+        if (!control.value || !control.validity.valid) {
+          status("range");
+          render();
+          return;
+        }
+        const type = Number(ui2.type.value);
+        const start2 = ui2.start.valueAsNumber;
+        const end = n.kind === "hold" ? ui2.release.valueAsNumber : round(start2 + beat(project()));
+        edit(selected2, control === ui2.start ? moveNote(n, start2) : createNote(type, start2, end, ui2.size.valueAsNumber / 100));
+      };
+    }
+    function reset(p, track, id, changed) {
+      board.cancel();
+      history = new History(p);
+      currentId = id;
+      dirty = changed;
+      preview.attach(track);
+      selected2 = -1;
+      cursor = 0;
+      brush = 1;
+      ui2.panel.scrollTop = 0;
+      select2(-1);
+    }
+    __name(reset, "reset");
+    function discard() {
+      return !dirty || window.confirm(t2("discard"));
+    }
+    __name(discard, "discard");
+    async function run(task, error) {
+      if (!live || busy) return;
+      busy = true;
+      for (const button of [ui2.save, ui2.songs, ui2.fresh, ui2.load, ui2.download]) button.disabled = busy;
+      stop();
+      ui2.workspace.inert = true;
+      status("loading");
+      try {
+        await task();
+      } catch (err) {
+        if (live) {
+          status(error);
+          console.warn("[Kanaderu:editor]", err);
+        }
+      } finally {
+        busy = false;
+        for (const button of [ui2.save, ui2.songs, ui2.fresh, ui2.load, ui2.download]) button.disabled = busy;
+        ui2.workspace.inert = false;
+        if (live && message === "loading") status();
+      }
+    }
+    __name(run, "run");
+    function save(copy) {
+      if (!project().notes.length) return status("empty");
+      const id = !copy && currentId ? currentId : crypto.randomUUID();
+      const data = { id, project: project(), audio: preview.track?.file ?? null, modified: Date.now() };
+      void run(async () => {
+        await library2.save(data);
+        if (!live) return;
+        currentId = id;
+        dirty = false;
+        status("saved");
+        render();
+      }, "storage");
+    }
+    __name(save, "save");
+    const detachEditor = library2.connectEditor({
+      edit(data) {
+        if (busy || !discard()) return false;
+        show();
+        void run(async () => {
+          const audio = data.audio ? await decodeTrack(data.audio) : null;
+          if (live) reset(data.project, audio, data.id, false);
+        }, "invalid");
+        return true;
+      },
+      deleted(id) {
+        if (id === currentId) {
+          currentId = null;
+          dirty = true;
+          render();
+        }
+      },
+      back: show
+    });
+    ui2.save.onclick = () => save(false);
+    ui2.copy.onclick = () => save(true);
+    ui2.songs.onclick = () => {
+      close();
+      library2.open(true);
+    };
+    ui2.download.onclick = () => {
+      download(project());
+      status("exported");
+    };
+    ui2.fresh.onclick = () => {
+      if (!busy && discard()) reset(blank(), null, null, false);
+    };
+    ui2.load.onclick = () => {
+      if (!busy) ui2.chartFile.click();
+    };
+    ui2.chartFile.onchange = () => {
+      const file = ui2.chartFile.files?.[0];
+      ui2.chartFile.value = "";
+      if (!file || !discard()) return;
+      void run(async () => {
+        const p = deserialize(await file.text());
+        if (live) reset(p, null, null, true);
+      }, "invalid");
+    };
+    function attach(track) {
+      preview.attach(track);
+      history = new History({ ...project(), audioName: track?.file.name ?? "" });
+      dirty = true;
+      select2(-1);
+    }
+    __name(attach, "attach");
+    ui2.audio.onclick = () => ui2.audioFile.click();
+    ui2.detach.onclick = () => attach(null);
+    ui2.audioFile.onchange = () => {
+      const file = ui2.audioFile.files?.[0];
+      ui2.audioFile.value = "";
+      if (!file) return;
+      void run(async () => {
+        const track = await decodeTrack(file);
+        if (live) attach(track);
+      }, "invalid");
+    };
+    function close() {
+      stop();
+      board.cancel();
+      api.ui.closeDialog(ui2.box);
+      open2.focus({ preventScroll: true });
+    }
+    __name(close, "close");
+    function show() {
+      if (!live || api.getMode() !== "title") return;
+      api.ui.openDialog(ui2.box);
+      ui2.panel.focus({ preventScroll: true });
+      render();
+    }
+    __name(show, "show");
+    function playtest(fromHere) {
+      if (busy || !project().notes.length) return status(busy ? "loading" : "empty");
+      if (api.getMode() !== "title") return;
+      close();
+      testSource ?? (testSource = custom.registerSource({ id: "editor-preview" }));
+      testSource.set(chartForPlay(project(), t2("untitled")), preview.track?.buffer);
+      if (fromHere) custom.seekTo(cursor);
+      testSource.play();
+    }
+    __name(playtest, "playtest");
+    ui2.test.onclick = () => playtest(false);
+    ui2.here.onclick = () => playtest(true);
+    open2.onclick = show;
+    ui2.close.onclick = close;
+    ui2.box.addEventListener("click", (e) => {
+      if (e.target === ui2.box) close();
+    });
+    ui2.box.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        close();
+        return;
+      }
+      if (busy || board.dragging() || e.target.closest("input,select,textarea")) return;
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && (key === "z" || key === "y")) travel(e.shiftKey || key === "y");
+      else if (e.ctrlKey || e.metaKey || e.altKey) return;
+      else if (e.code === "Space") {
+        if (!e.repeat) play();
+      } else if (/^[1-5]$/.test(key)) choose(Number(key));
+      else if (key === "arrowleft" || key === "arrowright") {
+        const delta = step(project()) * (key === "arrowleft" ? -1 : 1);
+        const n = selectedNote();
+        if (n && e.shiftKey) edit(selected2, moveNote(n, round(n.t + delta)));
+        else seek2(cursor + delta);
+      } else if ((key === "delete" || key === "backspace") && selected2 >= 0) edit(selected2);
+      else if (key === "enter" && !e.target.closest("button")) place();
+      else return;
+      e.preventDefault();
+    });
+    api.hook("toTitle", (next) => {
+      const result = next();
+      if (testSource) {
+        testSource.dispose();
+        testSource = void 0;
+        show();
+      }
+      return result;
+    });
+    if (api.original("i18nDom")) api.hook("i18nDom", (next) => {
+      next();
+      open2.textContent = t2("editor");
+      ui2.localize();
+      render();
+    });
+    function footer() {
+      const title = api.getMode() === "title";
+      open2.hidden = !title;
+      if (!title && !ui2.box.hidden) close();
+    }
+    __name(footer, "footer");
+    api.ui.insertFooterButton(open2, anchor);
+    const observer = new MutationObserver(footer);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["data-m"] });
+    footer();
+    return () => {
+      live = false;
+      observer.disconnect();
+      board.dispose();
+      preview.attach(null);
+      open2.remove();
+      ui2.box.remove();
+      detachEditor();
+      testSource?.dispose();
+    };
+  }
+  __name(mount2, "mount");
+  var dispose;
+  var editorMod = {
+    id: "editor",
+    name: "Chart editor",
+    version: "1.0.0",
+    load(api) {
+      dispose = mount2(api);
+    },
+    unload() {
+      dispose?.();
+      dispose = void 0;
+    }
+  };
+
   // src/coremods/adofai/chart/parse.ts
   var PATH_MAP = {
     R: 0,
@@ -2162,8 +3872,8 @@
     t: 60,
     y: 300
   };
-  function parseAdoFai(text) {
-    let src = String(text || "");
+  function parseAdoFai(text2) {
+    let src = String(text2 || "");
     if (src.charCodeAt(0) === 65279) src = src.slice(1);
     src = src.replace(/,\\s*([}\\]])/g, "$1");
     return JSON.parse(src);
@@ -2283,8 +3993,8 @@
   }
   __name(adoPlanetShift, "adoPlanetShift");
   function adoPlanetCount(value2) {
-    const text = String(value2 == null ? "" : value2);
-    if (text === "3" || /three/i.test(text)) return 3;
+    const text2 = String(value2 == null ? "" : value2);
+    if (text2 === "3" || /three/i.test(text2)) return 3;
     return 2;
   }
   __name(adoPlanetCount, "adoPlanetCount");
@@ -2378,8 +4088,8 @@
         else if (type === "Pause" && hasNext && !floor.mid) {
           floor.extra += Number(action.duration) || 0;
         } else if (type === "Hold") {
-          const duration = Number(action.duration);
-          floor.hold = hasNext && Number.isFinite(duration) && duration >= 0 ? Math.trunc(duration) : -1;
+          const duration2 = Number(action.duration);
+          floor.hold = hasNext && Number.isFinite(duration2) && duration2 >= 0 ? Math.trunc(duration2) : -1;
         } else if (type === "MultiPlanet") {
           planets = adoPlanetCount(action.planets);
           if (i > 0 && floors[i - 1].mid) floors[i - 1].planets = planets;
@@ -2526,8 +4236,8 @@
   function pickLevelFiles(files) {
     const ado = files.find((f) => /\\.adofai$/i.test(f.name) && !/backup/i.test(f.name)) || files.find((f) => /\\.adofai$/i.test(f.name));
     if (!ado) throw new Error("Zip has no .adofai file");
-    const text = new TextDecoder("utf-8").decode(ado.data);
-    const chart2 = buildTimeline(parseAdoFai(text));
+    const text2 = new TextDecoder("utf-8").decode(ado.data);
+    const chart2 = buildTimeline(parseAdoFai(text2));
     const base = (chart2.songFilename || "").split("/").pop().toLowerCase();
     const audio = files.find((f) => f.name.split("/").pop().toLowerCase() === base) || files.find((f) => /\\.(ogg|wav|mp3|aiff|aif)$/i.test(f.name));
     return { chart: chart2, ogg: audio };
@@ -2702,8 +4412,8 @@
     if (el) el.textContent = t(statusText2, statusVars);
   }
   __name(paintStatus, "paintStatus");
-  function setStatus(text, vars) {
-    statusText2 = text;
+  function setStatus(text2, vars) {
+    statusText2 = text2;
     statusVars = vars;
     paintStatus();
   }
@@ -2780,9 +4490,9 @@
     await persistCurrent();
   }
   __name(saveImport, "saveImport");
-  async function loadChartText(text) {
+  async function loadChartText(text2) {
     levelRevision++;
-    await saveImport({ chart: buildTimeline(parseAdoFai(text)) });
+    await saveImport({ chart: buildTimeline(parseAdoFai(text2)) });
     log2.info("Loaded chart", chartSummary());
   }
   __name(loadChartText, "loadChartText");
@@ -2822,9 +4532,9 @@
         }
         await saveImport({ chart: chart2 });
       } else {
-        const text = await file.text();
+        const text2 = await file.text();
         if (level !== levelRevision) return;
-        await saveImport({ chart: buildTimeline(parseAdoFai(text)) });
+        await saveImport({ chart: buildTimeline(parseAdoFai(text2)) });
       }
       log2.info("Loaded level", file.name, chartSummary());
     } catch (err) {
@@ -2971,8 +4681,8 @@
       parseAdoFai,
       buildTimeline,
       unzip,
-      loadText(text) {
-        return loadChartText(text);
+      loadText(text2) {
+        return loadChartText(text2);
       },
       loadSongBytes(bytes, name) {
         return loadSongBytes(bytes, name);
@@ -3085,48 +4795,6 @@
     return notes2;
   }
   __name(chartNotes, "chartNotes");
-
-  // src/coremods/custom/runtime/constants.ts
-  var SCROLL_BPM = 120;
-  var BOARD_SEC = 8 * 60 / SCROLL_BPM;
-  var MAX_SECONDS = 24 * 60 * 60;
-  var SCROLL_MIN = 10;
-  var SCROLL_MAX = 1e4;
-  var SCROLL_SLIDER_MIN = 25;
-  var SCROLL_SLIDER_MAX = 400;
-
-  // src/coremods/custom/types.ts
-  function validateDuration(seconds) {
-    if (!Number.isFinite(seconds) || Math.abs(seconds) > MAX_SECONDS) {
-      throw new RangeError("Custom song exceeds the 24-hour limit");
-    }
-  }
-  __name(validateDuration, "validateDuration");
-  function normalizeChart(input) {
-    const { song, artist = "", author = "", pitch = 1, volume = 1 } = input;
-    let endTime = input.endTime ?? 0;
-    if (typeof song !== "string" || typeof artist !== "string" || typeof author !== "string" || !Array.isArray(input.notes) || !Number.isFinite(endTime) || !Number.isFinite(pitch) || pitch <= 0 || !Number.isFinite(volume) || volume < 0) throw new Error("Invalid custom chart");
-    validateDuration(endTime);
-    const notes2 = input.notes.map((note, i) => {
-      const end = note.kind === "hold" ? note.end : note.t;
-      if (!Number.isFinite(note.t) || !Number.isFinite(end) || end < note.t || note.scale !== void 0 && (!Number.isFinite(note.scale) || note.scale <= 0) || (note.kind === "hold" ? (note.type ?? 4) !== 4 : note.kind !== "tap" || ![1, 2, 3].includes(note.type ?? 1))) {
-        throw new Error("Invalid custom note at index " + i);
-      }
-      validateDuration(note.t);
-      validateDuration(end);
-      endTime = Math.max(endTime, end);
-      return { ...note };
-    });
-    notes2.sort((a, b) => a.t - b.t);
-    let release = -Infinity;
-    for (const note of notes2) {
-      if (note.kind !== "hold") continue;
-      if (note.t < release) throw new Error("Overlapping holds are not supported");
-      release = note.end;
-    }
-    return { song, artist, author, pitch, volume, notes: notes2, endTime: Math.max(0, endTime) };
-  }
-  __name(normalizeChart, "normalizeChart");
 
   // src/coremods/custom/runtime/state.ts
   var state2 = {
@@ -3584,7 +5252,7 @@
   async function decode(bytes) {
     const ctx = gameAc();
     if (!ctx) return null;
-    return ctx.decodeAudioData(new Uint8Array(bytes).buffer);
+    return ctx.decodeAudioData(bytes instanceof Blob ? await bytes.arrayBuffer() : new Uint8Array(bytes).buffer);
   }
   __name(decode, "decode");
   var generation = 0;
@@ -3678,8 +5346,8 @@
   }
   __name(isCustomSong, "isCustomSong");
   function makeCustomSong() {
-    const duration = Math.max(state2.chart ? state2.chart.endTime : 0, songDuration(), 1);
-    const byTime = Math.ceil(duration / BOARD_SEC) + 16;
+    const duration2 = Math.max(state2.chart ? state2.chart.endTime : 0, songDuration(), 1);
+    const byTime = Math.ceil(duration2 / BOARD_SEC) + 16;
     const boards2 = Math.max(8, (state2.lastBoard || 0) + 8, byTime);
     const maxBoards = Math.ceil(MAX_SECONDS / BOARD_SEC * (SCROLL_MAX / 100)) + 16;
     if (!Number.isSafeInteger(boards2) || boards2 > maxBoards) {
@@ -3719,6 +5387,10 @@
   __name(enterSongMode, "enterSongMode");
 
   // src/coremods/custom/song-list.ts
+  function encoded(audio) {
+    return ArrayBuffer.isView(audio) || audio instanceof Blob;
+  }
+  __name(encoded, "encoded");
   var entries = /* @__PURE__ */ new Map();
   function renderRow(entry, reinsert = false) {
     const { api, options, chart: chart2 } = entry;
@@ -3731,8 +5403,24 @@
     const { button, title, by, mark } = entry.parts;
     title.textContent = chart2?.song || api.t(options.title ?? "Custom");
     by.textContent = chart2 ? chart2.artist || chart2.author : api.t(options.hint ?? "");
-    mark.textContent = api.t("Custom");
-    button.setAttribute("aria-label", [title.textContent, by.textContent, mark.textContent].filter(Boolean).join(" "));
+    const stars = chart2?.stars;
+    const label3 = stars === void 0 ? api.t("Custom") : api.t("Difficulty") + " " + stars + "/10";
+    if (stars === void 0) {
+      mark.style.font = "inherit";
+      mark.style.fontWeight = "700";
+      mark.removeAttribute("role");
+      mark.removeAttribute("aria-label");
+      mark.textContent = label3;
+    } else {
+      mark.style.font = "";
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", label3);
+      mark.textContent = "\\u2605";
+      const number = document.createElement("b");
+      number.textContent = String(stars);
+      mark.append(number);
+    }
+    button.setAttribute("aria-label", [title.textContent, by.textContent, label3].filter(Boolean).join(" "));
     if (reinsert) api.ui.insertSongButton(button);
   }
   __name(renderRow, "renderRow");
@@ -3755,8 +5443,8 @@
     state2.sourceId = entry.chart ? entry.options.id : null;
     state2.chart = entry.chart;
     state2.startAt = 0;
-    state2.songBytes = ArrayBuffer.isView(entry.audio) ? entry.audio : null;
-    state2.buffer = ArrayBuffer.isView(entry.audio) ? null : entry.audio;
+    state2.songBytes = encoded(entry.audio) ? entry.audio : null;
+    state2.buffer = encoded(entry.audio) ? null : entry.audio;
     refreshLastBoard();
     notifyChange();
   }
@@ -3820,11 +5508,11 @@
     return {
       set(chart2, audio = null) {
         if (entries.get(id) !== entry) return;
-        if (audio && !ArrayBuffer.isView(audio) && typeof audio.getChannelData !== "function") {
-          throw new Error("Expected Uint8Array or AudioBuffer");
+        if (audio && !encoded(audio) && typeof audio.getChannelData !== "function") {
+          throw new Error("Expected Uint8Array, Blob or AudioBuffer");
         }
         const normalized = normalizeChart(chart2);
-        if (audio && !ArrayBuffer.isView(audio)) validateDuration(audio.duration / normalized.pitch);
+        if (audio && !encoded(audio)) validateDuration(audio.duration / normalized.pitch);
         update(normalized, audio);
       },
       play() {
@@ -3875,6 +5563,31 @@
   }
   __name(endCustomRun, "endCustomRun");
   function registerCustomHooks(api) {
+    const unranked = /* @__PURE__ */ __name(() => state2.active || isCustomSong(api.getSong()), "unranked");
+    let restoreRanking;
+    function setUnranked(on) {
+      if (!on) {
+        restoreRanking?.();
+        restoreRanking = void 0;
+        return;
+      }
+      const button = document.getElementById(api.GAME_DOM.rankingButton);
+      const notice = document.getElementById(api.GAME_DOM.rankingNotice);
+      if (button) {
+        const { hidden, disabled } = button;
+        restoreRanking ?? (restoreRanking = /* @__PURE__ */ __name(() => {
+          button.hidden = hidden;
+          button.disabled = disabled;
+        }, "restoreRanking"));
+        button.hidden = button.disabled = true;
+      }
+      if (notice) notice.hidden = true;
+    }
+    __name(setUnranked, "setUnranked");
+    if (api.original("songRk")) api.hook("songRk", (next, on) => {
+      if (!on || !unranked()) return next(on);
+    });
+    if (api.original("rkNote")) api.hook("rkNote", (next, on) => next(on && !unranked()));
     api.hook("plan", (next, i) => {
       if (!state2.active) return next(i);
       return customPlan();
@@ -3912,6 +5625,7 @@
       const custom = !!state2.chart && state2.wantCustom;
       state2.wantCustom = false;
       state2.active = custom;
+      setUnranked(custom);
       resetChartFlags();
       if (state2.active) {
         if (!isCustomSong(api.getSong())) enterSongMode(makeCustomSong());
@@ -3986,6 +5700,7 @@
       stopSong();
       state2.active = false;
       state2.wantCustom = false;
+      setUnranked(false);
       const result = next();
       refreshRows();
       notifyChange();
@@ -4003,12 +5718,14 @@
     }
     if (api.original("songEnd")) {
       api.hook("songEnd", (next) => {
+        if (!unranked()) return next();
+        setUnranked(true);
         if (state2.active) {
           stopSong();
           state2.active = false;
           notifyChange();
         }
-        return next();
+        return api.withUnrankedSongResult(next);
       });
     }
     if (api.original("songList")) {
@@ -4846,8 +6563,8 @@
   var SMALL_ID = "kanaderu-modloader-version";
   var TITLE_SUFFIX = " \\xB7 Modloader v" + META.version;
   var SMALL_TEXT = "Modloader v" + META.version;
-  function withSuffix(text) {
-    const trimmed = text.replace(/\\s+$/, "");
+  function withSuffix(text2) {
+    const trimmed = text2.replace(/\\s+$/, "");
     if (trimmed.endsWith(TITLE_SUFFIX.trim()) || trimmed.endsWith(TITLE_SUFFIX)) return trimmed;
     return trimmed + TITLE_SUFFIX;
   }
@@ -4902,7 +6619,7 @@
   };
 
   // src/coremods/index.ts
-  var coreMods = [versionMod, customMod, adofaiMod, qolMod];
+  var coreMods = [versionMod, customMod, adofaiMod, qolMod, mySongsMod, editorMod];
 
   // src/modloader/external-mods.ts
   var externalMods = [];

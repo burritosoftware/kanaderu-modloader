@@ -37,10 +37,10 @@ export function gameAc(): AudioContext | null {
   return state.ac || captured.ac;
 }
 
-export async function decode(bytes: Uint8Array): Promise<AudioBuffer | null> {
+export async function decode(bytes: Uint8Array | Blob): Promise<AudioBuffer | null> {
   const ctx = gameAc();
   if (!ctx) return null;
-  return ctx.decodeAudioData(new Uint8Array(bytes).buffer);
+  return ctx.decodeAudioData(bytes instanceof Blob ? await bytes.arrayBuffer() : new Uint8Array(bytes).buffer);
 }
 
 let generation = 0;

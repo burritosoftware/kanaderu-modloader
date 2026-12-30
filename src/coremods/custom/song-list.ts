@@ -12,8 +12,12 @@ type Entry = {
   options: SourceOptions;
   parts?: SongButtonParts;
   chart: CustomChart | null;
-  audio: Uint8Array | AudioBuffer | null;
+  audio: Uint8Array | Blob | AudioBuffer | null;
 };
+
+function encoded(audio: Entry["audio"]): audio is Uint8Array | Blob {
+  return ArrayBuffer.isView(audio) || audio instanceof Blob;
+}
 
 const entries = new Map<string, Entry>();
 
@@ -28,8 +32,25 @@ function renderRow(entry: Entry, reinsert = false): void {
   const { button, title, by, mark } = entry.parts;
   title.textContent = chart?.song || api.t(options.title ?? "Custom");
   by.textContent = chart ? chart.artist || chart.author : api.t(options.hint ?? "");
-  mark.textContent = api.t("Custom");
-  button.setAttribute("aria-label", [title.textContent, by.textContent, mark.textContent].filter(Boolean).join(" "));
+  const stars = chart?.stars;
+  const label = stars === undefined ? api.t("Custom") : api.t("Difficulty") + " " + stars + "/10";
+  if (stars === undefined) {
+    mark.style.font = "inherit";
+    mark.style.fontWeight = "700";
+    mark.removeAttribute("role");
+    mark.removeAttribute("aria-label");
+    mark.textContent = label;
+  } else {
+    // Match Kanaderu's em > b markup and let the game's star styles apply.
+    mark.style.font = "";
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", label);
+    mark.textContent = "★";
+    const number = document.createElement("b");
+    number.textContent = String(stars);
+    mark.append(number);
+  }
+  button.setAttribute("aria-label", [title.textContent, by.textContent, label].filter(Boolean).join(" "));
   if (reinsert) api.ui.insertSongButton(button);
 }
 
@@ -50,8 +71,8 @@ function select(entry: Entry): void {
   state.sourceId = entry.chart ? entry.options.id : null;
   state.chart = entry.chart;
   state.startAt = 0;
-  state.songBytes = ArrayBuffer.isView(entry.audio) ? entry.audio : null;
-  state.buffer = ArrayBuffer.isView(entry.audio) ? null : entry.audio;
+  state.songBytes = encoded(entry.audio) ? entry.audio : null;
+  state.buffer = encoded(entry.audio) ? null : entry.audio;
   refreshLastBoard();
   notifyChange();
 }
@@ -112,11 +133,11 @@ export function registerSource(api: KanaderuApi, options: SourceOptions): SongSo
   return {
     set(chart, audio = null) {
       if (entries.get(id) !== entry) return;
-      if (audio && !ArrayBuffer.isView(audio) && typeof audio.getChannelData !== "function") {
-        throw new Error("Expected Uint8Array or AudioBuffer");
+      if (audio && !encoded(audio) && typeof audio.getChannelData !== "function") {
+        throw new Error("Expected Uint8Array, Blob or AudioBuffer");
       }
       const normalized = normalizeChart(chart);
-      if (audio && !ArrayBuffer.isView(audio)) validateDuration(audio.duration / normalized.pitch);
+      if (audio && !encoded(audio)) validateDuration(audio.duration / normalized.pitch);
       update(normalized, audio);
     },
     play() {

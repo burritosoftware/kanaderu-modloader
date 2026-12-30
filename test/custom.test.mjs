@@ -13,7 +13,11 @@ const rows = new Set();
 const list = { insertBefore(button) { inserts++; rows.add(button); } };
 const template = {
   cloneNode() {
-    const labels = { b: {}, small: {}, em: { style: {}, removeAttribute() {} } };
+    const labels = { b: {}, small: {}, em: {
+      style: {}, removeAttribute(key) { delete this[key]; },
+      setAttribute(key,value) { this[key] = value; },
+      append(node) { this.textContent += node.textContent; }
+    } };
     return {
       querySelector: key => labels[key],
       addEventListener(type, handler) { this[type] = handler; },
@@ -23,22 +27,42 @@ const template = {
   }
 };
 for (const name of HOOK_NAMES) globalThis[name] = () => {};
+const rank = { hidden: false, disabled: false };
+const notice = { hidden: true };
+const rankings = [];
+let best = 10;
+let failResult = false;
 let stock = 0;
 let starts = [];
 Object.assign(globalThis, {
-  window: globalThis, LANG: "en", __kanaderuDisabled: ["adofai", "qol"],
+  window: globalThis, LANG: "en", __kanaderuDisabled: ["adofai", "qol", "editor"],
   document: {
+    createElement: () => ({}),
     querySelector: key => key === "#sgl .sg" ? template : null,
-    getElementById: id => id === "sgl" ? list : null
+    getElementById: id => id === "sgl" ? list : id === "rk" ? rank : id === "rkn" ? notice : null
   },
   mode: "title", SONG: null, songLast: null, songH: 1, dbg: {},
   start(h) { starts.push(h); globalThis.mode = "play"; },
   toTitle() { globalThis.mode = "title"; globalThis.SONG = null; },
-  songGo() { stock++; globalThis.start(); }
+  songGo(song) { stock++; globalThis.SONG = song; globalThis.start(); },
+  cnt: { sc: 500, p: 3 },
+  songRk(on) { if (on) rankings.push("setup"); },
+  rkNote(on) { notice.hidden = !on; },
+  songEnd() {
+    globalThis.mode = "srt";
+    songRk(1);
+    if (cnt.sc > 0) {
+      best = Math.max(best, cnt.sc);
+      rankings.push("run", "report");
+    }
+    rkNote(true);
+    if (failResult) throw new Error("result failure");
+    return cnt.p;
+  }
 });
 let service, source, second, empty = 0;
 window.__kanaderuPending = [{
-  id: "editor", name: "Editor", version: "1",
+  id: "fixture-editor", name: "Editor", version: "1",
   load(api) {
     service = api.use("custom");
     second = service.registerSource({ id: "editor-preview" });
@@ -53,17 +77,51 @@ assert.equal(window.__kanaderu.api.use("adofai"), undefined);
 assert.equal(rows.size, 2);
 const row = [...rows].find(button => button.id === "sg_editor");
 const preview = [...rows].find(button => button.id === "sg_editor-preview");
-second.set({ song: "Preview", notes: [] });
+// File-backed entries can be registered before an AudioContext exists.
+const file = new Blob([new Uint8Array([1,2,3])]);
+second.set({ song: "Preview", notes: [] }, file);
+assert.throws(() => second.set({ song: "Bad audio", notes: [] }, {}), /Blob/);
 preview.click();
 assert.equal(service.sourceId(), "editor-preview");
 const previewSong = songLast;
+const counts = cnt;
+assert.equal(songEnd(), 3);
+assert.equal(cnt, counts);
+assert.equal(cnt.sc, 500);
+assert.equal(service.active(), false);
+rkNote(true); // UI refresh on results
+assert.equal(notice.hidden, true);
+assert.deepEqual(rank, { hidden: true, disabled: true });
+assert.equal(best, 10);
+assert.deepEqual(rankings, []);
+songGo(previewSong);
+failResult = true;
+assert.throws(() => songEnd(), /result failure/);
+failResult = false;
+assert.equal(cnt, counts);
+assert.deepEqual(rankings, []);
 toTitle();
+assert.deepEqual(rank, { hidden: false, disabled: false });
 starts.length = 0;
 row.click();
 assert.equal(empty, 1);
 assert.throws(() => service.registerSource({ id: "editor" }), /duplicate/);
 const draft = { song: "Test", notes: [{ kind: "hold", t: 2, end: 4 }, { kind: "tap", t: 1 }] };
+const mark = row.querySelector("em");
+assert.equal(mark.textContent, "Custom");
+for (const stars of [1, 10]) {
+  source.set({ ...draft, stars });
+  assert.equal(service.chart().stars, stars);
+  assert.equal(mark.textContent, "★" + stars);
+  assert.equal(mark["aria-label"], "Difficulty " + stars + "/10");
+}
+for (const stars of [0, -1, 11, 1.5, NaN, "5", null]) {
+  assert.throws(() => source.set({ ...draft, stars }), /stars/);
+  assert.equal(mark.textContent, "★10");
+}
 source.set(draft);
+assert.equal(mark.textContent, "Custom");
+assert.equal(mark["aria-label"], undefined);
 assert.throws(() => source.set({ song: "", notes: [{ kind: "hold", t: 4, end: 3 }] }));
 // Reject unbounded inputs without allocating board arrays or replacing the draft.
 for (const invalid of [
@@ -109,6 +167,12 @@ assert.equal(service.active(), true);
 toTitle();
 songGo({ id: "stock" });
 assert.equal(stock, 1);
+assert.equal(songEnd(), 3);
+assert.deepEqual(rankings, ["setup", "run", "report"]);
+assert.equal(best, 500);
+assert.equal(notice.hidden, false);
+assert.deepEqual(rank, { hidden: false, disabled: false });
+toTitle();
 assert.equal(service.active(), false);
 start();
 assert.equal(service.active(), false);
@@ -119,6 +183,16 @@ assert.equal(service.chart(), null);
 assert.equal(rows.size, 2);
 [...rows].find(button => button !== row).click();
 assert.equal(service.sourceId(), "adofai");
+cnt.sc = 999;
+finish(false); // custom finish clears state.active before dispatching songEnd
+assert.equal(mode, "srt");
+assert.equal(rank.hidden, true);
+assert.equal(notice.hidden, true);
+assert.equal(best, 500);
+assert.equal(cnt.sc, 999);
+assert.deepEqual(rankings, ["setup", "run", "report"]);
+toTitle();
+[...rows].find(button => button !== row).click();
 disconnect();
 assert.equal(mode, "title");
 source.set({ song: "Adjacent holds", notes: [
@@ -207,7 +281,7 @@ assert.equal(service.active(), false);
 assert.equal(service.chart(), null);
 toTitle();
 assert.deepEqual([...rows], [row]);
-window.__kanaderu.unregister("editor");
+window.__kanaderu.unregister("fixture-editor");
 source.set(draft);
 assert.equal(rows.size, 0);
 assert.equal(service.chart(), null);

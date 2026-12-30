@@ -76,8 +76,25 @@ export function cloneButton(label: string, id?: string): HTMLButtonElement {
   return button;
 }
 
+// The game scopes the responsive font size to #calb. Clones need unique
+// IDs, so share the measured size through the footer instead.
+let measuredTemplate: HTMLElement | undefined;
+let footerObserver: ResizeObserver | undefined;
+
+function trackFooterFont(template: HTMLElement): void {
+  if (template === measuredTemplate || !template.parentElement) return;
+  const foot = template.parentElement;
+  const update = () => foot.style.setProperty("--kanaderu-footer-size", getComputedStyle(template).fontSize);
+  update();
+  footerObserver?.disconnect();
+  footerObserver = new ResizeObserver(update);
+  footerObserver.observe(template);
+  footerObserver.observe(foot);
+  measuredTemplate = template;
+}
+
 export function cloneFooterButton(label: string, id?: string): HTMLButtonElement {
-  const template = document.getElementById("calb");
+  const template = document.getElementById(GAME_DOM.calibrationButton);
   if (!template) throw new Error("Kanaderu UI is missing #calb");
   const button = template.cloneNode(true) as HTMLButtonElement;
   button.removeAttribute("id");
@@ -86,18 +103,21 @@ export function cloneFooterButton(label: string, id?: string): HTMLButtonElement
   button.replaceChildren();
   if (id) button.id = id;
   button.textContent = label;
+  trackFooterFont(template);
   button.style.font = PAGE_FONT;
+  button.style.fontSize = "var(--kanaderu-footer-size, inherit)";
   button.style.width = "auto";
-  button.style.padding = "0 14px";
+  button.style.padding = "0 clamp(5px, calc(10vw - 26px), 14px)";
   button.style.whiteSpace = "nowrap";
   return button;
 }
 
-export function insertFooterButton(button: HTMLElement): void {
+export function insertFooterButton(button: HTMLElement, before?: HTMLElement): void {
   const foot = document.querySelector(GAME_DOM.footer);
   if (!foot) return;
   button.style.marginRight = "10px";
-  if (foot.firstChild !== button) foot.insertBefore(button, foot.firstChild);
+  const anchor = before?.parentElement === foot ? before : foot.firstChild;
+  if (anchor !== button) foot.insertBefore(button, anchor);
 }
 
 function paintSwitch(button: HTMLElement, checked: boolean): void {

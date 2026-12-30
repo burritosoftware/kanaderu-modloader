@@ -2,7 +2,7 @@ import type { CustomChart } from "../types.ts";
 
 export type ModState = {
   chart: CustomChart | null;
-  songBytes: Uint8Array | null;
+  songBytes: Uint8Array | Blob | null;
   sourceId: string | null;
   buffer: AudioBuffer | null;
   source: AudioBufferSourceNode | null;

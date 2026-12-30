@@ -1,11 +1,11 @@
 [English](README.md) | 日本語 | [한국어](README.ko.md) | [ไทย](README.th.md)
 
-# Kanaderu Modloader + ADOFAI Importer Mod
+# Kanaderu Modloader
 
 > [!WARNING]
 > この言語向けのREADMEとModの表示はAIで翻訳しています。誤りがある可能性があります。
 
-[Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/) 向けの、かなり勢いで作ったModloaderです。A Dance of Fire and Ice の譜面インポーターが入っているので、このゲームでADOFAIの譜面を遊べます。
+[Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/) 向けの、かなり勢いで作ったModloaderです。A Dance of Fire and Ice の譜面インポーターが入っているので、このゲームでADOFAIの譜面を遊べます。また、簡易的な譜面エディター、曲ブラウザー、No Fail、Autoplay、スクロール速度、曲のスクラバー、効果音の切り替えなどのQOL改善も含まれています。
 
 > [!WARNING]
 > ゲーム自体がバイブコーディングなので、このModloaderもバイブコーディングです。かなり手放しな書き方で、自分が望む品質ではありませんが、動きます。  
@@ -13,17 +13,24 @@
 
 ## インストール
 
-1. デスクトップやAndroidではViolentmonkey、iOSではUserscripts/wBlock Scriptsを入れます。
+1. デスクトップブラウザーやAndroidでは[Violentmonkey](https://violentmonkey.github.io/)、iOSでは[Userscripts](https://apps.apple.com/jp/app/userscripts/id1463298887)を入れます。
 2. [`kanaderu-modloader.min.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.min.user.js)（推奨、容量が小さい）または [`kanaderu-modloader.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js)（コードを確認できる）を追加します。
 3. https://sbcg.succi-brand.com/kanaderu/ か、ゲームのiframe URL https://sbcg.succi-brand.com/games/kanaderu/ を直接開きます。
 
+## 使い方
+Userscriptマネージャのメニューから、ADOFAIインポーター、QOL、追加のModを有効・無効にできます。一部のコアModはModloaderの動作に必要なので、無効にできません。
+
+### ADOFAIインポーター
 **ADOFAI** ボタンで .adofai の譜面と曲（.ogg または .wav）を読み込みます。すると曲モードのリストの一番上に出ます。ADOFAIの譜面は https://tuforums.com/levels で探せます。利用するときは、アーティストの利用方針を守ってください。
 
+### QOL改善
 No Fail、Autoplay、コンボ表示、効果音ミュート、スクラバー、スクロール速度などのQOL設定は、隣の **QOL** ボタンにあります。コンボ表示は最初からオンで、QOL設定は保存されます。No Fail、Autoplay、スクラバー、スクロール速度はカスタム譜面のときだけ動き、本編でのチートを防ぎます。
 
-カスタム譜面でAutoplayを使っている間は、手動で釘を打てません。一時停止やメニュー操作は引き続き使えます。Autoplayをオフにするとすぐに手動操作に戻ります。得点欄には、プレイ中に一度でも有効にしたAutoplayとNo Failに加え、再生位置を変更した場合はScrubberも表示されます。3つすべてを使うと、リザルト画面まで「**得点（Autoplay, No Fail & Scrubber使用）**」と表示されます。
+### カスタム曲
+**マイ楽曲**では、曲リストの譜面を読み込み、プレイ、書き出し、削除できます。曲はNormal/Hard/Nightmareの曲モードのリストに表示され、プレイできます。
 
-Userscriptマネージャのメニューから、ADOFAIインポーター、QOL、追加のModを有効・無効にできます。一部のコアModはModloaderの動作に必要なので、無効にできません。
+### 譜面エディター
+**エディター**を開いて譜面を作成します。[`.kanaderu` ファイル](docs/editor.md)には譜面のみが含まれます。音源は別に保管し、共有するときは両方のファイルを一緒に送ってください。
 
 ## カスタムMod
 

@@ -75,7 +75,7 @@ npm run build
 
 ## Lifecycle and ownership
 
-- Give each mod a stable, unique `id`, display `name` and string `version`. Duplicate IDs are ignored. Bundled mods register before queued external mods. Avoid the built-in IDs `version`, `custom`, `adofai` and `qol`.
+- Give each mod a stable, unique `id`, display `name` and string `version`. Duplicate IDs are ignored. Bundled mods register before queued external mods. Avoid the built-in IDs `version`, `custom`, `adofai`, `my-songs`, `editor` and `qol`.
 - Optional `prepare()` runs once at boot for enabled bundled mods before the game is ready. It has no API argument. External scripts and later enable operations skip it.
 - `load(api)` runs synchronously after the dispatcher is installed. The loader queues early external registrations until the bundled services are available. Use the supplied API for ownership. The global `window.__kanaderu.api` belongs to the loader.
 - `api.provide(value)` publishes one value under your mod ID. Calling it again replaces the value. Another mod can read `api.use<{ count(): number }>("example-counter")?.count()` in TypeScript. A missing or disabled provider returns `undefined`. Look up optional dependencies again when needed. A cached object can outlive its provider.
