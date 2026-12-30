@@ -61,7 +61,7 @@ export type TapNote = {
   mid: boolean;
   twirl: boolean;
   style: string;
-  type: number;
+  type: 1 | 2 | 3;
   autoHit?: boolean;
   seen?: number;
 };

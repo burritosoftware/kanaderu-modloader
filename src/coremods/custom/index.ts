@@ -1,34 +1,17 @@
-import type { KanaderuApi, KanaderuMod } from "../../modloader/types.ts";
-import { stopSong } from "../adofai/runtime/audio.ts";
-import { notifyImporter, onImporterChange, state } from "../adofai/runtime/state.ts";
+import { ScopedService } from "../../modloader/services.ts";
+import type { KanaderuMod } from "../../modloader/types.ts";
 import { registerCustomHooks } from "./hooks.ts";
-import { installSongButton, refreshSongButton, removeSongButton } from "./song-list.ts";
-
-let apiRef: KanaderuApi | null = null;
-let stopWatch: (() => void) | null = null;
+import { wrapAudioContexts } from "./runtime/audio.ts";
+import { createService } from "./service.ts";
 
 export const customMod: KanaderuMod = {
   id: "custom",
   name: "Custom charts",
-  version: "1.0.0",
+  version: "1.1.0",
   core: true,
+  prepare: wrapAudioContexts,
   load(api) {
-    apiRef = api;
     registerCustomHooks(api);
-    installSongButton(api);
-    stopWatch = onImporterChange(() => refreshSongButton());
-  },
-  unload() {
-    stopWatch?.();
-    stopWatch = null;
-    if (state.active || state.wantCustom) {
-      try { apiRef?.callToTitle(); } catch { /* title return is best-effort while unloading */ }
-    }
-    stopSong();
-    state.active = false;
-    state.wantCustom = false;
-    removeSongButton();
-    notifyImporter();
-    apiRef = null;
+    api.provide(new ScopedService(signal => createService(api, signal)));
   }
 };

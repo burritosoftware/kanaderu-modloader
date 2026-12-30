@@ -24,6 +24,7 @@ export type KanaderuMod = {
 export type ModRecord = {
   mod: KanaderuMod;
   bundled: boolean;
+  lifetime?: AbortController;
   loaded: boolean;
   enabled: boolean;
 };

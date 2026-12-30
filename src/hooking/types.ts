@@ -106,6 +106,8 @@ declare global {
   var drum: (ts: number) => void;
   var start: (h?: number) => unknown;
   var buildRun: () => unknown;
+  var strikeAt: ((ts: number, lane: number, pid: number | string) => void) | undefined;
+  var releaseAt: ((ts: number, lane: number, pid?: number | string) => void) | undefined;
   var hurt: (p: GameBoard["pl"][number] | null | undefined, x?: unknown) => void;
   var snap: (q: unknown, x?: unknown) => unknown;
   var finish: (c?: boolean) => unknown;

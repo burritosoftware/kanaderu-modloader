@@ -6,10 +6,10 @@ import {
   readEasy
 } from "../../hooking/api.ts";
 import type { GameNote } from "../../hooking/types.ts";
-import { chartNotes } from "../adofai/notes.ts";
-import type { AdoFaiService } from "../adofai/service.ts";
+import { chartNotes } from "../custom/notes.ts";
+import type { CustomService } from "../custom/service.ts";
 
-export function runAutoplay(service: AdoFaiService, ts: number): void {
+export function runAutoplay(service: CustomService, ts: number): void {
   const chart = service.chart();
   if (!chart) return;
   const live = new Map<unknown, GameNote>();
@@ -39,7 +39,7 @@ function autoHit(note: GameNote): boolean {
   if (note.k === 4) {
     note.hd = 1;
     hammer.hold = note;
-    hammer.pid = "adofai-auto";
+    hammer.pid = "custom-auto";
     hammer.tick = 0;
     callPullOn(note, ts);
     return true;

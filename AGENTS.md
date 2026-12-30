@@ -6,6 +6,7 @@ Source lives in `src/`. `npm run build` writes both installable userscripts: the
 
 ## Project layout
 
+- [`docs/`](docs/README.md) — developer guides for creating mods, using the hooking and UI APIs, and registering custom song loaders with one or more Song mode entries. Keep the guides and examples in sync with public API changes.
 - `src/meta.ts` — userscript name, version, match URLs, GM grants, and GitHub `@downloadURL` / `@updateURL` values for the min and non-min files
 - `src/loader/index.ts` — userscript wrapper, game-path inject, parent-page iframe watch, manager menu toggles
 - `src/page/main.ts` — page entry that boots the modloader
@@ -15,7 +16,7 @@ Source lives in `src/`. `npm run build` writes both installable userscripts: the
 - `src/ui/` — Kanaderu UI library. Clone existing game nodes. Do not invent overlay chrome
 - `src/coremods/version/` — core version label: title-screen small `Modloader vx.x.x` and ` · Modloader vx.x.x` on `document.title` and `div.title`
 - `src/coremods/adofai/` — ADOFAI importer: chart parse/timeline/zip, IndexedDB persistence, import dialog, and the `adofai` service
-- `src/coremods/custom/` — custom chart song loader: song-list row, song-mode start/playback, and custom-run hooks. It reads the imported chart from the ADOFAI mod
+- `src/coremods/custom/` — custom chart song loader: song-list row, song-mode start/playback, and custom-run hooks. It provides the format-independent `custom` service. See [custom song loaders](docs/custom-song-loaders.md) for the chart contract and multi-entry examples
 - `src/coremods/qol/` — QOL mod: no-fail, autoplay, combo counter, SFX mutes, scrubber, and scroll speed. Combo counter is on by default. QOL settings persist in `kanaderu-qol`. No Fail, Autoplay, the scrubber, and scroll speed apply only while a custom chart is playing
 - `mods/` — gitignored custom-mod repo. Each `mods/<id>/index.ts` exports `const mod`. These are discovered at build time and compiled into the same userscript
 
@@ -33,7 +34,7 @@ After the page IIFE boots, the game window exposes:
 
 `api.hook(name, handler)` adds a handler owned by the loading mod and returns an unhook function. Disabling or unloading a mod also calls `unhookOwner` for that id.
 
-The loader logs startup, hook install, mod load/unload, enable/disable, and failures with `[Kanaderu]` and `console.info` / `console.warn` / `console.error`. The ADOFAI importer logs chart/song load, restore, clear, custom start, and failures with `[Kanaderu:adofai]`. The custom chart loader uses the same `[Kanaderu:adofai]` prefix for custom start and playback failures. Do not add tick-level or other routine logs.
+The loader logs startup, hook install, mod load/unload, enable/disable, and failures with `[Kanaderu]` and `console.info` / `console.warn` / `console.error`. The ADOFAI importer logs chart/song load, restore, clear, and failures with `[Kanaderu:adofai]`. The custom chart loader uses the `[Kanaderu:custom]` prefix for custom start and playback failures. Do not add tick-level or other routine logs.
 
 `api.ui` clones Kanaderu nodes:
 
@@ -127,7 +128,7 @@ The all-in-one userscript already contains the official mods. An external copy o
 
 The loader userscript grants `GM_registerMenuCommand`, `GM_unregisterMenuCommand`, `GM_getValue`, `GM_setValue`, and `unsafeWindow`. The manager menu starts with `Modloader vx.x.x · x mods enabled`, then `Click a mod to enable/disable`, a blank entry, `Mods:`, and the toggleable mods sorted by name as `Name vx.x.x · Enabled` or `Name vx.x.x · Disabled`. After another blank entry, `Core mods:` lists required mods sorted by name as `Name vx.x.x · Enabled (required)`. Core mods cannot be turned off. Those manager labels follow the site language, and stay in that English wording when the language is English. Flags persist in `kanaderu-disabled-mods`. The page IIFE also mirrors them to `localStorage` and `window.__kanaderuDisabled`.
 
-Disabling ADOFAI during a custom run returns to the title. Disabling QOL leaves custom chart playback intact.
+Disabling ADOFAI returns to the title only for its own run. Other loaders keep their entries and playback. Disabling QOL leaves custom chart playback intact.
 
 ## Chart timing
 
@@ -146,12 +147,14 @@ Disabling ADOFAI during a custom run returns to the title. Disabling QOL leaves 
 - Custom runs must stay marked debug. Song mode already hides the building pictures, so custom playback no longer drives Main-mode picture stages.
 - Song files are `.ogg` or `.wav`.
 - Song mode lists a custom chart at the top of `#sgl`. The button shows the chart song title and artist, with `Custom` instead of stars. `Custom` uses the page serif stack, not the stock `em` sans-serif. Starting it uses the chosen Normal, Hard, or Nightmare difficulty.
+- Each source registers a separate row with `api.use("custom").registerSource({ id, title, hint, onEmpty })`. Dispose all handles on unload. The empty ADOFAI row opens the import dialog.
 - A custom chart starts through the song-mode path: hide `#sgb`, set `SONG` to a synthetic song with a unique id, add `body.song`, set `fresh=false`, then `start(songH)`. Native `songGo` looks the id up in `SONGS`, so the custom loader hooks `songGo` and starts the imported chart itself. Again after the result screen also calls `songGo(songLast)`.
 - While `SONG` is set, `boardDone` returns immediately, `picStep` hides the building pictures, and `body.song` hides `#pt`. Custom playback still replaces `plan`, `chart`, `grow`, `drum`, and board scroll so the imported nails and song play. Custom runs end with `songEnd`, not Main-mode `finish`.
 - Choosing a stock song, or starting Main mode, must leave the imported chart inactive. Stock `songGo` must still run for real `SONGS` ids.
 - No Fail, Autoplay, the scrubber, and scroll speed apply only while the custom chart is active. Native Main mode and stock Song mode keep vanilla fail and hit rules.
+- Use `api.use("custom")?.isCustomTrack()` to test active custom playback. Pass a song object to classify it during selection or results. QOL blocks manual strikes and releases only during custom Autoplay. The localized `#scl` score label records Autoplay and No Fail independently through results, even if switched off. Add Scrubber only after a committed in-run seek. Keep all three feature names in English and include the local translation and custom-only qualifier in non-English settings. Keep pause, resume and UI input working.
 - Loaded chart and song bytes persist in IndexedDB `kanaderu-adofai` until Clear.
-- Import controls live in a cloned `#ask` dialog opened from an `ADOFAI` footer button. The custom chart still appears at the top of `#sgl`. QOL controls live in a cloned `#ask` dialog opened from a footer button inserted at the left of `.foot`. The combo counter sits under `#ms` and is on by default. QOL settings persist in localStorage `kanaderu-qol`.
+- Import controls live in a cloned `#ask` dialog opened from the `ADOFAI` footer button or empty song row. The custom chart still appears at the top of `#sgl`. QOL controls live in a cloned `#ask` dialog opened from a footer button inserted at the left of `.foot`. The combo counter sits under `#ms` and is on by default. QOL settings persist in localStorage `kanaderu-qol`.
 
 ## Site updates
 
@@ -174,7 +177,7 @@ The default page bundle must stay an unminified classic IIFE. Module scope and r
 
 ### Binding catalog
 
-Hooked functions: `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `i18nDom`.
+Hooked functions: `strikeAt`, `releaseAt`, `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `i18nDom`.
 
 Mutated or read `let`s: `mode`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `streak`, `SONG`, `songH`, `songLast`, `fresh`, `lines`, `hams`, `busMus`, `cal`, `pic`.
 
@@ -184,7 +187,7 @@ SFX keys: nail `t`/`k`/`g`, `tk`, `gu`, `pon`, `pf`; hammer `dent`, `crack`, `be
 
 ## Testing
 
-- Run `npm test`, `node test/timeline.test.mjs`, or `node test/i18n.test.mjs`.
+- Run `npm test` for timeline, localization, and custom loader integration tests.
 - Local Camellia and yararara chart packs live in `charts/`. That folder is gitignored.
 - The OFNR chart used for hold and WAV checks lives at `/Users/username/Downloads/Once Forgotten, Nothing Remains/ofnr.adofai` with `OnceForgottenNothingRemains.wav`.
 - Mute all SFX before playback tests. The song should stay audible.

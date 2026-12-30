@@ -5,8 +5,8 @@ import {
   SCROLL_MIN,
   SCROLL_SLIDER_MAX,
   SCROLL_SLIDER_MIN
-} from "../adofai/runtime/constants.ts";
-import type { AdoFaiService } from "../adofai/service.ts";
+} from "../custom/runtime/constants.ts";
+import type { CustomService } from "../custom/service.ts";
 import { sfxState, setMuteSfx } from "./sfx.ts";
 import { saveQolSettings } from "./storage.ts";
 
@@ -27,7 +27,7 @@ let scroll: HTMLInputElement | null = null;
 let scrollPct: HTMLInputElement | null = null;
 let muteButton: HTMLButtonElement | null = null;
 let scrubbing = false;
-let serviceRef: AdoFaiService | null = null;
+let serviceRef: CustomService | null = null;
 let onComboChange: ((value: boolean) => void) | null = null;
 
 function formatTime(value: number): string {
@@ -37,9 +37,9 @@ function formatTime(value: number): string {
   return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
 }
 
-export function updateScrubber(service: AdoFaiService | null, ts?: number): void {
+export function updateScrubber(service: CustomService | null, ts?: number): void {
   if (!seek || !seekLabel || !dialog || dialog.hidden) return;
-  if (!service || !service.chart() || !service.active()) {
+  if (!service || !service.chart() || !service.isCustomTrack()) {
     scrubbing = false;
     seek.disabled = true;
     seek.max = "1";
@@ -60,9 +60,9 @@ export function updateScrubber(service: AdoFaiService | null, ts?: number): void
   if (seekLabel.textContent !== label) seekLabel.textContent = label;
 }
 
-export function updateScrollControls(service: AdoFaiService | null): void {
+export function updateScrollControls(service: CustomService | null): void {
   if (!scroll || !scrollPct) return;
-  const enabled = !!(service && service.active());
+  const enabled = !!(service && service.isCustomTrack());
   scroll.disabled = !enabled;
   scrollPct.disabled = !enabled;
   if (document.activeElement === scroll || document.activeElement === scrollPct) return;
@@ -74,6 +74,10 @@ export function updateScrollControls(service: AdoFaiService | null): void {
 
 function bindSwitch(api: KanaderuApi, id: string, label: string, checked: boolean, onChange: (value: boolean) => void): HTMLButtonElement {
   const button = api.ui.cloneSwitch(id, label, checked);
+  // Translated setting names can take two lines in the game's narrow dialog.
+  button.style.whiteSpace = "normal";
+  button.style.height = "auto";
+  button.style.lineHeight = "1.3";
   button.addEventListener("click", () => {
     const next = !api.ui.switchChecked(button);
     api.ui.setSwitch(button, next);
@@ -102,7 +106,7 @@ export function refreshQolUi(): void {
   setSwitchLabel("adofai-bg-sfx", t("Background sounds"));
   if (muteButton) muteButton.textContent = t(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX");
   const seekTitle = document.getElementById("adofai-seek-label");
-  if (seekTitle) seekTitle.textContent = t("Song (custom only)");
+  if (seekTitle) seekTitle.textContent = t("Scrubber (custom only)");
   const scrollTitle = document.getElementById("adofai-scroll-label");
   if (scrollTitle) scrollTitle.textContent = t("Scroll speed (custom only)");
   const close = document.getElementById("kanaderu-qol-close");
@@ -112,7 +116,8 @@ export function refreshQolUi(): void {
 export function mountQolUi(
   api: KanaderuApi,
   flags: QolFlags,
-  service: AdoFaiService | null,
+  service: CustomService | null,
+  assists: { setAutoplay(value: boolean): void; setNoFail(value: boolean): void },
   comboChange?: (value: boolean) => void
 ): void {
   serviceRef = service;
@@ -133,14 +138,8 @@ export function mountQolUi(
   dialog = parts.box;
 
   parts.body.append(
-    bindSwitch(api, "adofai-nofail", t("No Fail (custom only)"), flags.noFail, (value) => {
-      flags.noFail = value;
-      saveQolSettings({ noFail: value });
-    }),
-    bindSwitch(api, "adofai-auto", t("Autoplay (custom only)"), flags.autoplay, (value) => {
-      flags.autoplay = value;
-      saveQolSettings({ autoplay: value });
-    }),
+    bindSwitch(api, "adofai-nofail", t("No Fail (custom only)"), flags.noFail, assists.setNoFail),
+    bindSwitch(api, "adofai-auto", t("Autoplay (custom only)"), flags.autoplay, assists.setAutoplay),
     bindSwitch(api, "qol-combo", t("Combo counter"), flags.combo, (value) => {
       flags.combo = value;
       saveQolSettings({ combo: value });
@@ -173,25 +172,25 @@ export function mountQolUi(
   parts.body.appendChild(muteRow);
 
   const seekTitle = api.ui.statusText("adofai-seek-label");
-  seekTitle.textContent = t("Song (custom only)");
+  seekTitle.textContent = t("Scrubber (custom only)");
   seekTitle.style.fontWeight = "700";
   seekTitle.style.marginTop = "4px";
   seek = api.ui.rangeInput("adofai-seek", 0, 1, 0.1, 0);
   seekLabel = api.ui.statusText("adofai-seek-time");
   seekLabel.style.textAlign = "center";
-  seek.addEventListener("pointerdown", () => {
-    if (!seek || seek.disabled || !serviceRef?.active()) return;
-    scrubbing = true;
+  seek.addEventListener("pointercancel", () => {
+    scrubbing = false;
+    updateScrubber(serviceRef);
   });
   seek.addEventListener("input", () => {
-    if (!seek || seek.disabled || !serviceRef?.active()) return;
+    if (!seek || seek.disabled || !serviceRef?.isCustomTrack()) return;
     scrubbing = true;
     updateScrubber(serviceRef, Number(seek.value));
   });
   const finishSeek = () => {
     if (!scrubbing || !seek) return;
     scrubbing = false;
-    if (!serviceRef?.active()) return;
+    if (!serviceRef?.isCustomTrack()) return;
     serviceRef.seekTo(Number(seek.value));
   };
   seek.addEventListener("change", finishSeek);
@@ -204,13 +203,13 @@ export function mountQolUi(
   scroll = api.ui.rangeInput("adofai-scroll", SCROLL_SLIDER_MIN, SCROLL_SLIDER_MAX, 5, service?.scrollPct() || 100);
   scrollPct = api.ui.numberInput("adofai-scroll-pct", SCROLL_MIN, SCROLL_MAX, service?.scrollPct() || 100);
   scroll.addEventListener("input", () => {
-    if (!scroll || scroll.disabled || !serviceRef?.active()) return;
+    if (!scroll || scroll.disabled || !serviceRef?.isCustomTrack()) return;
     const next = serviceRef.setScrollPct(scroll.value);
     if (scrollPct) scrollPct.value = String(next);
     saveQolSettings({ scrollPct: next });
   });
   scrollPct.addEventListener("change", () => {
-    if (!scrollPct || scrollPct.disabled || !serviceRef?.active()) return;
+    if (!scrollPct || scrollPct.disabled || !serviceRef?.isCustomTrack()) return;
     const next = serviceRef.setScrollPct(scrollPct.value);
     if (scroll) scroll.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, next)));
     scrollPct.value = String(next);
@@ -231,7 +230,7 @@ export function mountQolUi(
   updateScrollControls(service);
 }
 
-export function syncQolUi(service: AdoFaiService | null): void {
+export function syncQolUi(service: CustomService | null): void {
   serviceRef = service;
   if (service && scroll && scrollPct) {
     scroll.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, service.scrollPct())));

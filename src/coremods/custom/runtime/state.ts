@@ -1,9 +1,9 @@
-import type { ChartTimeline } from "../chart/types.ts";
+import type { CustomChart } from "../types.ts";
 
 export type ModState = {
-  chart: ChartTimeline | null;
+  chart: CustomChart | null;
   songBytes: Uint8Array | null;
-  songName: string;
+  sourceId: string | null;
   buffer: AudioBuffer | null;
   source: AudioBufferSourceNode | null;
   songStarted: boolean;
@@ -24,7 +24,7 @@ export type ModState = {
 export const state: ModState = {
   chart: null,
   songBytes: null,
-  songName: "",
+  sourceId: null,
   buffer: null,
   source: null,
   songStarted: false,
@@ -44,13 +44,16 @@ export const state: ModState = {
 
 export const captured = { ac: null as AudioContext | null };
 
-const listeners = new Set<() => void>();
+export type ChangeListener = (reason?: "seek") => void;
+const listeners = new Set<ChangeListener>();
 
-export function onImporterChange(listener: () => void): () => void {
+export function onChange(listener: ChangeListener): () => void {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
 
-export function notifyImporter(): void {
-  for (const listener of listeners) listener();
+export function notifyChange(reason?: "seek"): void {
+  for (const listener of listeners) {
+    try { listener(reason); } catch (error) { console.error("[Kanaderu:custom] Listener failed", error); }
+  }
 }

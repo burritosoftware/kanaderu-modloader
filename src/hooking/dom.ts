@@ -1,4 +1,5 @@
 export const GAME_DOM = {
+  scoreLabel: "scl",
   songBox: "sgb",
   songList: "sgl",
   songDifficulty: "sgs",

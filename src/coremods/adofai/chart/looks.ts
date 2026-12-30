@@ -1,6 +1,6 @@
 import type { AdoLevel, FloorLook, TapNote } from "./types.ts";
 
-const STYLE_NAIL: Record<string, number> = {
+const STYLE_NAIL: Record<string, 1 | 2 | 3> = {
   Minimal: 1,
   Standard: 1,
   Basic: 2,
@@ -52,11 +52,12 @@ export function buildFloorLooks(data: AdoLevel, tileCount: number): FloorLook {
   return { styles, twirl };
 }
 
-export function nailTypeFor(style: string, twirl: boolean, hold: boolean): number {
+export function nailTypeFor(style: string, twirl: boolean, hold: false): 1 | 2 | 3;
+export function nailTypeFor(style: string, twirl: boolean, hold: boolean): 1 | 2 | 3 | 4;
+export function nailTypeFor(style: string, twirl: boolean, hold: boolean): 1 | 2 | 3 | 4 {
   if (hold) return 4;
-  let type = STYLE_NAIL[style] || 1;
-  if (twirl) type = Math.min(3, type + 1);
-  return type;
+  const type = STYLE_NAIL[style] || 1;
+  return twirl ? (type === 1 ? 2 : 3) : type;
 }
 
 export function makeTapNote(time: number, floor: number, looks: FloorLook, mid: boolean): TapNote {

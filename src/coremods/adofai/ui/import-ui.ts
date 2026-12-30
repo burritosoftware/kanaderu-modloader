@@ -2,9 +2,8 @@ import type { KanaderuApi } from "../../../modloader/types.ts";
 import { t, type LocInput, type LocVars } from "../../../i18n/index.ts";
 import { buildTimeline, parseAdoFai, pickLevelFiles, unzip } from "../chart/index.ts";
 import { log } from "../log.ts";
-import { maybeDecode, stopSong } from "../runtime/audio.ts";
+import { commitImport, decodeSong, state, type ImportData } from "../service.ts";
 import { clearSession, loadSession, saveSession } from "../runtime/persist.ts";
-import { notifyImporter, state } from "../runtime/state.ts";
 
 const LEVEL_ID = "adofai-level";
 const SONG_ID = "adofai-song";
@@ -46,7 +45,6 @@ export function showLoaded(): void {
       song
     }
   );
-  notifyImporter();
 }
 
 function chartSummary(): string {
@@ -74,103 +72,121 @@ async function persistCurrent(): Promise<void> {
   }
 }
 
+// Separate files may be selected concurrently. Newer choices supersede
+// older reads of the same kind, even when the older decode finishes last.
+let levelRevision = 0;
+let audioRevision = 0;
+
+function invalidateImports(): void {
+  levelRevision++;
+  audioRevision++;
+}
+
 export async function restoreSession(): Promise<void> {
+  if (state.chart || state.songBytes) return;
+  const level = levelRevision;
+  const audio = audioRevision;
+  const current = () => mounted && level === levelRevision && audio === audioRevision;
   try {
     const saved = await loadSession();
-    if (!saved || !saved.chart) return;
-    state.chart = saved.chart;
-    state.songName = saved.songName || "";
-    state.songBytes = saved.songBytes ? new Uint8Array(saved.songBytes) : null;
-    state.buffer = null;
-    await maybeDecode();
+    if (!current() || !saved?.chart) return;
+    const songBytes = saved.songBytes ? new Uint8Array(saved.songBytes) : null;
+    const buffer = songBytes ? await decodeSong(songBytes) : null;
+    if (!current()) return;
+    commitImport({ chart: saved.chart, songName: saved.songName || "", songBytes, buffer });
     showLoaded();
     log.info("Restored saved chart", chartSummary(), state.songName ? "song " + state.songName : "no song");
   } catch (err) {
+    if (!current()) return;
     setStatus("Could not restore the saved chart.");
     log.error("Could not restore the saved chart", err);
   }
 }
 
-export async function loadChartText(text: string): Promise<void> {
-  state.chart = buildTimeline(parseAdoFai(text));
-  await maybeDecode();
-  await persistCurrent();
+async function saveImport(changes: Partial<ImportData>): Promise<void> {
+  commitImport(changes);
   showLoaded();
+  await persistCurrent();
+}
+
+export async function loadChartText(text: string): Promise<void> {
+  levelRevision++;
+  await saveImport({ chart: buildTimeline(parseAdoFai(text)) });
   log.info("Loaded chart", chartSummary());
 }
 
-export async function loadSongBytes(bytes: Uint8Array | ArrayBuffer, name?: string): Promise<void> {
-  state.songBytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  state.songName = name || "song.ogg";
-  state.buffer = null;
-  await maybeDecode();
-  await persistCurrent();
-  showLoaded();
-  const decoded = state.buffer as AudioBuffer | null;
-  log.info("Loaded song", state.songName, decoded ? decoded.duration.toFixed(2) + "s" : "decode pending");
+async function importAudio(bytes: Uint8Array, name: string, request: number): Promise<void> {
+  if (request !== audioRevision) return;
+  const buffer = await decodeSong(bytes);
+  if (request !== audioRevision) return;
+  await saveImport({ songBytes: bytes, songName: name, buffer });
+  log.info("Loaded song", name, buffer ? buffer.duration.toFixed(2) + "s" : "decode pending");
+}
+
+export function loadSongBytes(bytes: Uint8Array | ArrayBuffer, name?: string): Promise<void> {
+  return importAudio(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), name || "song.ogg", ++audioRevision);
 }
 
 async function onLevel(ev: Event): Promise<void> {
   const input = ev.target as HTMLInputElement;
-  const file = input.files && input.files[0];
+  const file = input.files?.[0];
   input.value = "";
   if (!file) return;
+  const level = ++levelRevision;
+  const audio = audioRevision;
   try {
     setStatus("Reading {name}…", { name: file.name });
     if (/\.zip$/i.test(file.name)) {
-      const packed = pickLevelFiles(await unzip(await file.arrayBuffer()));
-      state.chart = packed.chart;
-      if (packed.ogg) {
-        state.songBytes = packed.ogg.data;
-        state.songName = packed.ogg.name;
-        state.buffer = null;
+      const files = await unzip(await file.arrayBuffer());
+      if (level !== levelRevision) return;
+      const { chart, ogg } = pickLevelFiles(files);
+      if (ogg && audio === audioRevision) {
+        const request = ++audioRevision;
+        const buffer = await decodeSong(ogg.data);
+        if (level !== levelRevision) return;
+        if (request === audioRevision) {
+          await saveImport({ chart, songBytes: ogg.data, songName: ogg.name, buffer });
+          return;
+        }
       }
+      await saveImport({ chart });
     } else {
-      state.chart = buildTimeline(parseAdoFai(await file.text()));
+      const text = await file.text();
+      if (level !== levelRevision) return;
+      await saveImport({ chart: buildTimeline(parseAdoFai(text)) });
     }
-    await maybeDecode();
-    await persistCurrent();
-    showLoaded();
-    log.info("Loaded level", file.name, chartSummary(), packedSongName());
+    log.info("Loaded level", file.name, chartSummary());
   } catch (err) {
+    if (level !== levelRevision) return;
     setStatus("Could not load level: {error}", { error: errorText(err) });
     log.error("Could not load level", file.name, err);
   }
 }
 
-function packedSongName(): string {
-  return state.songName ? "song " + state.songName : "no song";
-}
-
 async function onSong(ev: Event): Promise<void> {
   const input = ev.target as HTMLInputElement;
-  const file = input.files && input.files[0];
+  const file = input.files?.[0];
   input.value = "";
   if (!file) return;
+  const request = ++audioRevision;
   try {
-    await loadSongBytes(await file.arrayBuffer(), file.name);
+    await importAudio(new Uint8Array(await file.arrayBuffer()), file.name, request);
   } catch (err) {
+    if (request !== audioRevision) return;
     setStatus("Could not decode song: {error}", { error: errorText(err) });
     log.error("Could not decode song", file.name, err);
   }
 }
 
 export async function clearChart(): Promise<void> {
-  state.chart = null;
-  state.songBytes = null;
-  state.buffer = null;
-  state.songName = "";
-  state.active = false;
-  state.wantCustom = false;
-  state.startAt = 0;
-  stopSong();
+  invalidateImports();
+  commitImport({ chart: null, songBytes: null, buffer: null, songName: "" });
+  setStatus("Chart cleared. Vanilla Kanaderu is active.");
   try {
     await clearSession();
   } catch (err) {
     log.error("Could not clear the saved chart", err);
   }
-  notifyImporter();
-  setStatus("Chart cleared. Vanilla Kanaderu is active.");
   log.info("Cleared chart and song");
 }
 
@@ -198,14 +214,16 @@ export function refreshImportButton(): void {
   refreshImportUi();
 }
 
+export function openImportUi(api: KanaderuApi): void {
+  if (dialog) api.ui.openDialog(dialog);
+}
+
 export function mountImportUi(api: KanaderuApi): void {
   if (mounted) return;
 
   if (!openButton) {
     openButton = api.ui.cloneFooterButton("ADOFAI", OPEN_ID);
-    openButton.addEventListener("click", () => {
-      if (dialog) api.ui.openDialog(dialog);
-    });
+    openButton.addEventListener("click", () => openImportUi(api));
     api.ui.insertFooterButton(openButton);
   }
 
@@ -249,6 +267,7 @@ export function mountImportUi(api: KanaderuApi): void {
 }
 
 export function unmountImportUi(): void {
+  invalidateImports();
   dialog?.remove();
   openButton?.remove();
   dialog = null;

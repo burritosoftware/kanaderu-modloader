@@ -188,14 +188,34 @@ export const STRINGS: Record<string, Translation> = {
     th: "โหลดชาร์ต ADOFAI แล้วเลือกจากรายการเพลง"
   },
   "No Fail (custom only)": {
-    ja: "ミス無効（カスタムのみ）",
-    ko: "실패 없음 (커스텀만)",
-    th: "ไม่พลาด (เฉพาะชาร์ตกำหนดเอง)"
+    ja: "No Fail（ゲームオーバーなし、カスタムのみ）",
+    ko: "No Fail (실패 방지, 커스텀만)",
+    th: "No Fail (เล่นต่อแม้พลาด, เฉพาะชาร์ตกำหนดเอง)"
+  },
+  "Score ({features} used)": {
+    ja: "得点（{features}使用）",
+    ko: "점수 ({features} 사용)",
+    th: "คะแนน (ใช้ {features})"
+  },
+  "Score (No Fail used)": {
+    ja: "得点（No Fail使用）",
+    ko: "점수 (No Fail 사용)",
+    th: "คะแนน (ใช้ No Fail)"
+  },
+  "Score (Autoplay & No Fail used)": {
+    ja: "得点（Autoplay & No Fail使用）",
+    ko: "점수 (Autoplay & No Fail 사용)",
+    th: "คะแนน (ใช้ Autoplay & No Fail)"
+  },
+  "Score (Autoplay used)": {
+    ja: "得点（Autoplay使用）",
+    ko: "점수 (Autoplay 사용)",
+    th: "คะแนน (ใช้ Autoplay)"
   },
   "Autoplay (custom only)": {
-    ja: "オートプレイ（カスタムのみ）",
-    ko: "자동 플레이 (커스텀만)",
-    th: "เล่นอัตโนมัติ (เฉพาะชาร์ตกำหนดเอง)"
+    ja: "Autoplay（自動プレイ、カスタムのみ）",
+    ko: "Autoplay (자동 플레이, 커스텀만)",
+    th: "Autoplay (เล่นอัตโนมัติ, เฉพาะชาร์ตกำหนดเอง)"
   },
   "Combo counter": {
     ja: "コンボ表示",
@@ -227,15 +247,20 @@ export const STRINGS: Record<string, Translation> = {
     ko: "효과음 다시 켜기",
     th: "เปิดเสียงเอฟเฟกต์ทั้งหมด"
   },
+  "Scrubber (custom only)": {
+    ja: "Scrubber（再生位置の調整、カスタムのみ）",
+    ko: "Scrubber (재생 위치 조절, 커스텀만)",
+    th: "Scrubber (เลื่อนตำแหน่งเพลง, เฉพาะชาร์ตกำหนดเอง)"
+  },
   "Song (custom only)": {
     ja: "曲（カスタムのみ）",
     ko: "곡 (커스텀만)",
     th: "เพลง (เฉพาะชาร์ตกำหนดเอง)"
   },
   "Scroll speed (custom only)": {
-    ja: "スクロール速度（カスタムのみ）",
-    ko: "스크롤 속도 (커스텀만)",
-    th: "ความเร็วการเลื่อน (เฉพาะชาร์ตกำหนดเอง)"
+    ja: "Scroll speed（スクロール速度、カスタムのみ）",
+    ko: "Scroll speed (스크롤 속도, 커스텀만)",
+    th: "Scroll speed (ความเร็วการเลื่อน, เฉพาะชาร์ตกำหนดเอง)"
   }
 };
 

@@ -18,11 +18,15 @@ Use the **ADOFAI** button to import a .adofai level and song (.ogg or .wav). It 
 
 QOL options such as No Fail, Autoplay, the combo counter, SFX mutes, the scrubber, and scroll speed are in the **QOL** button next to it. The combo counter is on by default, and QOL settings stay saved. No Fail, Autoplay, the scrubber, and scroll speed apply only to custom charts, to prevent cheating on the base game.
 
+During custom Autoplay, manual hits are disabled. Pause and menu controls still work. Turning Autoplay off restores manual input immediately. The score label records Autoplay and No Fail whenever enabled, and Scrubber when you seek during a run. If you use all three, **Score (Autoplay, No Fail & Scrubber used)** stays visible through results.
+
 Use the userscript manager menu to enable or disable the ADOFAI importer, QOL, or any extra mods. Some core mods are required for the modloader to function and cannot be disabled.
 
 ## Custom Mods
 
-You can install mods either by baking them into the userscript, or by installing them as an external, separate userscript. Custom mods have access to hooking and UI APIs that allow for easier development. You can point a coding agent at this repository and ask it to create a Kanaderu mod compatible with this modloader and its respective hooking and UI APIs.
+See the [developer guides](docs/README.md) for [creating a mod](docs/creating-a-mod.md), [hooks](docs/hooking-api.md), [UI controls](docs/ui-api.md) and [custom song loaders](docs/custom-song-loaders.md). You can point a coding agent at this repository and ask it to create a Kanaderu mod compatible with this modloader and respective APIs available.
+
+You can install mods either by baking them into the userscript, or by installing them as an external, separate userscript. Custom mods have access to hooking and UI APIs that allow for easier development.
 
 ### External Mods (recommended)
 Mod objects can also be shipped as a separate userscript that calls `window.__kanaderu.register(mod)`.

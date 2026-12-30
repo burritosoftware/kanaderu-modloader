@@ -27,6 +27,8 @@ import {
   currentSongEnd,
   currentSongGo,
   currentSongList,
+  currentStrikeAt,
+  currentReleaseAt,
   currentStart,
   currentTick,
   currentToTitle,
@@ -50,6 +52,8 @@ import {
   replaceSongEnd,
   replaceSongGo,
   replaceSongList,
+  replaceStrikeAt,
+  replaceReleaseAt,
   replaceStart,
   replaceTick,
   replaceToTitle
@@ -64,6 +68,8 @@ export const HOOK_NAMES = [
   "drum",
   "start",
   "buildRun",
+  "strikeAt",
+  "releaseAt",
   "hurt",
   "snap",
   "finish",
@@ -92,6 +98,8 @@ export type HookFns = {
   drum: (ts: number) => void;
   start: (h?: number) => unknown;
   buildRun: () => unknown;
+  strikeAt: NonNullable<typeof strikeAt>;
+  releaseAt: NonNullable<typeof releaseAt>;
   hurt: (p: Parameters<typeof hurt>[0], x?: unknown) => void;
   snap: (q: unknown, x?: unknown) => unknown;
   finish: (c?: boolean) => unknown;
@@ -130,6 +138,8 @@ const handlers: { [K in HookName]: Array<HandlerEntry<K>> } = {
   drum: [],
   start: [],
   buildRun: [],
+  strikeAt: [],
+  releaseAt: [],
   hurt: [],
   snap: [],
   finish: [],
@@ -174,7 +184,9 @@ function invoke<K extends HookName>(name: K, args: Parameters<HookFns[K]>): Retu
   return callAt(0, args);
 }
 
-function wrapRequired<K extends Exclude<HookName, "songList" | "songGo" | "songEnd" | "i18nDom">>(
+type RequiredHook = Exclude<HookName, "songList" | "songGo" | "songEnd" | "i18nDom" | "strikeAt" | "releaseAt">;
+
+function wrapRequired<K extends RequiredHook>(
   name: K,
   read: () => HookFns[K],
   write: (fn: HookFns[K]) => void
@@ -205,6 +217,17 @@ export function installDispatcher(): void {
   wrapRequired("toTitle", currentToTitle, replaceToTitle);
   wrapRequired("label", currentLabel, replaceLabel);
   wrapRequired("boardDone", currentBoardDone, replaceBoardDone);
+
+  const strike = currentStrikeAt();
+  if (strike) {
+    originals.strikeAt = strike;
+    replaceStrikeAt((...args) => invoke("strikeAt", args));
+  }
+  const release = currentReleaseAt();
+  if (release) {
+    originals.releaseAt = release;
+    replaceReleaseAt((...args) => invoke("releaseAt", args));
+  }
 
   const songListFn = currentSongList();
   if (songListFn) {
@@ -267,7 +290,7 @@ export function original<K extends HookName>(name: K): HookFns[K] | undefined {
   return originals[name];
 }
 
-const liveFns: { [K in Exclude<HookName, "songList" | "songGo" | "songEnd" | "i18nDom">]: () => HookFns[K] } = {
+const liveFns: { [K in RequiredHook]: () => HookFns[K] } = {
   plan: currentPlan,
   chart: currentChart,
   addRow: currentAddRow,
@@ -290,6 +313,8 @@ const liveFns: { [K in Exclude<HookName, "songList" | "songGo" | "songEnd" | "i1
 };
 
 export function current<K extends HookName>(name: K): HookFns[K] | undefined {
+  if (name === "strikeAt") return (currentStrikeAt() ?? originals.strikeAt) as HookFns[K] | undefined;
+  if (name === "releaseAt") return (currentReleaseAt() ?? originals.releaseAt) as HookFns[K] | undefined;
   if (name === "songList") {
     const live = currentSongList();
     return (live || originals.songList) as HookFns[K] | undefined;
@@ -307,7 +332,7 @@ export function current<K extends HookName>(name: K): HookFns[K] | undefined {
     return (live || originals.i18nDom) as HookFns[K] | undefined;
   }
   try {
-    return liveFns[name as Exclude<HookName, "songList" | "songGo" | "songEnd" | "i18nDom">]() as HookFns[K];
+    return liveFns[name as RequiredHook]() as HookFns[K];
   } catch {
     return originals[name];
   }

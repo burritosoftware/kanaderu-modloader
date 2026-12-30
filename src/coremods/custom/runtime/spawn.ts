@@ -1,4 +1,4 @@
-import type { ChartNote } from "../chart/types.ts";
+import type { ChartNote } from "../types.ts";
 import { chartNotes, type ChartGameNote } from "../notes.ts";
 import {
   callDent,
@@ -36,7 +36,7 @@ import {
 } from "./constants.ts";
 import { visualTime } from "./clock.ts";
 import { songDuration } from "./audio.ts";
-import { notifyImporter, state } from "./state.ts";
+import { notifyChange, state } from "./state.ts";
 
 export function pictureStage(n: number): number {
   const last = lastPicture() ?? n;
@@ -94,7 +94,7 @@ export function setScrollPct(value: unknown): number {
     state.scrollPct = next;
     refreshLastBoard();
     if (state.active) state.scrollDirty = true;
-    notifyImporter();
+    notifyChange();
   }
   return next;
 }
@@ -250,7 +250,7 @@ export function hookedAddRow(i: number, origAddRow: (i: number) => GameBoard): G
     note.x = -visualTime(src.t) * speed;
     note.g.position.x = note.x;
     note.custom = src;
-    if (src.twirl && note.k === 3) note.g.scale.multiplyScalar(1.22);
+    if (src.scale) note.g.scale.multiplyScalar(src.scale);
   }
   spawned.sort((a, b) => a.tp - b.tp);
   getNotes().sort((a, b) => a.tp - b.tp);

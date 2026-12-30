@@ -21,11 +21,15 @@
 
 No Fail、Autoplay、コンボ表示、効果音ミュート、スクラバー、スクロール速度などのQOL設定は、隣の **QOL** ボタンにあります。コンボ表示は最初からオンで、QOL設定は保存されます。No Fail、Autoplay、スクラバー、スクロール速度はカスタム譜面のときだけ動き、本編でのチートを防ぎます。
 
+カスタム譜面でAutoplayを使っている間は、手動で釘を打てません。一時停止やメニュー操作は引き続き使えます。Autoplayをオフにするとすぐに手動操作に戻ります。得点欄には、プレイ中に一度でも有効にしたAutoplayとNo Failに加え、再生位置を変更した場合はScrubberも表示されます。3つすべてを使うと、リザルト画面まで「**得点（Autoplay, No Fail & Scrubber使用）**」と表示されます。
+
 Userscriptマネージャのメニューから、ADOFAIインポーター、QOL、追加のModを有効・無効にできます。一部のコアModはModloaderの動作に必要なので、無効にできません。
 
 ## カスタムMod
 
-Modは、Userscriptに焼き込むか、別のUserscriptとして入れるかのどちらでも導入できます。カスタムModは、開発しやすいフックとUIのAPIを使えます。このリポジトリをコーディングエージェントに見せて、このModloaderと、そのフックAPIおよびUI APIに対応したKanaderuのModを作ってもらうこともできます。
+[開発者向けガイド](docs/README.md)では、[Modの作り方](docs/creating-a-mod.md)、[フックAPI](docs/hooking-api.md)、[UIコントロール](docs/ui-api.md)、[カスタム曲ローダー](docs/custom-song-loaders.md)について解説しています。コーディングエージェントにこのリポジトリを参照させて、このModloaderと利用可能なAPIに対応したKanaderuのModを作ってもらうこともできます。
+
+Modは、Userscriptに組み込むことも、独立したUserscriptとしてインストールすることもできます。カスタムModの開発には、フックAPIとUI APIを利用できます。
 
 ### 外部Mod（推奨）
 Modオブジェクトは、`window.__kanaderu.register(mod)` を呼ぶ別のUserscriptとしても配布できます。

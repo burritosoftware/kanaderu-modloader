@@ -1,5 +1,5 @@
 import type { GameNote } from "../../hooking/types.ts";
-import type { ChartNote } from "./chart/types.ts";
+import type { ChartNote } from "./types.ts";
 
 export type ChartGameNote = GameNote & { custom?: ChartNote };
 

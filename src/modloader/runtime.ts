@@ -24,7 +24,7 @@ function persistDisabled(): void {
   writeDisabledIds(ids);
 }
 
-function makeApi(modId: string): KanaderuApi {
+function makeApi(modId: string, signal: AbortSignal): KanaderuApi {
   const api = {
     ...hookApi,
     ui: kanaderuUi,
@@ -34,7 +34,7 @@ function makeApi(modId: string): KanaderuApi {
       provideService(modId, service);
     },
     use<T = unknown>(id: string) {
-      return useService<T>(id);
+      return useService<T>(id, signal);
     },
     unhookAll() {
       unhookOwner(modId);
@@ -64,7 +64,8 @@ function loadRecord(record: ModRecord): void {
     log.info("Skipping disabled mod", modLabel(record));
     return;
   }
-  const api = makeApi(record.mod.id);
+  record.lifetime = new AbortController();
+  const api = makeApi(record.mod.id, record.lifetime.signal);
   setHookOwner(record.mod.id);
   try {
     record.mod.load(api);
@@ -72,6 +73,7 @@ function loadRecord(record: ModRecord): void {
     log.info("Loaded mod", modLabel(record));
   } catch (err) {
     unhookOwner(record.mod.id);
+    record.lifetime.abort();
     dropService(record.mod.id);
     record.loaded = false;
     log.error("Failed to load mod", record.mod.id, err);
@@ -88,6 +90,7 @@ function unloadRecord(record: ModRecord): void {
     log.error("Failed to unload mod", record.mod.id, err);
   }
   unhookOwner(record.mod.id);
+  record.lifetime?.abort();
   dropService(record.mod.id);
   record.loaded = false;
   log.info("Unloaded mod", modLabel(record));
@@ -95,6 +98,10 @@ function unloadRecord(record: ModRecord): void {
 
 export function registerMod(mod: KanaderuMod, bundled = false): void {
   if (!validMod(mod)) throw new Error("Invalid Kanaderu mod");
+  if (!ready && !bundled) {
+    (window.__kanaderuPending ??= []).push(mod);
+    return;
+  }
   if (records.has(mod.id)) {
     log.warn("Ignoring duplicate mod id", mod.id);
     return;
@@ -176,7 +183,7 @@ function drainPending(): void {
 }
 
 export function publishLoader(): void {
-  publicApi = makeApi("loader");
+  publicApi = makeApi("loader", new AbortController().signal);
   const loader: KanaderuLoader = {
     apiVersion: API_VERSION,
     version: META.version,
@@ -189,10 +196,10 @@ export function publishLoader(): void {
   };
   window.__kanaderu = loader;
   log.info("Published window.__kanaderu API", API_VERSION);
-  drainPending();
 }
 
 export function finishBoot(): void {
+  // Early external registrations need the bundled services too.
   ready = true;
   for (const mod of bundledMods) registerMod(mod, true);
   drainPending();

@@ -1,8 +1,8 @@
 import type { KanaderuApi } from "../../modloader/types.ts";
-import { log } from "../adofai/log.ts";
-import { chartNotes, type ChartGameNote } from "../adofai/notes.ts";
-import { startSong, stopSong } from "../adofai/runtime/audio.ts";
-import { clearAt, nowSafe, seekTo, songStillPlaying } from "../adofai/runtime/clock.ts";
+import { log } from "./log.ts";
+import { chartNotes, type ChartGameNote } from "./notes.ts";
+import { startSong, stopSong } from "./runtime/audio.ts";
+import { clearAt, nowSafe, restoreStart, songStillPlaying } from "./runtime/clock.ts";
 import {
   boardOf,
   hookedAddRow,
@@ -10,9 +10,9 @@ import {
   refreshLastBoard,
   relayoutScroll,
   syncScroll
-} from "../adofai/runtime/spawn.ts";
-import { notifyImporter, state } from "../adofai/runtime/state.ts";
-import { installSongButton, playCustomSong, refreshSongButton } from "./song-list.ts";
+} from "./runtime/spawn.ts";
+import { notifyChange, state } from "./runtime/state.ts";
+import { refreshRows, playSong } from "./song-list.ts";
 import { enterSongMode, isCustomSong, makeCustomSong } from "./start.ts";
 
 function customPlan() {
@@ -37,7 +37,7 @@ function takeNextBoard(api: KanaderuApi): number {
 function endCustomRun(api: KanaderuApi): void {
   stopSong();
   state.active = false;
-  notifyImporter();
+  notifyChange();
   try { api.callSongEnd(); } catch (err) {
     log.error("Could not finish the custom song", err);
   }
@@ -79,7 +79,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
   api.hook("start", (next, h) => {
     stopSong();
     const custom = !!state.chart && state.wantCustom;
-    if (!custom) state.wantCustom = false;
+    state.wantCustom = false;
     state.active = custom;
     resetChartFlags();
     if (state.active) {
@@ -87,22 +87,12 @@ export function registerCustomHooks(api: KanaderuApi): void {
       api.markDebugUsed();
       state.endTime = state.chart!.endTime;
       refreshLastBoard();
-      try {
-        const buildRun = api.original("buildRun");
-        if (buildRun) buildRun();
-      } catch (err) {
-        log.error("Could not rebuild the custom run", err);
-      }
+      api.original("buildRun")?.();
     }
     const result = next(h);
     if (state.active) api.markDebugUsed();
-    try {
-      if (api.getMode() !== "title") state.wantCustom = false;
-    } catch {
-      state.wantCustom = false;
-    }
-    if (state.active && state.startAt > 0.05) seekTo(state.startAt, { resume: true });
-    notifyImporter();
+    if (state.active) restoreStart();
+    notifyChange();
     return result;
   });
   api.hook("buildRun", (next) => {
@@ -120,7 +110,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
     if (!c || !songStillPlaying()) stopSong();
     const result = next(c);
     state.active = false;
-    notifyImporter();
+    notifyChange();
     return result;
   });
   api.hook("tick", (next, dt) => {
@@ -132,7 +122,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
     const ts = nowSafe();
     syncScroll(ts);
     try { api.callPoseHammer(dt, ts); } catch { /* ignore */ }
-    notifyImporter();
+    notifyChange();
     if (api.getMode() === "play" && ts > clearAt()) endCustomRun(api);
   });
   api.hook("audioOn", (next) => {
@@ -163,16 +153,17 @@ export function registerCustomHooks(api: KanaderuApi): void {
     state.active = false;
     state.wantCustom = false;
     const result = next();
-    refreshSongButton();
-    notifyImporter();
+    refreshRows();
+    notifyChange();
     return result;
   });
   if (api.original("songGo")) {
     api.hook("songGo", (next, song) => {
       if (isCustomSong(song)) {
-        playCustomSong();
+        playSong(song.id);
         return;
       }
+      state.wantCustom = false;
       return next(song);
     });
   }
@@ -181,7 +172,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
       if (state.active) {
         stopSong();
         state.active = false;
-        notifyImporter();
+        notifyChange();
       }
       return next();
     });
@@ -189,14 +180,14 @@ export function registerCustomHooks(api: KanaderuApi): void {
   if (api.original("songList")) {
     api.hook("songList", (next, h) => {
       const result = next(h);
-      installSongButton(api);
+      refreshRows();
       return result;
     });
   }
   if (api.original("i18nDom")) {
     api.hook("i18nDom", (next) => {
       next();
-      refreshSongButton();
+      refreshRows();
     });
   }
 }

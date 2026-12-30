@@ -22,14 +22,13 @@ assert(resolveLang({}) === "ja", "missing inputs default to Japanese");
 assert(tFor("en", "Load level") === "Load level", "English Load level stays unchanged");
 assert(tFor("en", "Close") === "Close", "English Close stays unchanged");
 assert(tFor("en", "No Fail (custom only)") === "No Fail (custom only)", "English QOL label stays unchanged");
-assert(tFor("en", "Song (custom only)") === "Song (custom only)", "English scrubber label stays unchanged");
-assert(tFor("ja", "Song (custom only)") === "曲（カスタムのみ）", "Japanese scrubber label");
-assert(tFor("ko", "Song (custom only)") === "곡 (커스텀만)", "Korean scrubber label");
-assert(tFor("th", "Song (custom only)") === "เพลง (เฉพาะชาร์ตกำหนดเอง)", "Thai scrubber label");
-assert(tFor("en", "Scroll speed (custom only)") === "Scroll speed (custom only)", "English scroll label stays unchanged");
-assert(tFor("ja", "Scroll speed (custom only)") === "スクロール速度（カスタムのみ）", "Japanese scroll label");
-assert(tFor("ko", "Scroll speed (custom only)") === "스크롤 속도 (커스텀만)", "Korean scroll label");
-assert(tFor("th", "Scroll speed (custom only)") === "ความเร็วการเลื่อน (เฉพาะชาร์ตกำหนดเอง)", "Thai scroll label");
+for (const name of ["Autoplay", "No Fail", "Scrubber", "Scroll speed"]) {
+  const key = name + " (custom only)";
+  assert(tFor("en", key) === key, key);
+  assert(tFor("ja", key).startsWith(name + "（") && /（.+、カスタムのみ）$/.test(tFor("ja", key)), "Japanese " + key);
+  assert(tFor("ko", key).startsWith(name + " (") && /\(.+, 커스텀만\)$/.test(tFor("ko", key)), "Korean " + key);
+  assert(tFor("th", key).startsWith(name + " (") && /\(.+, เฉพาะชาร์ตกำหนดเอง\)$/.test(tFor("th", key)), "Thai " + key);
+}
 assert(tFor("en", "Enabled") === "Enabled", "English Enabled stays unchanged");
 assert(tFor("en", "Disabled") === "Disabled", "English Disabled stays unchanged");
 assert(tFor("en", " (required)") === " (required)", "English required suffix stays unchanged");
@@ -57,6 +56,15 @@ const custom = { en: "Hello", ja: "こんにちは", ko: "안녕", th: "สว�
 assert(tFor("en", custom) === "Hello", "custom map English");
 assert(tFor("ko", custom) === "안녕", "custom map Korean");
 assert(tFor("th", { en: "Hello" }) === "Hello", "custom map falls back to English");
+
+for (const lang of ["en", "ja", "ko", "th"]) {
+  for (const key of ["No Fail (custom only)", "Score (No Fail used)", "Score (Autoplay & No Fail used)"]) {
+    assert(tFor(lang, key).includes("No Fail"), lang + " keeps No Fail in English");
+  }
+  for (const key of ["Autoplay (custom only)", "Score (Autoplay used)", "Score (Autoplay & No Fail used)"]) {
+    assert(tFor(lang, key).includes("Autoplay"), lang + " keeps Autoplay in English");
+  }
+}
 
 for (const [key, row] of Object.entries(STRINGS)) {
   assert(tFor("en", key) === key, "English table key stays unchanged: " + key);

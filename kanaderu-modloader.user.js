@@ -21,6 +21,7 @@
 
   // src/hooking/dom.ts
   var GAME_DOM = {
+    scoreLabel: "scl",
     songBox: "sgb",
     songList: "sgl",
     songDifficulty: "sgs",
@@ -270,14 +271,34 @@
       th: "\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E32\u0E23\u0E4C\u0E15 ADOFAI \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E40\u0E1E\u0E25\u0E07"
     },
     "No Fail (custom only)": {
-      ja: "\u30DF\u30B9\u7121\u52B9\uFF08\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
-      ko: "\uC2E4\uD328 \uC5C6\uC74C (\uCEE4\uC2A4\uD140\uB9CC)",
-      th: "\u0E44\u0E21\u0E48\u0E1E\u0E25\u0E32\u0E14 (\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+      ja: "No Fail\uFF08\u30B2\u30FC\u30E0\u30AA\u30FC\u30D0\u30FC\u306A\u3057\u3001\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
+      ko: "No Fail (\uC2E4\uD328 \uBC29\uC9C0, \uCEE4\uC2A4\uD140\uB9CC)",
+      th: "No Fail (\u0E40\u0E25\u0E48\u0E19\u0E15\u0E48\u0E2D\u0E41\u0E21\u0E49\u0E1E\u0E25\u0E32\u0E14, \u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+    },
+    "Score ({features} used)": {
+      ja: "\u5F97\u70B9\uFF08{features}\u4F7F\u7528\uFF09",
+      ko: "\uC810\uC218 ({features} \uC0AC\uC6A9)",
+      th: "\u0E04\u0E30\u0E41\u0E19\u0E19 (\u0E43\u0E0A\u0E49 {features})"
+    },
+    "Score (No Fail used)": {
+      ja: "\u5F97\u70B9\uFF08No Fail\u4F7F\u7528\uFF09",
+      ko: "\uC810\uC218 (No Fail \uC0AC\uC6A9)",
+      th: "\u0E04\u0E30\u0E41\u0E19\u0E19 (\u0E43\u0E0A\u0E49 No Fail)"
+    },
+    "Score (Autoplay & No Fail used)": {
+      ja: "\u5F97\u70B9\uFF08Autoplay & No Fail\u4F7F\u7528\uFF09",
+      ko: "\uC810\uC218 (Autoplay & No Fail \uC0AC\uC6A9)",
+      th: "\u0E04\u0E30\u0E41\u0E19\u0E19 (\u0E43\u0E0A\u0E49 Autoplay & No Fail)"
+    },
+    "Score (Autoplay used)": {
+      ja: "\u5F97\u70B9\uFF08Autoplay\u4F7F\u7528\uFF09",
+      ko: "\uC810\uC218 (Autoplay \uC0AC\uC6A9)",
+      th: "\u0E04\u0E30\u0E41\u0E19\u0E19 (\u0E43\u0E0A\u0E49 Autoplay)"
     },
     "Autoplay (custom only)": {
-      ja: "\u30AA\u30FC\u30C8\u30D7\u30EC\u30A4\uFF08\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
-      ko: "\uC790\uB3D9 \uD50C\uB808\uC774 (\uCEE4\uC2A4\uD140\uB9CC)",
-      th: "\u0E40\u0E25\u0E48\u0E19\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34 (\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+      ja: "Autoplay\uFF08\u81EA\u52D5\u30D7\u30EC\u30A4\u3001\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
+      ko: "Autoplay (\uC790\uB3D9 \uD50C\uB808\uC774, \uCEE4\uC2A4\uD140\uB9CC)",
+      th: "Autoplay (\u0E40\u0E25\u0E48\u0E19\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34, \u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
     },
     "Combo counter": {
       ja: "\u30B3\u30F3\u30DC\u8868\u793A",
@@ -309,15 +330,20 @@
       ko: "\uD6A8\uACFC\uC74C \uB2E4\uC2DC \uCF1C\uAE30",
       th: "\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E40\u0E2D\u0E1F\u0E40\u0E1F\u0E01\u0E15\u0E4C\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14"
     },
+    "Scrubber (custom only)": {
+      ja: "Scrubber\uFF08\u518D\u751F\u4F4D\u7F6E\u306E\u8ABF\u6574\u3001\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
+      ko: "Scrubber (\uC7AC\uC0DD \uC704\uCE58 \uC870\uC808, \uCEE4\uC2A4\uD140\uB9CC)",
+      th: "Scrubber (\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E40\u0E1E\u0E25\u0E07, \u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+    },
     "Song (custom only)": {
       ja: "\u66F2\uFF08\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
       ko: "\uACE1 (\uCEE4\uC2A4\uD140\uB9CC)",
       th: "\u0E40\u0E1E\u0E25\u0E07 (\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
     },
     "Scroll speed (custom only)": {
-      ja: "\u30B9\u30AF\u30ED\u30FC\u30EB\u901F\u5EA6\uFF08\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
-      ko: "\uC2A4\uD06C\uB864 \uC18D\uB3C4 (\uCEE4\uC2A4\uD140\uB9CC)",
-      th: "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E01\u0E32\u0E23\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19 (\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+      ja: "Scroll speed\uFF08\u30B9\u30AF\u30ED\u30FC\u30EB\u901F\u5EA6\u3001\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
+      ko: "Scroll speed (\uC2A4\uD06C\uB864 \uC18D\uB3C4, \uCEE4\uC2A4\uD140\uB9CC)",
+      th: "Scroll speed (\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E01\u0E32\u0E23\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19, \u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
     }
   };
   function lookup(text, lang2) {
@@ -417,6 +443,7 @@
 
   // src/hooking/dom.ts
   var GAME_DOM = {
+    scoreLabel: "scl",
     songBox: "sgb",
     songList: "sgl",
     songDifficulty: "sgs",
@@ -1000,6 +1027,22 @@
     boardDone = fn;
   }
   __name(replaceBoardDone, "replaceBoardDone");
+  function currentStrikeAt() {
+    return typeof strikeAt === "function" ? strikeAt : void 0;
+  }
+  __name(currentStrikeAt, "currentStrikeAt");
+  function replaceStrikeAt(fn) {
+    strikeAt = fn;
+  }
+  __name(replaceStrikeAt, "replaceStrikeAt");
+  function currentReleaseAt() {
+    return typeof releaseAt === "function" ? releaseAt : void 0;
+  }
+  __name(currentReleaseAt, "currentReleaseAt");
+  function replaceReleaseAt(fn) {
+    releaseAt = fn;
+  }
+  __name(replaceReleaseAt, "replaceReleaseAt");
   function currentSongList() {
     try {
       return typeof songList === "function" ? songList : null;
@@ -1134,6 +1177,8 @@
     "drum",
     "start",
     "buildRun",
+    "strikeAt",
+    "releaseAt",
     "hurt",
     "snap",
     "finish",
@@ -1159,6 +1204,8 @@
     drum: [],
     start: [],
     buildRun: [],
+    strikeAt: [],
+    releaseAt: [],
     hurt: [],
     snap: [],
     finish: [],
@@ -1227,6 +1274,16 @@
     wrapRequired("toTitle", currentToTitle, replaceToTitle);
     wrapRequired("label", currentLabel, replaceLabel);
     wrapRequired("boardDone", currentBoardDone, replaceBoardDone);
+    const strike = currentStrikeAt();
+    if (strike) {
+      originals.strikeAt = strike;
+      replaceStrikeAt((...args) => invoke("strikeAt", args));
+    }
+    const release = currentReleaseAt();
+    if (release) {
+      originals.releaseAt = release;
+      replaceReleaseAt((...args) => invoke("releaseAt", args));
+    }
     const songListFn = currentSongList();
     if (songListFn) {
       originals.songList = songListFn;
@@ -1306,6 +1363,8 @@
     boardDone: currentBoardDone
   };
   function current(name) {
+    if (name === "strikeAt") return currentStrikeAt() ?? originals.strikeAt;
+    if (name === "releaseAt") return currentReleaseAt() ?? originals.releaseAt;
     if (name === "songList") {
       const live = currentSongList();
       return live || originals.songList;
@@ -1436,9 +1495,9 @@
     return "en";
   }
   __name(normalizeLang, "normalizeLang");
-  function resolveLang(source) {
-    if (isLang(source.live)) return source.live;
-    const picked = source.query || source.stored || source.navigator || "ja";
+  function resolveLang(source2) {
+    if (isLang(source2.live)) return source2.live;
+    const picked = source2.query || source2.stored || source2.navigator || "ja";
     return normalizeLang(picked);
   }
   __name(resolveLang, "resolveLang");
@@ -1660,14 +1719,34 @@
       th: "\\u0E42\\u0E2B\\u0E25\\u0E14\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15 ADOFAI \\u0E41\\u0E25\\u0E49\\u0E27\\u0E40\\u0E25\\u0E37\\u0E2D\\u0E01\\u0E08\\u0E32\\u0E01\\u0E23\\u0E32\\u0E22\\u0E01\\u0E32\\u0E23\\u0E40\\u0E1E\\u0E25\\u0E07"
     },
     "No Fail (custom only)": {
-      ja: "\\u30DF\\u30B9\\u7121\\u52B9\\uFF08\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
-      ko: "\\uC2E4\\uD328 \\uC5C6\\uC74C (\\uCEE4\\uC2A4\\uD140\\uB9CC)",
-      th: "\\u0E44\\u0E21\\u0E48\\u0E1E\\u0E25\\u0E32\\u0E14 (\\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+      ja: "No Fail\\uFF08\\u30B2\\u30FC\\u30E0\\u30AA\\u30FC\\u30D0\\u30FC\\u306A\\u3057\\u3001\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
+      ko: "No Fail (\\uC2E4\\uD328 \\uBC29\\uC9C0, \\uCEE4\\uC2A4\\uD140\\uB9CC)",
+      th: "No Fail (\\u0E40\\u0E25\\u0E48\\u0E19\\u0E15\\u0E48\\u0E2D\\u0E41\\u0E21\\u0E49\\u0E1E\\u0E25\\u0E32\\u0E14, \\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+    },
+    "Score ({features} used)": {
+      ja: "\\u5F97\\u70B9\\uFF08{features}\\u4F7F\\u7528\\uFF09",
+      ko: "\\uC810\\uC218 ({features} \\uC0AC\\uC6A9)",
+      th: "\\u0E04\\u0E30\\u0E41\\u0E19\\u0E19 (\\u0E43\\u0E0A\\u0E49 {features})"
+    },
+    "Score (No Fail used)": {
+      ja: "\\u5F97\\u70B9\\uFF08No Fail\\u4F7F\\u7528\\uFF09",
+      ko: "\\uC810\\uC218 (No Fail \\uC0AC\\uC6A9)",
+      th: "\\u0E04\\u0E30\\u0E41\\u0E19\\u0E19 (\\u0E43\\u0E0A\\u0E49 No Fail)"
+    },
+    "Score (Autoplay & No Fail used)": {
+      ja: "\\u5F97\\u70B9\\uFF08Autoplay & No Fail\\u4F7F\\u7528\\uFF09",
+      ko: "\\uC810\\uC218 (Autoplay & No Fail \\uC0AC\\uC6A9)",
+      th: "\\u0E04\\u0E30\\u0E41\\u0E19\\u0E19 (\\u0E43\\u0E0A\\u0E49 Autoplay & No Fail)"
+    },
+    "Score (Autoplay used)": {
+      ja: "\\u5F97\\u70B9\\uFF08Autoplay\\u4F7F\\u7528\\uFF09",
+      ko: "\\uC810\\uC218 (Autoplay \\uC0AC\\uC6A9)",
+      th: "\\u0E04\\u0E30\\u0E41\\u0E19\\u0E19 (\\u0E43\\u0E0A\\u0E49 Autoplay)"
     },
     "Autoplay (custom only)": {
-      ja: "\\u30AA\\u30FC\\u30C8\\u30D7\\u30EC\\u30A4\\uFF08\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
-      ko: "\\uC790\\uB3D9 \\uD50C\\uB808\\uC774 (\\uCEE4\\uC2A4\\uD140\\uB9CC)",
-      th: "\\u0E40\\u0E25\\u0E48\\u0E19\\u0E2D\\u0E31\\u0E15\\u0E42\\u0E19\\u0E21\\u0E31\\u0E15\\u0E34 (\\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+      ja: "Autoplay\\uFF08\\u81EA\\u52D5\\u30D7\\u30EC\\u30A4\\u3001\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
+      ko: "Autoplay (\\uC790\\uB3D9 \\uD50C\\uB808\\uC774, \\uCEE4\\uC2A4\\uD140\\uB9CC)",
+      th: "Autoplay (\\u0E40\\u0E25\\u0E48\\u0E19\\u0E2D\\u0E31\\u0E15\\u0E42\\u0E19\\u0E21\\u0E31\\u0E15\\u0E34, \\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
     },
     "Combo counter": {
       ja: "\\u30B3\\u30F3\\u30DC\\u8868\\u793A",
@@ -1699,15 +1778,20 @@
       ko: "\\uD6A8\\uACFC\\uC74C \\uB2E4\\uC2DC \\uCF1C\\uAE30",
       th: "\\u0E40\\u0E1B\\u0E34\\u0E14\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E40\\u0E2D\\u0E1F\\u0E40\\u0E1F\\u0E01\\u0E15\\u0E4C\\u0E17\\u0E31\\u0E49\\u0E07\\u0E2B\\u0E21\\u0E14"
     },
+    "Scrubber (custom only)": {
+      ja: "Scrubber\\uFF08\\u518D\\u751F\\u4F4D\\u7F6E\\u306E\\u8ABF\\u6574\\u3001\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
+      ko: "Scrubber (\\uC7AC\\uC0DD \\uC704\\uCE58 \\uC870\\uC808, \\uCEE4\\uC2A4\\uD140\\uB9CC)",
+      th: "Scrubber (\\u0E40\\u0E25\\u0E37\\u0E48\\u0E2D\\u0E19\\u0E15\\u0E33\\u0E41\\u0E2B\\u0E19\\u0E48\\u0E07\\u0E40\\u0E1E\\u0E25\\u0E07, \\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+    },
     "Song (custom only)": {
       ja: "\\u66F2\\uFF08\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
       ko: "\\uACE1 (\\uCEE4\\uC2A4\\uD140\\uB9CC)",
       th: "\\u0E40\\u0E1E\\u0E25\\u0E07 (\\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
     },
     "Scroll speed (custom only)": {
-      ja: "\\u30B9\\u30AF\\u30ED\\u30FC\\u30EB\\u901F\\u5EA6\\uFF08\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
-      ko: "\\uC2A4\\uD06C\\uB864 \\uC18D\\uB3C4 (\\uCEE4\\uC2A4\\uD140\\uB9CC)",
-      th: "\\u0E04\\u0E27\\u0E32\\u0E21\\u0E40\\u0E23\\u0E47\\u0E27\\u0E01\\u0E32\\u0E23\\u0E40\\u0E25\\u0E37\\u0E48\\u0E2D\\u0E19 (\\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+      ja: "Scroll speed\\uFF08\\u30B9\\u30AF\\u30ED\\u30FC\\u30EB\\u901F\\u5EA6\\u3001\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
+      ko: "Scroll speed (\\uC2A4\\uD06C\\uB864 \\uC18D\\uB3C4, \\uCEE4\\uC2A4\\uD140\\uB9CC)",
+      th: "Scroll speed (\\u0E04\\u0E27\\u0E32\\u0E21\\u0E40\\u0E23\\u0E47\\u0E27\\u0E01\\u0E32\\u0E23\\u0E40\\u0E25\\u0E37\\u0E48\\u0E2D\\u0E19, \\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
     }
   };
   function lookup(text, lang2) {
@@ -1862,9 +1946,9 @@
   }
   __name(paintSwitch, "paintSwitch");
   function cloneSwitch(id, label3, checked = false) {
-    const source = document.getElementById(GAME_DOM.endlessSwitch);
-    if (!source) throw new Error("Kanaderu UI is missing #" + GAME_DOM.endlessSwitch);
-    const button = source.cloneNode(true);
+    const source2 = document.getElementById(GAME_DOM.endlessSwitch);
+    if (!source2) throw new Error("Kanaderu UI is missing #" + GAME_DOM.endlessSwitch);
+    const button = source2.cloneNode(true);
     button.id = id;
     button.onclick = null;
     const span = button.querySelector("span");
@@ -1921,9 +2005,9 @@
   }
   __name(switchChecked, "switchChecked");
   function cloneDialog(id, title) {
-    const source = document.getElementById(GAME_DOM.pauseDialog);
-    if (!source) throw new Error("Kanaderu UI is missing #" + GAME_DOM.pauseDialog);
-    const box = source.cloneNode(true);
+    const source2 = document.getElementById(GAME_DOM.pauseDialog);
+    if (!source2) throw new Error("Kanaderu UI is missing #" + GAME_DOM.pauseDialog);
+    const box = source2.cloneNode(true);
     box.id = id;
     box.hidden = true;
     box.setAttribute("aria-labelledby", id + "-title");
@@ -2159,9 +2243,8 @@
   __name(buildFloorLooks, "buildFloorLooks");
   function nailTypeFor(style, twirl, hold) {
     if (hold) return 4;
-    let type = STYLE_NAIL[style] || 1;
-    if (twirl) type = Math.min(3, type + 1);
-    return type;
+    const type = STYLE_NAIL[style] || 1;
+    return twirl ? type === 1 ? 2 : 3 : type;
   }
   __name(nailTypeFor, "nailTypeFor");
   function makeTapNote(time, floor, looks, mid) {
@@ -2353,11 +2436,11 @@
     const origin = floors[1] ? floors[1].t : 0;
     const looks = buildFloorLooks(data, floors.length);
     const notes2 = [];
-    let releaseAt = -1;
+    let releaseAt2 = -1;
     for (let i = 1; i < floors.length; i++) {
       const floor = floors[i];
       const songT = (offset + floor.t - origin) / pitch;
-      if (floor.hold < 0 && releaseAt >= 0 && songT <= releaseAt + 1e-3) continue;
+      if (floor.hold < 0 && releaseAt2 >= 0 && songT <= releaseAt2 + 1e-3) continue;
       if (floor.mid || floor.auto) continue;
       if (floor.hold >= 0) {
         const end = (offset + floors[i + 1].t - origin) / pitch;
@@ -2370,7 +2453,7 @@
           style: looks.styles[i],
           type: 4
         });
-        releaseAt = end;
+        releaseAt2 = end;
       } else {
         notes2.push(makeTapNote(songT, i, looks, false));
       }
@@ -2451,6 +2534,86 @@
   }
   __name(pickLevelFiles, "pickLevelFiles");
 
+  // src/coremods/adofai/service.ts
+  var playback;
+  var source;
+  var state = {
+    chart: null,
+    songBytes: null,
+    songName: "",
+    buffer: null,
+    get active() {
+      return adofaiService.active();
+    },
+    get startAt() {
+      return adofaiService.startAt();
+    },
+    get scrollPct() {
+      return playback.scrollPct();
+    }
+  };
+  function connect(service, onEmpty) {
+    playback = service;
+    source = service.registerSource({
+      id: "adofai",
+      title: "ADOFAI Chart",
+      hint: "Load in the ADOFAI menu",
+      onEmpty
+    });
+    publishChart();
+  }
+  __name(connect, "connect");
+  function disconnect() {
+    source?.dispose();
+    source = void 0;
+  }
+  __name(disconnect, "disconnect");
+  function publishChart(data = state) {
+    const chart2 = data.chart;
+    if (!chart2) return source?.clear();
+    source?.set({
+      song: chart2.song,
+      artist: chart2.artist,
+      author: chart2.author,
+      endTime: chart2.endTime,
+      pitch: chart2.pitch,
+      volume: chart2.volume,
+      notes: chart2.notes.map((note) => note.kind === "hold" ? { kind: "hold", t: note.t, end: note.end } : {
+        kind: "tap",
+        t: note.t,
+        type: note.type,
+        scale: note.twirl && note.type === 3 ? 1.22 : 1
+      })
+    }, data.buffer ?? data.songBytes);
+  }
+  __name(publishChart, "publishChart");
+  function commitImport(changes) {
+    const next = { ...state, ...changes };
+    publishChart(next);
+    Object.assign(state, changes);
+  }
+  __name(commitImport, "commitImport");
+  function decodeSong(bytes) {
+    return playback.decode(bytes);
+  }
+  __name(decodeSong, "decodeSong");
+  function selected() {
+    return playback.sourceId() === "adofai";
+  }
+  __name(selected, "selected");
+  var adofaiService = {
+    chart: /* @__PURE__ */ __name(() => state.chart, "chart"),
+    active: /* @__PURE__ */ __name(() => selected() && playback.isCustomTrack(), "active"),
+    startAt: /* @__PURE__ */ __name(() => selected() ? playback.startAt() : 0, "startAt"),
+    scrollPct: /* @__PURE__ */ __name(() => playback.scrollPct(), "scrollPct"),
+    setScrollPct: /* @__PURE__ */ __name((value2) => playback.setScrollPct(value2), "setScrollPct"),
+    seekTo: /* @__PURE__ */ __name((ts, opts) => selected() ? playback.seekTo(ts, opts) : 0, "seekTo"),
+    songChartTime: /* @__PURE__ */ __name(() => selected() ? playback.songChartTime() : null, "songChartTime"),
+    scrubMax: /* @__PURE__ */ __name(() => selected() ? playback.scrubMax() : 0, "scrubMax"),
+    now: /* @__PURE__ */ __name(() => playback.now(), "now"),
+    onChange: /* @__PURE__ */ __name((listener) => playback.onChange(listener), "onChange")
+  };
+
   // src/coremods/adofai/log.ts
   var PREFIX2 = "[Kanaderu:adofai]";
   var log2 = {
@@ -2464,550 +2627,6 @@
       console.error(PREFIX2, ...args);
     }
   };
-
-  // src/coremods/adofai/runtime/state.ts
-  var state = {
-    chart: null,
-    songBytes: null,
-    songName: "",
-    buffer: null,
-    source: null,
-    songStarted: false,
-    decoding: false,
-    active: false,
-    lastBoard: 0,
-    endTime: 0,
-    ac: null,
-    startAt: 0,
-    songChart0: 0,
-    songCtx0: 0,
-    scrollPct: 100,
-    scrollDirty: false,
-    wantCustom: false,
-    relayout: false
-  };
-  var captured = { ac: null };
-  var listeners = /* @__PURE__ */ new Set();
-  function onImporterChange(listener) {
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
-  }
-  __name(onImporterChange, "onImporterChange");
-  function notifyImporter() {
-    for (const listener of listeners) listener();
-  }
-  __name(notifyImporter, "notifyImporter");
-
-  // src/coremods/adofai/notes.ts
-  function chartNotes(notes2) {
-    return notes2;
-  }
-  __name(chartNotes, "chartNotes");
-
-  // src/coremods/adofai/runtime/constants.ts
-  var SCROLL_BPM = 120;
-  var BOARD_SEC = 8 * 60 / SCROLL_BPM;
-  var SCROLL_MIN = 10;
-  var SCROLL_MAX = 1e4;
-  var SCROLL_SLIDER_MIN = 25;
-  var SCROLL_SLIDER_MAX = 400;
-
-  // src/coremods/adofai/runtime/clock.ts
-  var holdChart = null;
-  var holdNotes = [];
-  function chartHolds() {
-    if (!state.chart) {
-      holdChart = null;
-      holdNotes = [];
-      return holdNotes;
-    }
-    if (holdChart !== state.chart) {
-      holdChart = state.chart;
-      holdNotes = state.chart.notes.filter((note) => note.kind === "hold");
-    }
-    return holdNotes;
-  }
-  __name(chartHolds, "chartHolds");
-  function nowSafe() {
-    try {
-      return readNow();
-    } catch {
-      const api = debugApi();
-      return api && typeof api.t === "number" ? api.t : 0;
-    }
-  }
-  __name(nowSafe, "nowSafe");
-  function visualTime(ts) {
-    if (!state.chart) return ts;
-    let shift = 0;
-    for (const note of chartHolds()) {
-      if (ts <= note.t) break;
-      if (ts < note.end) return ts - shift - (ts - note.t);
-      shift += note.end - note.t;
-    }
-    return ts - shift;
-  }
-  __name(visualTime, "visualTime");
-  function clearAt() {
-    const noteEnd = (state.endTime || 0) + 1.2;
-    const songEnd2 = songDuration();
-    return songEnd2 > 0 ? Math.max(noteEnd, songEnd2 + 0.15) : noteEnd;
-  }
-  __name(clearAt, "clearAt");
-  function songStillPlaying() {
-    if (!state.source || !state.buffer) return false;
-    const ctx = getAc() || state.ac;
-    if (!ctx) return false;
-    return nowSafe() < songDuration() - 0.02;
-  }
-  __name(songStillPlaying, "songStillPlaying");
-  function scrubMax() {
-    if (!state.chart) return 0;
-    return Math.max(songDuration(), state.chart.endTime || 0, 1e-3);
-  }
-  __name(scrubMax, "scrubMax");
-  function markPassed(ts) {
-    if (state.chart) {
-      for (const src of state.chart.notes) {
-        const end = src.kind === "hold" ? src.end : src.t;
-        src.autoHit = end < ts - 0.01;
-        src.seen = src.autoHit ? 1 : 0;
-      }
-    }
-    for (const note of chartNotes(getNotes())) {
-      if (!note.custom || !note.custom.autoHit) continue;
-      note.st = note.st || 1;
-      note.hd = 0;
-      note.y = 0;
-      if (note.g) note.g.position.y = note.y;
-    }
-  }
-  __name(markPassed, "markPassed");
-  function rebuildAt(ts) {
-    callHeldOff();
-    for (const board2 of getBoards().slice()) callFreeRow(board2);
-    setBoards([]);
-    setNotes([]);
-    const board = boardOf(Math.max(0, ts));
-    state.scrollDirty = false;
-    setNextB(Math.max(-2, board - 2));
-    const stage = Math.max(0, Math.floor(Math.max(0, ts) / BOARD_SEC));
-    setCur(stage);
-    setMade(stage);
-    callPicReset(pictureStage(stage));
-    try {
-      callLabel();
-    } catch {
-    }
-    callGrow(ts);
-    markPassed(ts);
-    syncScroll(ts);
-  }
-  __name(rebuildAt, "rebuildAt");
-  function setClock(ts) {
-    setSimT(ts);
-    setClkP(0);
-    try {
-      setLatV(-1);
-    } catch {
-    }
-    const ctx = getAc();
-    if (ctx) {
-      setClkA(ctx.currentTime);
-      const lat = readLatency();
-      setT0(ctx.currentTime - ts - lat);
-    }
-    const pause = getPz();
-    if (pause) pause.ts = ts;
-  }
-  __name(setClock, "setClock");
-  function seekTo(raw, opts) {
-    const max = scrubMax();
-    const ts = Math.max(0, Math.min(max || 0, Number(raw) || 0));
-    if (!state.chart) return 0;
-    const mode2 = getMode();
-    if (!state.active || mode2 !== "play" && mode2 !== "wait" && mode2 !== "pause") {
-      state.startAt = ts;
-      notifyImporter();
-      return ts;
-    }
-    const resumeAfter = opts && opts.resume != null ? !!opts.resume : mode2 === "play" || mode2 === "wait";
-    if (mode2 === "play" || mode2 === "wait") {
-      try {
-        callPauseRun();
-      } catch {
-      }
-    }
-    stopSong();
-    rebuildAt(ts);
-    setClock(ts);
-    state.songStarted = false;
-    state.startAt = ts;
-    if (resumeAfter) {
-      try {
-        callAudioOn();
-      } catch {
-      }
-      setMode("play");
-      setClock(ts);
-      setPz(null);
-      gameHud();
-      startSong(nowSafe());
-    } else {
-      const pause = getPz();
-      if (pause) pause.ts = ts;
-    }
-    notifyImporter();
-    return ts;
-  }
-  __name(seekTo, "seekTo");
-
-  // src/coremods/adofai/runtime/spawn.ts
-  function pictureStage(n) {
-    const last = lastPicture() ?? n;
-    const stage = Number(n);
-    if (!Number.isFinite(stage)) return 0;
-    return Math.max(0, Math.min(stage, last));
-  }
-  __name(pictureStage, "pictureStage");
-  function scrollScale() {
-    return state.scrollPct / 100;
-  }
-  __name(scrollScale, "scrollScale");
-  function boardSec() {
-    return BOARD_SEC / scrollScale();
-  }
-  __name(boardSec, "boardSec");
-  function boardOf(time) {
-    return Math.max(0, Math.floor(Math.max(0, visualTime(time)) / boardSec()));
-  }
-  __name(boardOf, "boardOf");
-  var boardIndex = null;
-  function notesForBoard(i) {
-    if (!state.chart) return [];
-    if (!boardIndex || boardIndex.chart !== state.chart || boardIndex.pct !== state.scrollPct) {
-      const map = /* @__PURE__ */ new Map();
-      for (const n of state.chart.notes) {
-        const b = boardOf(n.t);
-        if (!map.has(b)) map.set(b, []);
-        map.get(b).push(n);
-      }
-      boardIndex = { chart: state.chart, pct: state.scrollPct, map };
-    }
-    return boardIndex.map.get(i) || [];
-  }
-  __name(notesForBoard, "notesForBoard");
-  function scrollSpeed() {
-    return getSpb() * SCROLL_BPM / 60 * scrollScale();
-  }
-  __name(scrollSpeed, "scrollSpeed");
-  function clampScroll(value2) {
-    const n = Number(value2);
-    if (!Number.isFinite(n)) return state.scrollPct;
-    return Math.round(Math.max(SCROLL_MIN, Math.min(SCROLL_MAX, n)));
-  }
-  __name(clampScroll, "clampScroll");
-  function refreshLastBoard() {
-    if (!state.chart) return;
-    state.lastBoard = boardOf(Math.max(state.chart.endTime, songDuration())) + 2;
-  }
-  __name(refreshLastBoard, "refreshLastBoard");
-  function setScrollPct(value2) {
-    const next = clampScroll(value2);
-    if (next !== state.scrollPct) {
-      state.scrollPct = next;
-      refreshLastBoard();
-      if (state.active) state.scrollDirty = true;
-      notifyImporter();
-    }
-    return next;
-  }
-  __name(setScrollPct, "setScrollPct");
-  function spawnCustomNail(board, i, src) {
-    const ty = src.type || (src.kind === "hold" ? 4 : 1);
-    const l = 0;
-    const S = readNsOf(i, 1.42);
-    const n = getNt()[ty];
-    const old = ty === 4;
-    const f = 1;
-    const THREE2 = three();
-    const g = new THREE2.Group();
-    const nailG2 = getNailG();
-    const m = new THREE2.Mesh(old ? getOldN().g : nailG2[ty].g, getMn()[ty]);
-    const h = new THREE2.Mesh(old ? getOldN().h : nailG2[ty].h, getMh()[ty]);
-    m.castShadow = h.castShadow = true;
-    m.receiveShadow = true;
-    g.add(m, h);
-    const fat = getFat();
-    g.scale.set(S * fat, S * f, S * fat);
-    const x = -(i * getBb()) * getSpb();
-    const y0 = old ? getOld() * n.h * S : n.h * S * f;
-    g.position.set(x, y0, 0);
-    if (!old) g.rotation.set((callRnd() - 0.5) * 0.07, callRnd() * 6.28, (callRnd() - 0.5) * 0.07);
-    const lines2 = getLines();
-    if (lines2 && lines2[l]) lines2[l].add(g);
-    const q = { t: src.t, kb: 0, k: ty, l, g, b: m, h, x, S, f, st: 0, y: y0, y0, bd: board, pk: board.pl[l], tp: src.t };
-    if (old) {
-      q.t0 = q.t;
-      callDent(board.pl[l].M, x - board.x, 0, 0.15 * S * fat, 0.5);
-    }
-    getNotes().push(q);
-    board.ns.push(q);
-    return q;
-  }
-  __name(spawnCustomNail, "spawnCustomNail");
-  var scrollSeen = /* @__PURE__ */ new Set();
-  function syncScroll(ts) {
-    const speed = scrollSpeed();
-    const x = visualTime(ts) * speed;
-    scrollSeen.clear();
-    for (const board of getBoards()) {
-      for (const plank of board.pl) {
-        const line = plank.m && plank.m.parent;
-        if (line && !scrollSeen.has(line)) {
-          line.position.x = x;
-          scrollSeen.add(line);
-        }
-      }
-    }
-  }
-  __name(syncScroll, "syncScroll");
-  function relayoutScroll(ts) {
-    state.scrollDirty = false;
-    const saved = /* @__PURE__ */ new Map();
-    for (const note of chartNotes(getNotes())) {
-      if (!note.custom) continue;
-      saved.set(note.custom, note);
-      if (note.bend) {
-        for (const mesh of [note.b, note.h]) {
-          mesh.userData.kept = mesh.userData.own;
-          mesh.userData.own = 0;
-        }
-      }
-    }
-    const held = getHams().map((h) => h.u.hold && h.u.hold.custom);
-    let hp = 0;
-    const speed = scrollSpeed();
-    const here = -ts * speed;
-    const lines2 = getLines();
-    const md = getMd();
-    const current3 = getBoards().find((b) => lines2 && lines2[0] && Math.abs(b.x + lines2[0].position.x) <= md.L / 2);
-    if (current3 && current3.pl[0]) hp = current3.pl[0].hp || 0;
-    for (const board of getBoards().slice()) callFreeRow(board);
-    setBoards([]);
-    setNotes([]);
-    setNextB(Math.max(-2, boardOf(Math.max(0, ts)) - 2));
-    for (const src of held) if (src) setNextB(Math.min(getNextB(), boardOf(src.t)));
-    state.relayout = true;
-    try {
-      callGrow(ts);
-    } finally {
-      state.relayout = false;
-    }
-    for (const note of chartNotes(getNotes())) {
-      const old = note.custom ? saved.get(note.custom) : void 0;
-      if (!old) {
-        if (note.custom && note.custom.t < ts - 0.2) {
-          note.st = note.custom.seen || 1;
-          note.y = 0;
-          note.g.position.y = 0;
-          if (note.k === 4) note.g.visible = false;
-        }
-        continue;
-      }
-      for (const key of ["st", "y", "hd", "pd", "th", "s0", "snd", "pon", "free", "late", "fly", "bend", "dr"]) {
-        if (old[key] !== void 0) note[key] = old[key];
-      }
-      note.g.position.y = old.g.position.y;
-      note.g.rotation.copy(old.g.rotation);
-      if (note.fly) {
-        note.g.position.x = old.g.position.x + (note.x - old.x);
-        note.g.position.z = old.g.position.z;
-        note.g.visible = old.g.visible;
-      }
-      if (note.st === 1 && note.k !== 4) note.b.geometry = getNailG()[note.k].S;
-      if (note.bend) {
-        for (const [from, to] of [[old.b, note.b], [old.h, note.h]]) {
-          if (from.userData.kept) {
-            to.geometry = from.geometry;
-            to.userData.own = 1;
-            from.userData.kept = 0;
-          }
-        }
-      }
-    }
-    for (const old of saved.values()) {
-      for (const mesh of [old.b, old.h]) {
-        if (mesh.userData.kept) {
-          mesh.geometry.dispose();
-          mesh.userData.kept = 0;
-        }
-      }
-    }
-    getHams().forEach((h, l) => {
-      if (!held[l]) return;
-      const note = chartNotes(getNotes()).find((n) => n.custom === held[l]);
-      h.u.hold = note || null;
-    });
-    if (hp) {
-      const board = getBoards().find((b) => Math.abs(b.x - here) <= md.L / 2);
-      if (board && board.pl[0]) board.pl[0].hp = hp;
-    }
-    syncScroll(ts);
-  }
-  __name(relayoutScroll, "relayoutScroll");
-  function hookedAddRow(i, origAddRow) {
-    const board = origAddRow(i);
-    if (!state.active || i < 0) return board;
-    const wanted = notesForBoard(i);
-    const spawned = [];
-    for (const note of getNotes()) if (note.bd === board) spawned.push(note);
-    while (spawned.length < wanted.length) {
-      spawned.push(spawnCustomNail(board, i, wanted[spawned.length]));
-    }
-    const speed = scrollSpeed();
-    for (let k = 0; k < spawned.length; k++) {
-      const note = spawned[k];
-      const src = wanted[k];
-      if (!src) continue;
-      note.t = src.kind === "hold" ? src.end : src.t;
-      note.tp = src.t;
-      note.t0 = src.t;
-      note.kb = src.t * SCROLL_BPM / 60;
-      note.x = -visualTime(src.t) * speed;
-      note.g.position.x = note.x;
-      note.custom = src;
-      if (src.twirl && note.k === 3) note.g.scale.multiplyScalar(1.22);
-    }
-    spawned.sort((a, b) => a.tp - b.tp);
-    getNotes().sort((a, b) => a.tp - b.tp);
-    return board;
-  }
-  __name(hookedAddRow, "hookedAddRow");
-
-  // src/coremods/adofai/runtime/audio.ts
-  function wrapAudioContexts() {
-    wrapAudioContext("AudioContext");
-    wrapAudioContext("webkitAudioContext");
-  }
-  __name(wrapAudioContexts, "wrapAudioContexts");
-  function wrapAudioContext(name) {
-    const Orig = window[name];
-    if (!Orig || Orig.__adofaiWrapped) return;
-    const Wrapped = /* @__PURE__ */ __name(function(...args) {
-      const ctx = new Orig(...args);
-      captured.ac = ctx;
-      state.ac = ctx;
-      return ctx;
-    }, "Wrapped");
-    Wrapped.prototype = Orig.prototype;
-    Wrapped.__adofaiWrapped = true;
-    try {
-      window[name] = Wrapped;
-    } catch (err) {
-      log2.warn("Could not wrap", name, err);
-    }
-  }
-  __name(wrapAudioContext, "wrapAudioContext");
-  function gameAc() {
-    const live = getAc();
-    if (live) return live;
-    return state.ac || captured.ac;
-  }
-  __name(gameAc, "gameAc");
-  async function decodeSong() {
-    if (!state.songBytes) return null;
-    const ctx = gameAc();
-    if (!ctx) return null;
-    state.ac = ctx;
-    const copy = state.songBytes.buffer.slice(
-      state.songBytes.byteOffset,
-      state.songBytes.byteOffset + state.songBytes.byteLength
-    );
-    state.buffer = await ctx.decodeAudioData(copy);
-    refreshLastBoard();
-    return state.buffer;
-  }
-  __name(decodeSong, "decodeSong");
-  function startSong(ts) {
-    const ctx = gameAc();
-    if (!ctx || state.songStarted) return;
-    if (!state.buffer) {
-      if (state.songBytes && !state.decoding) {
-        state.decoding = true;
-        decodeSong().then(() => {
-          state.decoding = false;
-          startSong(nowSafe());
-        }).catch((err) => {
-          state.decoding = false;
-          log2.error("Could not decode song during playback", err);
-        });
-      }
-      return;
-    }
-    if (ctx.state !== "running") ctx.resume().catch(() => 0);
-    const src = ctx.createBufferSource();
-    const gain = ctx.createGain();
-    src.buffer = state.buffer;
-    src.playbackRate.value = state.chart ? state.chart.pitch : 1;
-    gain.gain.value = state.chart ? state.chart.volume : 1;
-    src.connect(gain);
-    try {
-      gain.connect(getBusMus() || ctx.destination);
-    } catch {
-      gain.connect(ctx.destination);
-    }
-    const pitch = state.chart ? state.chart.pitch : 1;
-    const when = ctx.currentTime - ts;
-    try {
-      if (when >= ctx.currentTime - 0.01) {
-        src.start(when);
-        state.songChart0 = 0;
-        state.songCtx0 = when;
-      } else {
-        src.start(ctx.currentTime, Math.max(0, ts) * pitch);
-        state.songChart0 = Math.max(0, ts);
-        state.songCtx0 = ctx.currentTime;
-      }
-    } catch {
-      src.start();
-      state.songChart0 = Math.max(0, ts);
-      state.songCtx0 = ctx.currentTime;
-    }
-    state.source = src;
-    state.songStarted = true;
-  }
-  __name(startSong, "startSong");
-  function songChartTime() {
-    const ctx = gameAc();
-    if (!ctx || !state.songStarted) return null;
-    if (ctx.currentTime < state.songCtx0) return 0;
-    return state.songChart0 + (ctx.currentTime - state.songCtx0);
-  }
-  __name(songChartTime, "songChartTime");
-  function stopSong() {
-    if (state.source) {
-      try {
-        state.source.stop();
-      } catch {
-      }
-    }
-    state.source = null;
-    state.songStarted = false;
-  }
-  __name(stopSong, "stopSong");
-  function songDuration() {
-    if (!state.buffer) return 0;
-    const pitch = state.chart && state.chart.pitch ? state.chart.pitch : 1;
-    return state.buffer.duration / pitch;
-  }
-  __name(songDuration, "songDuration");
-  async function maybeDecode() {
-    if (state.songBytes) await decodeSong();
-  }
-  __name(maybeDecode, "maybeDecode");
 
   // src/coremods/adofai/runtime/persist.ts
   var DB_NAME = "kanaderu-adofai";
@@ -3102,7 +2721,6 @@
         song
       }
     );
-    notifyImporter();
   }
   __name(showLoaded, "showLoaded");
   function chartSummary() {
@@ -3128,103 +2746,118 @@
     }
   }
   __name(persistCurrent, "persistCurrent");
+  var levelRevision = 0;
+  var audioRevision = 0;
+  function invalidateImports() {
+    levelRevision++;
+    audioRevision++;
+  }
+  __name(invalidateImports, "invalidateImports");
   async function restoreSession() {
+    if (state.chart || state.songBytes) return;
+    const level = levelRevision;
+    const audio = audioRevision;
+    const current3 = /* @__PURE__ */ __name(() => mounted && level === levelRevision && audio === audioRevision, "current");
     try {
       const saved = await loadSession();
-      if (!saved || !saved.chart) return;
-      state.chart = saved.chart;
-      state.songName = saved.songName || "";
-      state.songBytes = saved.songBytes ? new Uint8Array(saved.songBytes) : null;
-      state.buffer = null;
-      await maybeDecode();
+      if (!current3() || !saved?.chart) return;
+      const songBytes = saved.songBytes ? new Uint8Array(saved.songBytes) : null;
+      const buffer = songBytes ? await decodeSong(songBytes) : null;
+      if (!current3()) return;
+      commitImport({ chart: saved.chart, songName: saved.songName || "", songBytes, buffer });
       showLoaded();
       log2.info("Restored saved chart", chartSummary(), state.songName ? "song " + state.songName : "no song");
     } catch (err) {
+      if (!current3()) return;
       setStatus("Could not restore the saved chart.");
       log2.error("Could not restore the saved chart", err);
     }
   }
   __name(restoreSession, "restoreSession");
-  async function loadChartText(text) {
-    state.chart = buildTimeline(parseAdoFai(text));
-    await maybeDecode();
-    await persistCurrent();
+  async function saveImport(changes) {
+    commitImport(changes);
     showLoaded();
+    await persistCurrent();
+  }
+  __name(saveImport, "saveImport");
+  async function loadChartText(text) {
+    levelRevision++;
+    await saveImport({ chart: buildTimeline(parseAdoFai(text)) });
     log2.info("Loaded chart", chartSummary());
   }
   __name(loadChartText, "loadChartText");
-  async function loadSongBytes(bytes, name) {
-    state.songBytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-    state.songName = name || "song.ogg";
-    state.buffer = null;
-    await maybeDecode();
-    await persistCurrent();
-    showLoaded();
-    const decoded = state.buffer;
-    log2.info("Loaded song", state.songName, decoded ? decoded.duration.toFixed(2) + "s" : "decode pending");
+  async function importAudio(bytes, name, request) {
+    if (request !== audioRevision) return;
+    const buffer = await decodeSong(bytes);
+    if (request !== audioRevision) return;
+    await saveImport({ songBytes: bytes, songName: name, buffer });
+    log2.info("Loaded song", name, buffer ? buffer.duration.toFixed(2) + "s" : "decode pending");
+  }
+  __name(importAudio, "importAudio");
+  function loadSongBytes(bytes, name) {
+    return importAudio(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), name || "song.ogg", ++audioRevision);
   }
   __name(loadSongBytes, "loadSongBytes");
   async function onLevel(ev) {
     const input = ev.target;
-    const file = input.files && input.files[0];
+    const file = input.files?.[0];
     input.value = "";
     if (!file) return;
+    const level = ++levelRevision;
+    const audio = audioRevision;
     try {
       setStatus("Reading {name}\\u2026", { name: file.name });
       if (/\\.zip$/i.test(file.name)) {
-        const packed = pickLevelFiles(await unzip(await file.arrayBuffer()));
-        state.chart = packed.chart;
-        if (packed.ogg) {
-          state.songBytes = packed.ogg.data;
-          state.songName = packed.ogg.name;
-          state.buffer = null;
+        const files = await unzip(await file.arrayBuffer());
+        if (level !== levelRevision) return;
+        const { chart: chart2, ogg } = pickLevelFiles(files);
+        if (ogg && audio === audioRevision) {
+          const request = ++audioRevision;
+          const buffer = await decodeSong(ogg.data);
+          if (level !== levelRevision) return;
+          if (request === audioRevision) {
+            await saveImport({ chart: chart2, songBytes: ogg.data, songName: ogg.name, buffer });
+            return;
+          }
         }
+        await saveImport({ chart: chart2 });
       } else {
-        state.chart = buildTimeline(parseAdoFai(await file.text()));
+        const text = await file.text();
+        if (level !== levelRevision) return;
+        await saveImport({ chart: buildTimeline(parseAdoFai(text)) });
       }
-      await maybeDecode();
-      await persistCurrent();
-      showLoaded();
-      log2.info("Loaded level", file.name, chartSummary(), packedSongName());
+      log2.info("Loaded level", file.name, chartSummary());
     } catch (err) {
+      if (level !== levelRevision) return;
       setStatus("Could not load level: {error}", { error: errorText(err) });
       log2.error("Could not load level", file.name, err);
     }
   }
   __name(onLevel, "onLevel");
-  function packedSongName() {
-    return state.songName ? "song " + state.songName : "no song";
-  }
-  __name(packedSongName, "packedSongName");
   async function onSong(ev) {
     const input = ev.target;
-    const file = input.files && input.files[0];
+    const file = input.files?.[0];
     input.value = "";
     if (!file) return;
+    const request = ++audioRevision;
     try {
-      await loadSongBytes(await file.arrayBuffer(), file.name);
+      await importAudio(new Uint8Array(await file.arrayBuffer()), file.name, request);
     } catch (err) {
+      if (request !== audioRevision) return;
       setStatus("Could not decode song: {error}", { error: errorText(err) });
       log2.error("Could not decode song", file.name, err);
     }
   }
   __name(onSong, "onSong");
   async function clearChart() {
-    state.chart = null;
-    state.songBytes = null;
-    state.buffer = null;
-    state.songName = "";
-    state.active = false;
-    state.wantCustom = false;
-    state.startAt = 0;
-    stopSong();
+    invalidateImports();
+    commitImport({ chart: null, songBytes: null, buffer: null, songName: "" });
+    setStatus("Chart cleared. Vanilla Kanaderu is active.");
     try {
       await clearSession();
     } catch (err) {
       log2.error("Could not clear the saved chart", err);
     }
-    notifyImporter();
-    setStatus("Chart cleared. Vanilla Kanaderu is active.");
     log2.info("Cleared chart and song");
   }
   __name(clearChart, "clearChart");
@@ -3248,13 +2881,15 @@
     paintStatus();
   }
   __name(refreshImportUi, "refreshImportUi");
+  function openImportUi(api) {
+    if (dialog) api.ui.openDialog(dialog);
+  }
+  __name(openImportUi, "openImportUi");
   function mountImportUi(api) {
     if (mounted) return;
     if (!openButton) {
       openButton = api.ui.cloneFooterButton("ADOFAI", OPEN_ID);
-      openButton.addEventListener("click", () => {
-        if (dialog) api.ui.openDialog(dialog);
-      });
+      openButton.addEventListener("click", () => openImportUi(api));
       api.ui.insertFooterButton(openButton);
     }
     const parts = api.ui.cloneDialog(DIALOG_ID, t("ADOFAI chart"));
@@ -3299,6 +2934,7 @@
   }
   __name(mountImportUi, "mountImportUi");
   function unmountImportUi() {
+    invalidateImports();
     dialog?.remove();
     openButton?.remove();
     dialog = null;
@@ -3308,9 +2944,30 @@
   __name(unmountImportUi, "unmountImportUi");
 
   // src/coremods/adofai/debug-api.ts
-  function exposeDebugApi() {
+  function exposeDebugApi(loader) {
     const api = {
       state,
+      get setNoFail() {
+        return loader.use("qol")?.setNoFail;
+      },
+      get setAutoplay() {
+        return loader.use("qol")?.setAutoplay;
+      },
+      get setCombo() {
+        return loader.use("qol")?.setCombo;
+      },
+      get setNailSfx() {
+        return loader.use("qol")?.setNailSfx;
+      },
+      get setHammerSfx() {
+        return loader.use("qol")?.setHammerSfx;
+      },
+      get setBgSfx() {
+        return loader.use("qol")?.setBgSfx;
+      },
+      get setMuteSfx() {
+        return loader.use("qol")?.setMuteSfx;
+      },
       parseAdoFai,
       buildTimeline,
       unzip,
@@ -3321,13 +2978,13 @@
         return loadSongBytes(bytes, name);
       },
       seekTo(ts, opts) {
-        return seekTo(ts, opts);
+        return adofaiService.seekTo(ts, opts);
       },
       songChartTime() {
-        return songChartTime();
+        return adofaiService.songChartTime();
       },
       setScrollPct(v) {
-        return setScrollPct(v);
+        return adofaiService.setScrollPct(v);
       }
     };
     window.__adofaiMod = api;
@@ -3341,59 +2998,28 @@
     }
   }
   __name(hideDebugApi, "hideDebugApi");
-  function extendDebugApi(extra) {
-    const current3 = window.__adofaiMod;
-    if (!current3) return;
-    Object.assign(current3, extra);
-  }
-  __name(extendDebugApi, "extendDebugApi");
-
-  // src/coremods/adofai/service.ts
-  var adofaiService = {
-    chart() {
-      return state.chart;
-    },
-    active() {
-      return state.active;
-    },
-    startAt() {
-      return state.startAt;
-    },
-    scrollPct() {
-      return state.scrollPct;
-    },
-    setScrollPct(value2) {
-      return setScrollPct(value2);
-    },
-    seekTo(ts, opts) {
-      return seekTo(ts, opts);
-    },
-    songChartTime() {
-      return songChartTime();
-    },
-    scrubMax() {
-      return scrubMax();
-    },
-    now() {
-      return nowSafe();
-    },
-    onChange(listener) {
-      return onImporterChange(listener);
-    }
-  };
 
   // src/coremods/adofai/index.ts
   var adofaiMod = {
     id: "adofai",
     name: "ADOFAI Importer",
     version: "1.0.0",
-    prepare() {
-      wrapAudioContexts();
-    },
     load(api) {
+      const custom = api.use("custom");
+      if (!custom) throw new Error("Custom song service unavailable");
+      try {
+        connect(custom, () => {
+          setStatus("Load an ADOFAI chart, then choose it from the song list.");
+          openImportUi(api);
+        });
+        mountImportUi(api);
+      } catch (error) {
+        disconnect();
+        unmountImportUi();
+        throw error;
+      }
       api.provide(adofaiService);
-      mountImportUi(api);
-      exposeDebugApi();
+      exposeDebugApi(api);
       if (api.original("i18nDom")) {
         api.hook("i18nDom", (next) => {
           next();
@@ -3404,48 +3030,670 @@
       void restoreSession();
     },
     unload() {
-      if (state.active || state.wantCustom) {
-        try {
-          apiToTitle();
-        } catch (err) {
-          log2.warn("Could not return to the title while unloading", err);
-        }
-      }
-      stopSong();
-      state.active = false;
-      state.wantCustom = false;
-      setScrollPct(100);
+      disconnect();
       unmountImportUi();
       hideDebugApi();
-      notifyImporter();
       log2.info("Importer unloaded");
     }
   };
-  function apiToTitle() {
-    const toTitle2 = window.__kanaderu && window.__kanaderu?.api?.callToTitle;
-    if (typeof toTitle2 === "function") toTitle2();
+
+  // src/modloader/services.ts
+  var services = /* @__PURE__ */ new Map();
+  function provideService(id, service) {
+    services.set(id, service);
   }
-  __name(apiToTitle, "apiToTitle");
+  __name(provideService, "provideService");
+  var _ScopedService = class _ScopedService {
+    constructor(create) {
+      this.instances = /* @__PURE__ */ new WeakMap();
+      this.create = create;
+    }
+    forConsumer(signal) {
+      if (!this.instances.has(signal)) this.instances.set(signal, this.create(signal));
+      return this.instances.get(signal);
+    }
+  };
+  __name(_ScopedService, "ScopedService");
+  var ScopedService = _ScopedService;
+  function useService(id, signal) {
+    if (signal.aborted) return void 0;
+    const service = services.get(id);
+    return service instanceof ScopedService ? service.forConsumer(signal) : service;
+  }
+  __name(useService, "useService");
+  function dropService(id) {
+    services.delete(id);
+  }
+  __name(dropService, "dropService");
+
+  // src/coremods/custom/log.ts
+  var PREFIX3 = "[Kanaderu:custom]";
+  var log3 = {
+    info(...args) {
+      console.info(PREFIX3, ...args);
+    },
+    warn(...args) {
+      console.warn(PREFIX3, ...args);
+    },
+    error(...args) {
+      console.error(PREFIX3, ...args);
+    }
+  };
+
+  // src/coremods/custom/notes.ts
+  function chartNotes(notes2) {
+    return notes2;
+  }
+  __name(chartNotes, "chartNotes");
+
+  // src/coremods/custom/runtime/constants.ts
+  var SCROLL_BPM = 120;
+  var BOARD_SEC = 8 * 60 / SCROLL_BPM;
+  var MAX_SECONDS = 24 * 60 * 60;
+  var SCROLL_MIN = 10;
+  var SCROLL_MAX = 1e4;
+  var SCROLL_SLIDER_MIN = 25;
+  var SCROLL_SLIDER_MAX = 400;
+
+  // src/coremods/custom/types.ts
+  function validateDuration(seconds) {
+    if (!Number.isFinite(seconds) || Math.abs(seconds) > MAX_SECONDS) {
+      throw new RangeError("Custom song exceeds the 24-hour limit");
+    }
+  }
+  __name(validateDuration, "validateDuration");
+  function normalizeChart(input) {
+    const { song, artist = "", author = "", pitch = 1, volume = 1 } = input;
+    let endTime = input.endTime ?? 0;
+    if (typeof song !== "string" || typeof artist !== "string" || typeof author !== "string" || !Array.isArray(input.notes) || !Number.isFinite(endTime) || !Number.isFinite(pitch) || pitch <= 0 || !Number.isFinite(volume) || volume < 0) throw new Error("Invalid custom chart");
+    validateDuration(endTime);
+    const notes2 = input.notes.map((note, i) => {
+      const end = note.kind === "hold" ? note.end : note.t;
+      if (!Number.isFinite(note.t) || !Number.isFinite(end) || end < note.t || note.scale !== void 0 && (!Number.isFinite(note.scale) || note.scale <= 0) || (note.kind === "hold" ? (note.type ?? 4) !== 4 : note.kind !== "tap" || ![1, 2, 3].includes(note.type ?? 1))) {
+        throw new Error("Invalid custom note at index " + i);
+      }
+      validateDuration(note.t);
+      validateDuration(end);
+      endTime = Math.max(endTime, end);
+      return { ...note };
+    });
+    notes2.sort((a, b) => a.t - b.t);
+    let release = -Infinity;
+    for (const note of notes2) {
+      if (note.kind !== "hold") continue;
+      if (note.t < release) throw new Error("Overlapping holds are not supported");
+      release = note.end;
+    }
+    return { song, artist, author, pitch, volume, notes: notes2, endTime: Math.max(0, endTime) };
+  }
+  __name(normalizeChart, "normalizeChart");
+
+  // src/coremods/custom/runtime/state.ts
+  var state2 = {
+    chart: null,
+    songBytes: null,
+    sourceId: null,
+    buffer: null,
+    source: null,
+    songStarted: false,
+    decoding: false,
+    active: false,
+    lastBoard: 0,
+    endTime: 0,
+    ac: null,
+    startAt: 0,
+    songChart0: 0,
+    songCtx0: 0,
+    scrollPct: 100,
+    scrollDirty: false,
+    wantCustom: false,
+    relayout: false
+  };
+  var captured = { ac: null };
+  var listeners = /* @__PURE__ */ new Set();
+  function onChange(listener) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }
+  __name(onChange, "onChange");
+  function notifyChange(reason) {
+    for (const listener of listeners) {
+      try {
+        listener(reason);
+      } catch (error) {
+        console.error("[Kanaderu:custom] Listener failed", error);
+      }
+    }
+  }
+  __name(notifyChange, "notifyChange");
+
+  // src/coremods/custom/runtime/clock.ts
+  var holdChart = null;
+  var holdNotes = [];
+  function chartHolds() {
+    if (!state2.chart) {
+      holdChart = null;
+      holdNotes = [];
+      return holdNotes;
+    }
+    if (holdChart !== state2.chart) {
+      holdChart = state2.chart;
+      holdNotes = state2.chart.notes.filter((note) => note.kind === "hold");
+    }
+    return holdNotes;
+  }
+  __name(chartHolds, "chartHolds");
+  function nowSafe() {
+    try {
+      return readNow();
+    } catch {
+      const api = debugApi();
+      return api && typeof api.t === "number" ? api.t : 0;
+    }
+  }
+  __name(nowSafe, "nowSafe");
+  function visualTime(ts) {
+    if (!state2.chart) return ts;
+    let shift = 0;
+    for (const note of chartHolds()) {
+      if (ts <= note.t) break;
+      if (ts < note.end) return ts - shift - (ts - note.t);
+      shift += note.end - note.t;
+    }
+    return ts - shift;
+  }
+  __name(visualTime, "visualTime");
+  function clearAt() {
+    const noteEnd = (state2.endTime || 0) + 1.2;
+    const songEnd2 = songDuration();
+    return songEnd2 > 0 ? Math.max(noteEnd, songEnd2 + 0.15) : noteEnd;
+  }
+  __name(clearAt, "clearAt");
+  function songStillPlaying() {
+    if (!state2.source || !state2.buffer) return false;
+    const ctx = getAc() || state2.ac;
+    if (!ctx) return false;
+    return nowSafe() < songDuration() - 0.02;
+  }
+  __name(songStillPlaying, "songStillPlaying");
+  function scrubMax() {
+    if (!state2.chart) return 0;
+    return Math.max(songDuration(), state2.chart.endTime || 0, 1e-3);
+  }
+  __name(scrubMax, "scrubMax");
+  function markPassed(ts) {
+    if (state2.chart) {
+      for (const src of state2.chart.notes) {
+        const end = src.kind === "hold" ? src.end : src.t;
+        src.autoHit = end < ts - 0.01;
+        src.seen = src.autoHit ? 1 : 0;
+      }
+    }
+    for (const note of chartNotes(getNotes())) {
+      if (!note.custom || !note.custom.autoHit) continue;
+      note.st = note.st || 1;
+      note.hd = 0;
+      note.y = 0;
+      if (note.g) note.g.position.y = note.y;
+    }
+  }
+  __name(markPassed, "markPassed");
+  function rebuildAt(ts) {
+    callHeldOff();
+    for (const board2 of getBoards().slice()) callFreeRow(board2);
+    setBoards([]);
+    setNotes([]);
+    const board = boardOf(Math.max(0, ts));
+    state2.scrollDirty = false;
+    setNextB(Math.max(-2, board - 2));
+    const stage = Math.max(0, Math.floor(Math.max(0, ts) / BOARD_SEC));
+    setCur(stage);
+    setMade(stage);
+    callPicReset(pictureStage(stage));
+    try {
+      callLabel();
+    } catch {
+    }
+    callGrow(ts);
+    markPassed(ts);
+    syncScroll(ts);
+  }
+  __name(rebuildAt, "rebuildAt");
+  function setClock(ts) {
+    setSimT(ts);
+    setClkP(0);
+    try {
+      setLatV(-1);
+    } catch {
+    }
+    const ctx = getAc();
+    if (ctx) {
+      setClkA(ctx.currentTime);
+      const lat = readLatency();
+      setT0(ctx.currentTime - ts - lat);
+    }
+    const pause = getPz();
+    if (pause) pause.ts = ts;
+  }
+  __name(setClock, "setClock");
+  function seekTo(raw, opts) {
+    return applySeek(raw, opts, false);
+  }
+  __name(seekTo, "seekTo");
+  function restoreStart() {
+    if (state2.startAt > 0.05) applySeek(state2.startAt, { resume: true }, true);
+  }
+  __name(restoreStart, "restoreStart");
+  function applySeek(raw, opts, restoring) {
+    const max = scrubMax();
+    const ts = Math.max(0, Math.min(max || 0, Number(raw) || 0));
+    if (!state2.chart) return 0;
+    const mode2 = getMode();
+    if (!state2.active || mode2 !== "play" && mode2 !== "wait" && mode2 !== "pause") {
+      state2.startAt = ts;
+      notifyChange();
+      return ts;
+    }
+    const before = mode2 === "pause" ? getPz()?.ts ?? nowSafe() : nowSafe();
+    const resumeAfter = opts && opts.resume != null ? !!opts.resume : mode2 === "play" || mode2 === "wait";
+    if (mode2 === "play" || mode2 === "wait") {
+      try {
+        callPauseRun();
+      } catch {
+      }
+    }
+    stopSong();
+    rebuildAt(ts);
+    setClock(ts);
+    state2.songStarted = false;
+    state2.startAt = ts;
+    if (resumeAfter) {
+      try {
+        callAudioOn();
+      } catch {
+      }
+      setMode("play");
+      setClock(ts);
+      setPz(null);
+      gameHud();
+      startSong(nowSafe());
+    } else {
+      const pause = getPz();
+      if (pause) pause.ts = ts;
+    }
+    notifyChange(!restoring && Math.abs(ts - before) > 1e-3 ? "seek" : void 0);
+    return ts;
+  }
+  __name(applySeek, "applySeek");
+
+  // src/coremods/custom/runtime/spawn.ts
+  function pictureStage(n) {
+    const last = lastPicture() ?? n;
+    const stage = Number(n);
+    if (!Number.isFinite(stage)) return 0;
+    return Math.max(0, Math.min(stage, last));
+  }
+  __name(pictureStage, "pictureStage");
+  function scrollScale() {
+    return state2.scrollPct / 100;
+  }
+  __name(scrollScale, "scrollScale");
+  function boardSec() {
+    return BOARD_SEC / scrollScale();
+  }
+  __name(boardSec, "boardSec");
+  function boardOf(time) {
+    return Math.max(0, Math.floor(Math.max(0, visualTime(time)) / boardSec()));
+  }
+  __name(boardOf, "boardOf");
+  var boardIndex = null;
+  function notesForBoard(i) {
+    if (!state2.chart) return [];
+    if (!boardIndex || boardIndex.chart !== state2.chart || boardIndex.pct !== state2.scrollPct) {
+      const map = /* @__PURE__ */ new Map();
+      for (const n of state2.chart.notes) {
+        const b = boardOf(n.t);
+        if (!map.has(b)) map.set(b, []);
+        map.get(b).push(n);
+      }
+      boardIndex = { chart: state2.chart, pct: state2.scrollPct, map };
+    }
+    return boardIndex.map.get(i) || [];
+  }
+  __name(notesForBoard, "notesForBoard");
+  function scrollSpeed() {
+    return getSpb() * SCROLL_BPM / 60 * scrollScale();
+  }
+  __name(scrollSpeed, "scrollSpeed");
+  function clampScroll(value2) {
+    const n = Number(value2);
+    if (!Number.isFinite(n)) return state2.scrollPct;
+    return Math.round(Math.max(SCROLL_MIN, Math.min(SCROLL_MAX, n)));
+  }
+  __name(clampScroll, "clampScroll");
+  function refreshLastBoard() {
+    if (!state2.chart) return;
+    state2.lastBoard = boardOf(Math.max(state2.chart.endTime, songDuration())) + 2;
+  }
+  __name(refreshLastBoard, "refreshLastBoard");
+  function setScrollPct(value2) {
+    const next = clampScroll(value2);
+    if (next !== state2.scrollPct) {
+      state2.scrollPct = next;
+      refreshLastBoard();
+      if (state2.active) state2.scrollDirty = true;
+      notifyChange();
+    }
+    return next;
+  }
+  __name(setScrollPct, "setScrollPct");
+  function spawnCustomNail(board, i, src) {
+    const ty = src.type || (src.kind === "hold" ? 4 : 1);
+    const l = 0;
+    const S = readNsOf(i, 1.42);
+    const n = getNt()[ty];
+    const old = ty === 4;
+    const f = 1;
+    const THREE2 = three();
+    const g = new THREE2.Group();
+    const nailG2 = getNailG();
+    const m = new THREE2.Mesh(old ? getOldN().g : nailG2[ty].g, getMn()[ty]);
+    const h = new THREE2.Mesh(old ? getOldN().h : nailG2[ty].h, getMh()[ty]);
+    m.castShadow = h.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m, h);
+    const fat = getFat();
+    g.scale.set(S * fat, S * f, S * fat);
+    const x = -(i * getBb()) * getSpb();
+    const y0 = old ? getOld() * n.h * S : n.h * S * f;
+    g.position.set(x, y0, 0);
+    if (!old) g.rotation.set((callRnd() - 0.5) * 0.07, callRnd() * 6.28, (callRnd() - 0.5) * 0.07);
+    const lines2 = getLines();
+    if (lines2 && lines2[l]) lines2[l].add(g);
+    const q = { t: src.t, kb: 0, k: ty, l, g, b: m, h, x, S, f, st: 0, y: y0, y0, bd: board, pk: board.pl[l], tp: src.t };
+    if (old) {
+      q.t0 = q.t;
+      callDent(board.pl[l].M, x - board.x, 0, 0.15 * S * fat, 0.5);
+    }
+    getNotes().push(q);
+    board.ns.push(q);
+    return q;
+  }
+  __name(spawnCustomNail, "spawnCustomNail");
+  var scrollSeen = /* @__PURE__ */ new Set();
+  function syncScroll(ts) {
+    const speed = scrollSpeed();
+    const x = visualTime(ts) * speed;
+    scrollSeen.clear();
+    for (const board of getBoards()) {
+      for (const plank of board.pl) {
+        const line = plank.m && plank.m.parent;
+        if (line && !scrollSeen.has(line)) {
+          line.position.x = x;
+          scrollSeen.add(line);
+        }
+      }
+    }
+  }
+  __name(syncScroll, "syncScroll");
+  function relayoutScroll(ts) {
+    state2.scrollDirty = false;
+    const saved = /* @__PURE__ */ new Map();
+    for (const note of chartNotes(getNotes())) {
+      if (!note.custom) continue;
+      saved.set(note.custom, note);
+      if (note.bend) {
+        for (const mesh of [note.b, note.h]) {
+          mesh.userData.kept = mesh.userData.own;
+          mesh.userData.own = 0;
+        }
+      }
+    }
+    const held = getHams().map((h) => h.u.hold && h.u.hold.custom);
+    let hp = 0;
+    const speed = scrollSpeed();
+    const here = -ts * speed;
+    const lines2 = getLines();
+    const md = getMd();
+    const current3 = getBoards().find((b) => lines2 && lines2[0] && Math.abs(b.x + lines2[0].position.x) <= md.L / 2);
+    if (current3 && current3.pl[0]) hp = current3.pl[0].hp || 0;
+    for (const board of getBoards().slice()) callFreeRow(board);
+    setBoards([]);
+    setNotes([]);
+    setNextB(Math.max(-2, boardOf(Math.max(0, ts)) - 2));
+    for (const src of held) if (src) setNextB(Math.min(getNextB(), boardOf(src.t)));
+    state2.relayout = true;
+    try {
+      callGrow(ts);
+    } finally {
+      state2.relayout = false;
+    }
+    for (const note of chartNotes(getNotes())) {
+      const old = note.custom ? saved.get(note.custom) : void 0;
+      if (!old) {
+        if (note.custom && note.custom.t < ts - 0.2) {
+          note.st = note.custom.seen || 1;
+          note.y = 0;
+          note.g.position.y = 0;
+          if (note.k === 4) note.g.visible = false;
+        }
+        continue;
+      }
+      for (const key of ["st", "y", "hd", "pd", "th", "s0", "snd", "pon", "free", "late", "fly", "bend", "dr"]) {
+        if (old[key] !== void 0) note[key] = old[key];
+      }
+      note.g.position.y = old.g.position.y;
+      note.g.rotation.copy(old.g.rotation);
+      if (note.fly) {
+        note.g.position.x = old.g.position.x + (note.x - old.x);
+        note.g.position.z = old.g.position.z;
+        note.g.visible = old.g.visible;
+      }
+      if (note.st === 1 && note.k !== 4) note.b.geometry = getNailG()[note.k].S;
+      if (note.bend) {
+        for (const [from, to] of [[old.b, note.b], [old.h, note.h]]) {
+          if (from.userData.kept) {
+            to.geometry = from.geometry;
+            to.userData.own = 1;
+            from.userData.kept = 0;
+          }
+        }
+      }
+    }
+    for (const old of saved.values()) {
+      for (const mesh of [old.b, old.h]) {
+        if (mesh.userData.kept) {
+          mesh.geometry.dispose();
+          mesh.userData.kept = 0;
+        }
+      }
+    }
+    getHams().forEach((h, l) => {
+      if (!held[l]) return;
+      const note = chartNotes(getNotes()).find((n) => n.custom === held[l]);
+      h.u.hold = note || null;
+    });
+    if (hp) {
+      const board = getBoards().find((b) => Math.abs(b.x - here) <= md.L / 2);
+      if (board && board.pl[0]) board.pl[0].hp = hp;
+    }
+    syncScroll(ts);
+  }
+  __name(relayoutScroll, "relayoutScroll");
+  function hookedAddRow(i, origAddRow) {
+    const board = origAddRow(i);
+    if (!state2.active || i < 0) return board;
+    const wanted = notesForBoard(i);
+    const spawned = [];
+    for (const note of getNotes()) if (note.bd === board) spawned.push(note);
+    while (spawned.length < wanted.length) {
+      spawned.push(spawnCustomNail(board, i, wanted[spawned.length]));
+    }
+    const speed = scrollSpeed();
+    for (let k = 0; k < spawned.length; k++) {
+      const note = spawned[k];
+      const src = wanted[k];
+      if (!src) continue;
+      note.t = src.kind === "hold" ? src.end : src.t;
+      note.tp = src.t;
+      note.t0 = src.t;
+      note.kb = src.t * SCROLL_BPM / 60;
+      note.x = -visualTime(src.t) * speed;
+      note.g.position.x = note.x;
+      note.custom = src;
+      if (src.scale) note.g.scale.multiplyScalar(src.scale);
+    }
+    spawned.sort((a, b) => a.tp - b.tp);
+    getNotes().sort((a, b) => a.tp - b.tp);
+    return board;
+  }
+  __name(hookedAddRow, "hookedAddRow");
+
+  // src/coremods/custom/runtime/audio.ts
+  function wrapAudioContexts() {
+    wrapAudioContext("AudioContext");
+    wrapAudioContext("webkitAudioContext");
+  }
+  __name(wrapAudioContexts, "wrapAudioContexts");
+  function wrapAudioContext(name) {
+    const Orig = window[name];
+    if (!Orig || Orig.__kanaderuWrapped) return;
+    const Wrapped = /* @__PURE__ */ __name(function(...args) {
+      const ctx = new Orig(...args);
+      captured.ac = ctx;
+      state2.ac = ctx;
+      return ctx;
+    }, "Wrapped");
+    Wrapped.prototype = Orig.prototype;
+    Wrapped.__kanaderuWrapped = true;
+    try {
+      window[name] = Wrapped;
+    } catch (err) {
+      log3.warn("Could not wrap", name, err);
+    }
+  }
+  __name(wrapAudioContext, "wrapAudioContext");
+  function gameAc() {
+    const live = getAc();
+    if (live) return live;
+    return state2.ac || captured.ac;
+  }
+  __name(gameAc, "gameAc");
+  async function decode(bytes) {
+    const ctx = gameAc();
+    if (!ctx) return null;
+    return ctx.decodeAudioData(new Uint8Array(bytes).buffer);
+  }
+  __name(decode, "decode");
+  var generation = 0;
+  function startSong(ts) {
+    const ctx = gameAc();
+    if (!ctx || state2.songStarted) return;
+    if (!state2.buffer) {
+      if (state2.songBytes && !state2.decoding) {
+        state2.decoding = true;
+        const request = generation;
+        decode(state2.songBytes).then((buffer) => {
+          if (generation !== request || !buffer) return;
+          validateDuration(buffer.duration / (state2.chart?.pitch ?? 1));
+          state2.buffer = buffer;
+          refreshLastBoard();
+          if (state2.active) startSong(nowSafe());
+        }).catch((err) => {
+          if (generation !== request) return;
+          state2.songBytes = null;
+          log3.error("Could not decode song during playback", err);
+        }).finally(() => {
+          if (generation === request) state2.decoding = false;
+        });
+      }
+      return;
+    }
+    if (ctx.state !== "running") ctx.resume().catch(() => 0);
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    src.buffer = state2.buffer;
+    src.playbackRate.value = state2.chart ? state2.chart.pitch : 1;
+    gain.gain.value = state2.chart ? state2.chart.volume : 1;
+    src.connect(gain);
+    try {
+      gain.connect(getBusMus() || ctx.destination);
+    } catch {
+      gain.connect(ctx.destination);
+    }
+    const pitch = state2.chart ? state2.chart.pitch : 1;
+    const when = ctx.currentTime - ts;
+    try {
+      if (when >= ctx.currentTime - 0.01) {
+        src.start(when);
+        state2.songChart0 = 0;
+        state2.songCtx0 = when;
+      } else {
+        src.start(ctx.currentTime, Math.max(0, ts) * pitch);
+        state2.songChart0 = Math.max(0, ts);
+        state2.songCtx0 = ctx.currentTime;
+      }
+    } catch {
+      src.start();
+      state2.songChart0 = Math.max(0, ts);
+      state2.songCtx0 = ctx.currentTime;
+    }
+    state2.source = src;
+    state2.songStarted = true;
+  }
+  __name(startSong, "startSong");
+  function songChartTime() {
+    const ctx = gameAc();
+    if (!ctx || !state2.songStarted) return null;
+    if (ctx.currentTime < state2.songCtx0) return 0;
+    return state2.songChart0 + (ctx.currentTime - state2.songCtx0);
+  }
+  __name(songChartTime, "songChartTime");
+  function stopSong() {
+    generation++;
+    state2.decoding = false;
+    if (state2.source) {
+      try {
+        state2.source.stop();
+      } catch {
+      }
+    }
+    state2.source = null;
+    state2.songStarted = false;
+  }
+  __name(stopSong, "stopSong");
+  function songDuration() {
+    if (!state2.buffer) return 0;
+    const pitch = state2.chart && state2.chart.pitch ? state2.chart.pitch : 1;
+    return state2.buffer.duration / pitch;
+  }
+  __name(songDuration, "songDuration");
 
   // src/coremods/custom/start.ts
-  var CUSTOM_SONG_ID = "adofai";
+  var CUSTOM_PREFIX = "kanaderu-custom:";
   function isCustomSong(song) {
-    return !!song && typeof song === "object" && song.id === CUSTOM_SONG_ID;
+    return !!song && typeof song === "object" && typeof song.id === "string" && song.id.startsWith(CUSTOM_PREFIX);
   }
   __name(isCustomSong, "isCustomSong");
   function makeCustomSong() {
-    const duration = Math.max(state.chart ? state.chart.endTime : 0, songDuration(), 1);
+    const duration = Math.max(state2.chart ? state2.chart.endTime : 0, songDuration(), 1);
     const byTime = Math.ceil(duration / BOARD_SEC) + 16;
-    const boards2 = Math.max(8, (state.lastBoard || 0) + 8, byTime);
+    const boards2 = Math.max(8, (state2.lastBoard || 0) + 8, byTime);
+    const maxBoards = Math.ceil(MAX_SECONDS / BOARD_SEC * (SCROLL_MAX / 100)) + 16;
+    if (!Number.isSafeInteger(boards2) || boards2 > maxBoards) {
+      throw new RangeError("Custom song board count exceeds the supported limit");
+    }
     const q0 = [];
     const c = [];
     for (let i = 0; i <= boards2; i++) q0.push(i * 16);
     for (let i = 0; i < boards2; i++) c.push("................");
     const lastEighth = boards2 * 16;
     return {
-      id: CUSTOM_SONG_ID,
-      name: state.chart && state.chart.song || t("Custom"),
-      by: state.chart && (state.chart.artist || state.chart.author) || "",
+      id: CUSTOM_PREFIX + state2.sourceId,
+      name: state2.chart && state2.chart.song || t("Custom"),
+      by: state2.chart && (state2.chart.artist || state2.chart.author) || "",
       h: getSongH(),
       n: boards2,
       bpm: SCROLL_BPM,
@@ -3471,80 +3719,129 @@
   __name(enterSongMode, "enterSongMode");
 
   // src/coremods/custom/song-list.ts
-  var songButton = null;
-  function songButtonText() {
-    if (!state.chart) {
-      return { title: t("ADOFAI Chart"), by: t("Load in the ADOFAI menu") };
+  var entries = /* @__PURE__ */ new Map();
+  function renderRow(entry, reinsert = false) {
+    const { api, options, chart: chart2 } = entry;
+    if (!entry.parts) {
+      if (!document.querySelector("#" + api.GAME_DOM.songList + " ." + api.GAME_DOM.songButtonClass)) return;
+      entry.parts = api.ui.cloneSongButton("sg_" + options.id);
+      entry.parts.button.addEventListener("click", () => requestPlay(entry));
+      reinsert = true;
     }
+    const { button, title, by, mark } = entry.parts;
+    title.textContent = chart2?.song || api.t(options.title ?? "Custom");
+    by.textContent = chart2 ? chart2.artist || chart2.author : api.t(options.hint ?? "");
+    mark.textContent = api.t("Custom");
+    button.setAttribute("aria-label", [title.textContent, by.textContent, mark.textContent].filter(Boolean).join(" "));
+    if (reinsert) api.ui.insertSongButton(button);
+  }
+  __name(renderRow, "renderRow");
+  function refreshRows() {
+    for (const entry of entries.values()) renderRow(entry, true);
+  }
+  __name(refreshRows, "refreshRows");
+  function select(entry) {
+    if (entry.chart === state2.chart) return;
+    if (state2.active || state2.wantCustom) {
+      try {
+        entry.api.callToTitle();
+      } catch (err) {
+        entry.api.clearStockSong();
+        log3.error("Could not return to title", err);
+      }
+    }
+    stopSong();
+    state2.active = state2.wantCustom = false;
+    state2.sourceId = entry.chart ? entry.options.id : null;
+    state2.chart = entry.chart;
+    state2.startAt = 0;
+    state2.songBytes = ArrayBuffer.isView(entry.audio) ? entry.audio : null;
+    state2.buffer = ArrayBuffer.isView(entry.audio) ? null : entry.audio;
+    refreshLastBoard();
+    notifyChange();
+  }
+  __name(select, "select");
+  function requestPlay(entry) {
+    if (!entry.chart) return entry.options.onEmpty?.();
+    select(entry);
+    if (entry.api.original("songGo")) entry.api.callSongGo(makeCustomSong());
+    else playSong(CUSTOM_PREFIX + entry.options.id);
+  }
+  __name(requestPlay, "requestPlay");
+  function playSong(id) {
+    const entry = entries.get(id.slice(CUSTOM_PREFIX.length));
+    if (!entry?.chart) return;
+    select(entry);
+    const { api } = entry;
+    try {
+      refreshLastBoard();
+      const song = makeCustomSong();
+      enterSongMode(song);
+      state2.wantCustom = true;
+      log3.info("Starting custom chart", song.name, "difficulty", song.h);
+      api.callStart(song.h);
+      if (api.getMode() === "title") throw new Error("Start did not leave the title screen");
+    } catch (error) {
+      stopSong();
+      state2.active = state2.wantCustom = false;
+      api.clearStockSong();
+      api.setSongLast(null);
+      log3.error("Could not start custom song", error);
+      try {
+        api.callToTitle();
+      } catch (err) {
+        log3.error("Could not return to title", err);
+        notifyChange();
+      }
+    } finally {
+      state2.wantCustom = false;
+    }
+  }
+  __name(playSong, "playSong");
+  function registerSource(api, options) {
+    const { id } = options;
+    if (typeof id !== "string" || !id || entries.has(id)) throw new Error("Missing or duplicate custom source: " + id);
+    const entry = { api, options: { ...options }, chart: null, audio: null };
+    entries.set(id, entry);
+    try {
+      renderRow(entry);
+    } catch (error) {
+      entry.parts?.button.remove();
+      entries.delete(id);
+      throw error;
+    }
+    function update(chart2, audio) {
+      entry.chart = chart2;
+      entry.audio = audio;
+      if (state2.sourceId === id || chart2 && !state2.active && !state2.wantCustom) select(entry);
+      if (entries.get(id) === entry) renderRow(entry);
+    }
+    __name(update, "update");
     return {
-      title: state.chart.song || t("ADOFAI Chart"),
-      by: state.chart.artist || state.chart.author || ""
+      set(chart2, audio = null) {
+        if (entries.get(id) !== entry) return;
+        if (audio && !ArrayBuffer.isView(audio) && typeof audio.getChannelData !== "function") {
+          throw new Error("Expected Uint8Array or AudioBuffer");
+        }
+        const normalized = normalizeChart(chart2);
+        if (audio && !ArrayBuffer.isView(audio)) validateDuration(audio.duration / normalized.pitch);
+        update(normalized, audio);
+      },
+      play() {
+        if (entries.get(id) === entry) requestPlay(entry);
+      },
+      clear() {
+        if (entries.get(id) === entry) update(null, null);
+      },
+      dispose() {
+        if (entries.get(id) !== entry) return;
+        entries.delete(id);
+        entry.parts?.button.remove();
+        update(null, null);
+      }
     };
   }
-  __name(songButtonText, "songButtonText");
-  function refreshSongButton() {
-    if (!songButton) return;
-    const text = songButtonText();
-    const title = songButton.querySelector("b");
-    const by = songButton.querySelector("small");
-    const mark = songButton.querySelector("em");
-    if (title) title.textContent = text.title;
-    if (by) by.textContent = text.by;
-    if (mark) mark.textContent = t("Custom");
-    songButton.setAttribute("aria-label", text.title + (text.by ? " " + text.by : "") + " " + t("Custom"));
-  }
-  __name(refreshSongButton, "refreshSongButton");
-  function readyCustomSong() {
-    if (state.chart) return true;
-    setStatus("Load an ADOFAI chart, then choose it from the song list.");
-    refreshSongButton();
-    log2.warn("Custom song start requested with no chart loaded");
-    return false;
-  }
-  __name(readyCustomSong, "readyCustomSong");
-  function playCustomSong() {
-    const h = getSongH();
-    if (!readyCustomSong()) return;
-    refreshLastBoard();
-    const song = makeCustomSong();
-    enterSongMode(song);
-    state.wantCustom = true;
-    log2.info("Starting custom chart", state.chart.song || "Untitled", "difficulty", h);
-    callStart(h);
-  }
-  __name(playCustomSong, "playCustomSong");
-  function startFromSongList() {
-    if (!readyCustomSong()) return;
-    refreshLastBoard();
-    state.wantCustom = true;
-    try {
-      callSongGo(makeCustomSong());
-    } catch (err) {
-      log2.error("Could not start the custom song through song mode", err);
-      playCustomSong();
-    }
-  }
-  __name(startFromSongList, "startFromSongList");
-  function installSongButton(api) {
-    const list = document.getElementById(GAME_DOM.songList);
-    if (!list) {
-      log2.warn("Song list is missing; custom chart button was not added");
-      return;
-    }
-    if (!songButton) {
-      const parts = api.ui.cloneSongButton("sg_adofai");
-      songButton = parts.button;
-      parts.button.addEventListener("click", startFromSongList);
-    }
-    api.ui.insertSongButton(songButton);
-    refreshSongButton();
-  }
-  __name(installSongButton, "installSongButton");
-  function removeSongButton() {
-    songButton?.remove();
-    songButton = null;
-  }
-  __name(removeSongButton, "removeSongButton");
+  __name(registerSource, "registerSource");
 
   // src/coremods/custom/hooks.ts
   function customPlan() {
@@ -3552,9 +3849,9 @@
   }
   __name(customPlan, "customPlan");
   function resetChartFlags() {
-    if (!state.chart) return;
-    state.scrollDirty = false;
-    for (const note of state.chart.notes) {
+    if (!state2.chart) return;
+    state2.scrollDirty = false;
+    for (const note of state2.chart.notes) {
       note.autoHit = false;
       note.seen = 0;
     }
@@ -3568,33 +3865,33 @@
   __name(takeNextBoard, "takeNextBoard");
   function endCustomRun(api) {
     stopSong();
-    state.active = false;
-    notifyImporter();
+    state2.active = false;
+    notifyChange();
     try {
       api.callSongEnd();
     } catch (err) {
-      log2.error("Could not finish the custom song", err);
+      log3.error("Could not finish the custom song", err);
     }
   }
   __name(endCustomRun, "endCustomRun");
   function registerCustomHooks(api) {
     api.hook("plan", (next, i) => {
-      if (!state.active) return next(i);
+      if (!state2.active) return next(i);
       return customPlan();
     });
     api.hook("chart", (next, i) => {
-      if (!state.active) return next(i);
+      if (!state2.active) return next(i);
       return notesForBoard(i).map((n) => [0, n.type || (n.kind === "hold" ? 4 : 1), 0]);
     });
     api.hook("addRow", (next, i) => hookedAddRow(i, next));
     api.hook("grow", (next, ts) => {
-      if (!state.active) return next(ts);
+      if (!state2.active) return next(ts);
       const B = boardOf(ts);
       const md = api.getMd();
-      while (api.getNextB() <= B + md.ahead && api.getNextB() <= state.lastBoard + md.ahead) {
+      while (api.getNextB() <= B + md.ahead && api.getNextB() <= state2.lastBoard + md.ahead) {
         api.callAddRow(takeNextBoard(api));
       }
-      while (!state.relayout && api.getBoards().length && api.getBoards()[0].i < B - 2) {
+      while (!state2.relayout && api.getBoards().length && api.getBoards()[0].i < B - 2) {
         if (api.getBoards()[0].ns.some((n) => n.hd && !n.st)) break;
         if (chartNotes(api.getBoards()[0].ns).some((n) => n.custom && n.custom.kind === "hold" && !n.st && ts < n.custom.end)) break;
         const b = api.getBoards().shift();
@@ -3607,36 +3904,26 @@
       }
     });
     api.hook("drum", (next, ts) => {
-      if (!state.active) return next(ts);
+      if (!state2.active) return next(ts);
       startSong(ts);
     });
     api.hook("start", (next, h) => {
       stopSong();
-      const custom = !!state.chart && state.wantCustom;
-      if (!custom) state.wantCustom = false;
-      state.active = custom;
+      const custom = !!state2.chart && state2.wantCustom;
+      state2.wantCustom = false;
+      state2.active = custom;
       resetChartFlags();
-      if (state.active) {
+      if (state2.active) {
         if (!isCustomSong(api.getSong())) enterSongMode(makeCustomSong());
         api.markDebugUsed();
-        state.endTime = state.chart.endTime;
+        state2.endTime = state2.chart.endTime;
         refreshLastBoard();
-        try {
-          const buildRun2 = api.original("buildRun");
-          if (buildRun2) buildRun2();
-        } catch (err) {
-          log2.error("Could not rebuild the custom run", err);
-        }
+        api.original("buildRun")?.();
       }
       const result = next(h);
-      if (state.active) api.markDebugUsed();
-      try {
-        if (api.getMode() !== "title") state.wantCustom = false;
-      } catch {
-        state.wantCustom = false;
-      }
-      if (state.active && state.startAt > 0.05) seekTo(state.startAt, { resume: true });
-      notifyImporter();
+      if (state2.active) api.markDebugUsed();
+      if (state2.active) restoreStart();
+      notifyChange();
       return result;
     });
     api.hook("buildRun", (next) => {
@@ -3645,80 +3932,81 @@
       return next();
     });
     api.hook("finish", (next, c) => {
-      if (state.active && c && nowSafe() < clearAt()) return;
-      if (state.active) {
+      if (state2.active && c && nowSafe() < clearAt()) return;
+      if (state2.active) {
         if (!c || !songStillPlaying()) stopSong();
         endCustomRun(api);
         return;
       }
       if (!c || !songStillPlaying()) stopSong();
       const result = next(c);
-      state.active = false;
-      notifyImporter();
+      state2.active = false;
+      notifyChange();
       return result;
     });
     api.hook("tick", (next, dt) => {
-      if (state.scrollDirty && state.active && (api.getMode() === "play" || api.getMode() === "wait" || api.getMode() === "pause")) {
+      if (state2.scrollDirty && state2.active && (api.getMode() === "play" || api.getMode() === "wait" || api.getMode() === "pause")) {
         relayoutScroll(nowSafe());
       }
       next(dt);
-      if (!state.active) return;
+      if (!state2.active) return;
       const ts = nowSafe();
       syncScroll(ts);
       try {
         api.callPoseHammer(dt, ts);
       } catch {
       }
-      notifyImporter();
+      notifyChange();
       if (api.getMode() === "play" && ts > clearAt()) endCustomRun(api);
     });
     api.hook("audioOn", (next) => {
       next();
       const ctx = api.getAc();
-      if (ctx) state.ac = ctx;
+      if (ctx) state2.ac = ctx;
     });
     api.hook("audioFresh", (next) => {
       next();
       const ctx = api.getAc();
-      if (ctx) state.ac = ctx;
+      if (ctx) state2.ac = ctx;
     });
     api.hook("pauseRun", (next) => {
       stopSong();
       return next();
     });
     api.hook("resumeRun", (next) => {
-      state.songStarted = false;
+      state2.songStarted = false;
       return next();
     });
     api.hook("boardDone", (next, i) => {
-      if (!state.active) return next(i);
+      if (!state2.active) return next(i);
       api.markDebugUsed();
       return next(i);
     });
     api.hook("toTitle", (next) => {
       stopSong();
-      state.active = false;
-      state.wantCustom = false;
+      state2.active = false;
+      state2.wantCustom = false;
       const result = next();
-      refreshSongButton();
-      notifyImporter();
+      refreshRows();
+      notifyChange();
       return result;
     });
     if (api.original("songGo")) {
       api.hook("songGo", (next, song) => {
         if (isCustomSong(song)) {
-          playCustomSong();
+          playSong(song.id);
           return;
         }
+        state2.wantCustom = false;
         return next(song);
       });
     }
     if (api.original("songEnd")) {
       api.hook("songEnd", (next) => {
-        if (state.active) {
+        if (state2.active) {
           stopSong();
-          state.active = false;
-          notifyImporter();
+          state2.active = false;
+          notifyChange();
         }
         return next();
       });
@@ -3726,48 +4014,81 @@
     if (api.original("songList")) {
       api.hook("songList", (next, h) => {
         const result = next(h);
-        installSongButton(api);
+        refreshRows();
         return result;
       });
     }
     if (api.original("i18nDom")) {
       api.hook("i18nDom", (next) => {
         next();
-        refreshSongButton();
+        refreshRows();
       });
     }
   }
   __name(registerCustomHooks, "registerCustomHooks");
 
+  // src/coremods/custom/service.ts
+  function isCustomTrack(...args) {
+    return args.length ? isCustomSong(args[0]) : state2.active;
+  }
+  __name(isCustomTrack, "isCustomTrack");
+  function createService(api, signal) {
+    const owned = /* @__PURE__ */ new Set();
+    const subscriptions = /* @__PURE__ */ new Set();
+    signal.addEventListener("abort", () => {
+      for (const unsubscribe of subscriptions) unsubscribe();
+      subscriptions.clear();
+      for (const source2 of owned) source2.dispose();
+      owned.clear();
+    }, { once: true });
+    return {
+      registerSource(options) {
+        if (signal.aborted) throw new Error("Cannot register a song after mod unload");
+        const source2 = registerSource(api, options);
+        owned.add(source2);
+        return {
+          ...source2,
+          dispose() {
+            owned.delete(source2);
+            source2.dispose();
+          }
+        };
+      },
+      decode,
+      sourceId: /* @__PURE__ */ __name(() => state2.sourceId, "sourceId"),
+      chart: /* @__PURE__ */ __name(() => state2.chart, "chart"),
+      isCustomTrack,
+      active: /* @__PURE__ */ __name(() => isCustomTrack(), "active"),
+      startAt: /* @__PURE__ */ __name(() => state2.startAt, "startAt"),
+      scrollPct: /* @__PURE__ */ __name(() => state2.scrollPct, "scrollPct"),
+      setScrollPct,
+      seekTo,
+      songChartTime,
+      scrubMax,
+      now: nowSafe,
+      onChange(listener) {
+        if (signal.aborted) throw new Error("Cannot subscribe after mod unload");
+        const stop = onChange((reason) => listener(reason));
+        subscriptions.add(stop);
+        return () => {
+          subscriptions.delete(stop);
+          stop();
+        };
+      }
+    };
+  }
+  __name(createService, "createService");
+
   // src/coremods/custom/index.ts
-  var apiRef = null;
-  var stopWatch = null;
   var customMod = {
     id: "custom",
     name: "Custom charts",
-    version: "1.0.0",
+    version: "1.1.0",
     core: true,
+    prepare: wrapAudioContexts,
     load(api) {
-      apiRef = api;
       registerCustomHooks(api);
-      installSongButton(api);
-      stopWatch = onImporterChange(() => refreshSongButton());
-    },
-    unload() {
-      stopWatch?.();
-      stopWatch = null;
-      if (state.active || state.wantCustom) {
-        try {
-          apiRef?.callToTitle();
-        } catch {
-        }
-      }
-      stopSong();
-      state.active = false;
-      state.wantCustom = false;
-      removeSongButton();
-      notifyImporter();
-      apiRef = null;
+      api.provide(new ScopedService((signal) => createService(api, signal)));
     }
   };
 
@@ -3802,7 +4123,7 @@
     if (note.k === 4) {
       note.hd = 1;
       hammer.hold = note;
-      hammer.pid = "adofai-auto";
+      hammer.pid = "custom-auto";
       hammer.tick = 0;
       callPullOn(note, ts);
       return true;
@@ -3812,6 +4133,81 @@
     return note.st === 1;
   }
   __name(autoHit, "autoHit");
+
+  // src/coremods/qol/score.ts
+  var assisted = /* @__PURE__ */ new WeakMap();
+  function trackScore(api, service, flags2) {
+    let original2 = null;
+    let marked = "";
+    function restore() {
+      if (original2 === null) return;
+      const label3 = document.getElementById(api.GAME_DOM.scoreLabel);
+      if (label3 && label3.textContent === marked) label3.textContent = original2;
+      original2 = null;
+    }
+    __name(restore, "restore");
+    function update(seeked = false) {
+      const song = api.getSong();
+      if (!song || typeof song !== "object" || !service?.isCustomTrack(song)) return;
+      const used = assisted.get(song) ?? { autoplay: false, noFail: false, scrubber: false };
+      if (service.isCustomTrack()) {
+        used.autoplay || (used.autoplay = flags2.autoplay);
+        used.noFail || (used.noFail = flags2.noFail);
+        used.scrubber || (used.scrubber = seeked);
+      }
+      const names = [];
+      if (used.autoplay) names.push("Autoplay");
+      if (used.noFail) names.push("No Fail");
+      if (used.scrubber) names.push("Scrubber");
+      if (!names.length) return;
+      assisted.set(song, used);
+      const label3 = document.getElementById(api.GAME_DOM.scoreLabel);
+      if (!label3) return;
+      if (original2 === null || label3.textContent !== marked) original2 = label3.textContent ?? "";
+      const features = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " & " + names[names.length - 1];
+      marked = api.t("Score ({features} used)", { features });
+      const caption = document.createElement("span");
+      caption.style.display = "inline-block";
+      caption.style.maxWidth = "50vw";
+      caption.style.whiteSpace = "normal";
+      caption.style.lineHeight = "1.3";
+      caption.style.textWrap = "balance";
+      caption.style.overflowWrap = "anywhere";
+      if (used.noFail) {
+        const [before, after] = marked.split("No Fail");
+        const name = document.createElement("span");
+        name.style.whiteSpace = "nowrap";
+        name.textContent = "No Fail";
+        caption.append(before, name, after);
+      } else {
+        caption.textContent = marked;
+      }
+      label3.replaceChildren(caption);
+    }
+    __name(update, "update");
+    service?.onChange((reason) => {
+      if (reason === "seek") update(true);
+    });
+    api.hook("start", (next, h) => {
+      restore();
+      const result = next(h);
+      update();
+      return result;
+    });
+    api.hook("toTitle", (next) => {
+      restore();
+      return next();
+    });
+    if (api.original("i18nDom")) {
+      api.hook("i18nDom", (next) => {
+        next();
+        update();
+      });
+    }
+    update();
+    return { update, restore };
+  }
+  __name(trackScore, "trackScore");
 
   // src/coremods/qol/combo.ts
   var ROW_ID = "kanaderu-combo";
@@ -4060,7 +4456,7 @@
   __name(formatTime, "formatTime");
   function updateScrubber(service, ts) {
     if (!seek || !seekLabel || !dialog2 || dialog2.hidden) return;
-    if (!service || !service.chart() || !service.active()) {
+    if (!service || !service.chart() || !service.isCustomTrack()) {
       scrubbing = false;
       seek.disabled = true;
       seek.max = "1";
@@ -4081,7 +4477,7 @@
   __name(updateScrubber, "updateScrubber");
   function updateScrollControls(service) {
     if (!scroll || !scrollPct) return;
-    const enabled = !!(service && service.active());
+    const enabled = !!(service && service.isCustomTrack());
     scroll.disabled = !enabled;
     scrollPct.disabled = !enabled;
     if (document.activeElement === scroll || document.activeElement === scrollPct) return;
@@ -4091,12 +4487,15 @@
     if (scrollPct.value !== String(pct)) scrollPct.value = String(pct);
   }
   __name(updateScrollControls, "updateScrollControls");
-  function bindSwitch(api, id, label3, checked, onChange) {
+  function bindSwitch(api, id, label3, checked, onChange2) {
     const button = api.ui.cloneSwitch(id, label3, checked);
+    button.style.whiteSpace = "normal";
+    button.style.height = "auto";
+    button.style.lineHeight = "1.3";
     button.addEventListener("click", () => {
       const next = !api.ui.switchChecked(button);
       api.ui.setSwitch(button, next);
-      onChange(next);
+      onChange2(next);
     });
     return button;
   }
@@ -4121,14 +4520,14 @@
     setSwitchLabel("adofai-bg-sfx", t("Background sounds"));
     if (muteButton) muteButton.textContent = t(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX");
     const seekTitle = document.getElementById("adofai-seek-label");
-    if (seekTitle) seekTitle.textContent = t("Song (custom only)");
+    if (seekTitle) seekTitle.textContent = t("Scrubber (custom only)");
     const scrollTitle = document.getElementById("adofai-scroll-label");
     if (scrollTitle) scrollTitle.textContent = t("Scroll speed (custom only)");
     const close = document.getElementById("kanaderu-qol-close");
     if (close) close.textContent = t("Close");
   }
   __name(refreshQolUi, "refreshQolUi");
-  function mountQolUi(api, flags2, service, comboChange) {
+  function mountQolUi(api, flags2, service, assists, comboChange) {
     serviceRef = service;
     onComboChange = comboChange || null;
     if (!openButton2) {
@@ -4145,14 +4544,8 @@
     const parts = api.ui.cloneDialog(DIALOG_ID2, "QOL");
     dialog2 = parts.box;
     parts.body.append(
-      bindSwitch(api, "adofai-nofail", t("No Fail (custom only)"), flags2.noFail, (value2) => {
-        flags2.noFail = value2;
-        saveQolSettings({ noFail: value2 });
-      }),
-      bindSwitch(api, "adofai-auto", t("Autoplay (custom only)"), flags2.autoplay, (value2) => {
-        flags2.autoplay = value2;
-        saveQolSettings({ autoplay: value2 });
-      }),
+      bindSwitch(api, "adofai-nofail", t("No Fail (custom only)"), flags2.noFail, assists.setNoFail),
+      bindSwitch(api, "adofai-auto", t("Autoplay (custom only)"), flags2.autoplay, assists.setAutoplay),
       bindSwitch(api, "qol-combo", t("Combo counter"), flags2.combo, (value2) => {
         flags2.combo = value2;
         saveQolSettings({ combo: value2 });
@@ -4183,25 +4576,25 @@
     muteRow.appendChild(mute);
     parts.body.appendChild(muteRow);
     const seekTitle = api.ui.statusText("adofai-seek-label");
-    seekTitle.textContent = t("Song (custom only)");
+    seekTitle.textContent = t("Scrubber (custom only)");
     seekTitle.style.fontWeight = "700";
     seekTitle.style.marginTop = "4px";
     seek = api.ui.rangeInput("adofai-seek", 0, 1, 0.1, 0);
     seekLabel = api.ui.statusText("adofai-seek-time");
     seekLabel.style.textAlign = "center";
-    seek.addEventListener("pointerdown", () => {
-      if (!seek || seek.disabled || !serviceRef?.active()) return;
-      scrubbing = true;
+    seek.addEventListener("pointercancel", () => {
+      scrubbing = false;
+      updateScrubber(serviceRef);
     });
     seek.addEventListener("input", () => {
-      if (!seek || seek.disabled || !serviceRef?.active()) return;
+      if (!seek || seek.disabled || !serviceRef?.isCustomTrack()) return;
       scrubbing = true;
       updateScrubber(serviceRef, Number(seek.value));
     });
     const finishSeek = /* @__PURE__ */ __name(() => {
       if (!scrubbing || !seek) return;
       scrubbing = false;
-      if (!serviceRef?.active()) return;
+      if (!serviceRef?.isCustomTrack()) return;
       serviceRef.seekTo(Number(seek.value));
     }, "finishSeek");
     seek.addEventListener("change", finishSeek);
@@ -4213,13 +4606,13 @@
     scroll = api.ui.rangeInput("adofai-scroll", SCROLL_SLIDER_MIN, SCROLL_SLIDER_MAX, 5, service?.scrollPct() || 100);
     scrollPct = api.ui.numberInput("adofai-scroll-pct", SCROLL_MIN, SCROLL_MAX, service?.scrollPct() || 100);
     scroll.addEventListener("input", () => {
-      if (!scroll || scroll.disabled || !serviceRef?.active()) return;
+      if (!scroll || scroll.disabled || !serviceRef?.isCustomTrack()) return;
       const next = serviceRef.setScrollPct(scroll.value);
       if (scrollPct) scrollPct.value = String(next);
       saveQolSettings({ scrollPct: next });
     });
     scrollPct.addEventListener("change", () => {
-      if (!scrollPct || scrollPct.disabled || !serviceRef?.active()) return;
+      if (!scrollPct || scrollPct.disabled || !serviceRef?.isCustomTrack()) return;
       const next = serviceRef.setScrollPct(scrollPct.value);
       if (scroll) scroll.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, next)));
       scrollPct.value = String(next);
@@ -4273,29 +4666,31 @@
     autoplay: false,
     combo: true
   };
-  var stopWatch2 = null;
-  var apiRef2 = null;
+  var stopWatch = null;
+  var restoreScore = null;
+  var apiRef = null;
   function serviceOf(api) {
-    return api.use("adofai");
+    return api.use("custom");
   }
   __name(serviceOf, "serviceOf");
-  function customActive(api) {
-    const service = serviceOf(api);
-    return !!(service && service.active());
+  function autoplayActive(api, service) {
+    if (!flags.autoplay || !service?.isCustomTrack()) return false;
+    const mode2 = api.getMode();
+    return mode2 === "play" || mode2 === "wait";
   }
-  __name(customActive, "customActive");
+  __name(autoplayActive, "autoplayActive");
   function applyCombo(api) {
     if (flags.combo) syncCombo(api);
     else hideCombo();
   }
   __name(applyCombo, "applyCombo");
   function bindService(api) {
-    stopWatch2?.();
-    stopWatch2 = null;
+    stopWatch?.();
+    stopWatch = null;
     const service = serviceOf(api) || null;
     if (service) {
       service.setScrollPct(loadQolSettings().scrollPct);
-      stopWatch2 = service.onChange(() => {
+      stopWatch = service.onChange(() => {
         updateScrubber(service);
         updateScrollControls(service);
       });
@@ -4308,7 +4703,7 @@
     name: "QOL",
     version: "1.0.0",
     load(api) {
-      apiRef2 = api;
+      apiRef = api;
       const settings = loadQolSettings();
       flags.noFail = settings.noFail;
       flags.autoplay = settings.autoplay;
@@ -4317,15 +4712,36 @@
       sfxState.hammerSfx = settings.hammerSfx;
       sfxState.bgSfx = settings.bgSfx;
       setMuteSfx(settings.muteSfx);
-      mountQolUi(api, flags, serviceOf(api) || null, () => applyCombo(api));
+      const service = serviceOf(api);
+      const score = trackScore(api, service, flags);
+      restoreScore = score.restore;
+      function setAssist(key, value2) {
+        flags[key] = !!value2;
+        score.update();
+        saveQolSettings({ [key]: flags[key] });
+        const button = document.getElementById(key === "autoplay" ? "adofai-auto" : "adofai-nofail");
+        if (button) api.ui.setSwitch(button, flags[key]);
+      }
+      __name(setAssist, "setAssist");
+      const assists = {
+        setNoFail: /* @__PURE__ */ __name((value2) => setAssist("noFail", value2), "setNoFail"),
+        setAutoplay: /* @__PURE__ */ __name((value2) => setAssist("autoplay", value2), "setAutoplay")
+      };
+      mountQolUi(api, flags, service || null, assists, () => applyCombo(api));
       bindService(api);
       applyCombo(api);
+      api.hook("strikeAt", (next, ...args) => {
+        if (!autoplayActive(api, service)) return next(...args);
+      });
+      api.hook("releaseAt", (next, ts, lane, pid) => {
+        if (pid == null || !autoplayActive(api, service)) return next(ts, lane, pid);
+      });
       api.hook("hurt", (next, p, x) => {
         next(p, x);
-        if (flags.noFail && customActive(api) && p) p.hp = Math.min(p.hp || 0, Math.max(0, api.getMd().life - 1));
+        if (flags.noFail && service?.isCustomTrack() && p) p.hp = Math.min(p.hp || 0, Math.max(0, api.getMd().life - 1));
       });
       api.hook("snap", (next, q, x) => {
-        if (flags.noFail && customActive(api)) return;
+        if (flags.noFail && service?.isCustomTrack()) return;
         return next(q, x);
       });
       api.hook("hit", (next, k, vol, rate, when, bus) => {
@@ -4349,20 +4765,18 @@
       });
       api.hook("grow", (next, ts) => {
         const result = next(ts);
-        const service = serviceOf(api);
-        if (service && service.active() && flags.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) {
+        if (autoplayActive(api, service)) {
           runAutoplay(service, ts);
         }
         return result;
       });
       api.hook("tick", (next, dt) => {
-        const service = serviceOf(api);
-        if (service && !stopWatch2) bindService(api);
-        if (service && service.active() && flags.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) {
+        if (service && !stopWatch) bindService(api);
+        if (autoplayActive(api, service)) {
           runAutoplay(service, service.now());
         }
         next(dt);
-        if (service && service.active() && flags.autoplay && (api.getMode() === "play" || api.getMode() === "wait")) {
+        if (autoplayActive(api, service)) {
           runAutoplay(service, service.now());
         }
         if (flags.combo) syncCombo(api);
@@ -4383,15 +4797,8 @@
           applyCombo(api);
         });
       }
-      extendDebugApi({
-        setNoFail(v) {
-          flags.noFail = !!v;
-          saveQolSettings({ noFail: flags.noFail });
-        },
-        setAutoplay(v) {
-          flags.autoplay = !!v;
-          saveQolSettings({ autoplay: flags.autoplay });
-        },
+      api.provide({
+        ...assists,
         setCombo(v) {
           flags.combo = !!v;
           saveQolSettings({ combo: flags.combo });
@@ -4416,8 +4823,10 @@
       });
     },
     unload() {
-      stopWatch2?.();
-      stopWatch2 = null;
+      restoreScore?.();
+      restoreScore = null;
+      stopWatch?.();
+      stopWatch = null;
       flags.noFail = false;
       flags.autoplay = false;
       flags.combo = true;
@@ -4426,10 +4835,10 @@
       sfxState.bgSfx = true;
       setMuteSfx(false);
       hideCombo();
-      const service = apiRef2 ? serviceOf(apiRef2) : void 0;
+      const service = apiRef ? serviceOf(apiRef) : void 0;
       service?.setScrollPct(100);
       unmountQolUi();
-      apiRef2 = null;
+      apiRef = null;
     }
   };
 
@@ -4493,28 +4902,13 @@
   };
 
   // src/coremods/index.ts
-  var coreMods = [versionMod, adofaiMod, customMod, qolMod];
+  var coreMods = [versionMod, customMod, adofaiMod, qolMod];
 
   // src/modloader/external-mods.ts
   var externalMods = [];
 
   // src/modloader/registry.ts
   var bundledMods = [...coreMods, ...externalMods];
-
-  // src/modloader/services.ts
-  var services = /* @__PURE__ */ new Map();
-  function provideService(id, service) {
-    services.set(id, service);
-  }
-  __name(provideService, "provideService");
-  function useService(id) {
-    return services.get(id);
-  }
-  __name(useService, "useService");
-  function dropService(id) {
-    services.delete(id);
-  }
-  __name(dropService, "dropService");
 
   // src/modloader/storage.ts
   var KEY3 = "kanaderu-disabled-mods";
@@ -4556,7 +4950,7 @@
     writeDisabledIds(ids);
   }
   __name(persistDisabled, "persistDisabled");
-  function makeApi(modId) {
+  function makeApi(modId, signal) {
     const api = {
       ...hookApi,
       ui: kanaderuUi,
@@ -4566,7 +4960,7 @@
         provideService(modId, service);
       },
       use(id) {
-        return useService(id);
+        return useService(id, signal);
       },
       unhookAll() {
         unhookOwner(modId);
@@ -4596,7 +4990,8 @@
       log.info("Skipping disabled mod", modLabel(record));
       return;
     }
-    const api = makeApi(record.mod.id);
+    record.lifetime = new AbortController();
+    const api = makeApi(record.mod.id, record.lifetime.signal);
     setHookOwner(record.mod.id);
     try {
       record.mod.load(api);
@@ -4604,6 +4999,7 @@
       log.info("Loaded mod", modLabel(record));
     } catch (err) {
       unhookOwner(record.mod.id);
+      record.lifetime.abort();
       dropService(record.mod.id);
       record.loaded = false;
       log.error("Failed to load mod", record.mod.id, err);
@@ -4620,6 +5016,7 @@
       log.error("Failed to unload mod", record.mod.id, err);
     }
     unhookOwner(record.mod.id);
+    record.lifetime?.abort();
     dropService(record.mod.id);
     record.loaded = false;
     log.info("Unloaded mod", modLabel(record));
@@ -4627,6 +5024,10 @@
   __name(unloadRecord, "unloadRecord");
   function registerMod(mod, bundled = false) {
     if (!validMod(mod)) throw new Error("Invalid Kanaderu mod");
+    if (!ready && !bundled) {
+      (window.__kanaderuPending ?? (window.__kanaderuPending = [])).push(mod);
+      return;
+    }
     if (records.has(mod.id)) {
       log.warn("Ignoring duplicate mod id", mod.id);
       return;
@@ -4712,7 +5113,7 @@
   }
   __name(drainPending, "drainPending");
   function publishLoader() {
-    publicApi = makeApi("loader");
+    publicApi = makeApi("loader", new AbortController().signal);
     const loader = {
       apiVersion: API_VERSION,
       version: META.version,
@@ -4733,7 +5134,6 @@
     };
     window.__kanaderu = loader;
     log.info("Published window.__kanaderu API", API_VERSION);
-    drainPending();
   }
   __name(publishLoader, "publishLoader");
   function finishBoot() {

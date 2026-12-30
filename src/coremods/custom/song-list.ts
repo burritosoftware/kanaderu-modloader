@@ -1,83 +1,135 @@
 import type { KanaderuApi } from "../../modloader/types.ts";
-import { t } from "../../i18n/index.ts";
-import { GAME_DOM, callSongGo, callStart, getSongH } from "../../hooking/api.ts";
-import { log } from "../adofai/log.ts";
-import { refreshLastBoard } from "../adofai/runtime/spawn.ts";
-import { state } from "../adofai/runtime/state.ts";
-import { setStatus } from "../adofai/ui/import-ui.ts";
-import { enterSongMode, makeCustomSong } from "./start.ts";
+import type { SongButtonParts } from "../../ui/index.ts";
+import { log } from "./log.ts";
+import { stopSong } from "./runtime/audio.ts";
+import { refreshLastBoard } from "./runtime/spawn.ts";
+import { notifyChange, state } from "./runtime/state.ts";
+import { CUSTOM_PREFIX, enterSongMode, makeCustomSong } from "./start.ts";
+import { normalizeChart, validateDuration, type CustomChart, type SongSource, type SourceOptions } from "./types.ts";
 
-let songButton: HTMLButtonElement | null = null;
+type Entry = {
+  api: KanaderuApi;
+  options: SourceOptions;
+  parts?: SongButtonParts;
+  chart: CustomChart | null;
+  audio: Uint8Array | AudioBuffer | null;
+};
 
-function songButtonText(): { title: string; by: string } {
-  if (!state.chart) {
-    return { title: t("ADOFAI Chart"), by: t("Load in the ADOFAI menu") };
+const entries = new Map<string, Entry>();
+
+function renderRow(entry: Entry, reinsert = false): void {
+  const { api, options, chart } = entry;
+  if (!entry.parts) {
+    if (!document.querySelector("#" + api.GAME_DOM.songList + " ." + api.GAME_DOM.songButtonClass)) return;
+    entry.parts = api.ui.cloneSongButton("sg_" + options.id);
+    entry.parts.button.addEventListener("click", () => requestPlay(entry));
+    reinsert = true;
   }
-  return {
-    title: state.chart.song || t("ADOFAI Chart"),
-    by: state.chart.artist || state.chart.author || ""
-  };
+  const { button, title, by, mark } = entry.parts;
+  title.textContent = chart?.song || api.t(options.title ?? "Custom");
+  by.textContent = chart ? chart.artist || chart.author : api.t(options.hint ?? "");
+  mark.textContent = api.t("Custom");
+  button.setAttribute("aria-label", [title.textContent, by.textContent, mark.textContent].filter(Boolean).join(" "));
+  if (reinsert) api.ui.insertSongButton(button);
 }
 
-export function refreshSongButton(): void {
-  if (!songButton) return;
-  const text = songButtonText();
-  const title = songButton.querySelector("b");
-  const by = songButton.querySelector("small");
-  const mark = songButton.querySelector("em");
-  if (title) title.textContent = text.title;
-  if (by) by.textContent = text.by;
-  if (mark) mark.textContent = t("Custom");
-  songButton.setAttribute("aria-label", text.title + (text.by ? " " + text.by : "") + " " + t("Custom"));
+export function refreshRows(): void {
+  for (const entry of entries.values()) renderRow(entry, true);
 }
 
-function readyCustomSong(): boolean {
-  if (state.chart) return true;
-  setStatus("Load an ADOFAI chart, then choose it from the song list.");
-  refreshSongButton();
-  log.warn("Custom song start requested with no chart loaded");
-  return false;
-}
-
-export function playCustomSong(): void {
-  const h = getSongH();
-  if (!readyCustomSong()) return;
+function select(entry: Entry): void {
+  if (entry.chart === state.chart) return;
+  if (state.active || state.wantCustom) {
+    try { entry.api.callToTitle(); } catch (err) {
+      entry.api.clearStockSong();
+      log.error("Could not return to title", err);
+    }
+  }
+  stopSong();
+  state.active = state.wantCustom = false;
+  state.sourceId = entry.chart ? entry.options.id : null;
+  state.chart = entry.chart;
+  state.startAt = 0;
+  state.songBytes = ArrayBuffer.isView(entry.audio) ? entry.audio : null;
+  state.buffer = ArrayBuffer.isView(entry.audio) ? null : entry.audio;
   refreshLastBoard();
-  const song = makeCustomSong();
-  enterSongMode(song);
-  state.wantCustom = true;
-  log.info("Starting custom chart", state.chart!.song || "Untitled", "difficulty", h);
-  callStart(h);
+  notifyChange();
 }
 
-function startFromSongList(): void {
-  if (!readyCustomSong()) return;
-  refreshLastBoard();
-  state.wantCustom = true;
+function requestPlay(entry: Entry): void {
+  if (!entry.chart) return entry.options.onEmpty?.();
+  select(entry);
+  if (entry.api.original("songGo")) entry.api.callSongGo(makeCustomSong());
+  else playSong(CUSTOM_PREFIX + entry.options.id);
+}
+
+export function playSong(id: string): void {
+  const entry = entries.get(id.slice(CUSTOM_PREFIX.length));
+  if (!entry?.chart) return;
+  select(entry);
+  const { api } = entry;
   try {
-    callSongGo(makeCustomSong());
-  } catch (err) {
-    log.error("Could not start the custom song through song mode", err);
-    playCustomSong();
+    refreshLastBoard();
+    const song = makeCustomSong();
+    enterSongMode(song);
+    state.wantCustom = true;
+    log.info("Starting custom chart", song.name, "difficulty", song.h);
+    api.callStart(song.h);
+    if (api.getMode() === "title") throw new Error("Start did not leave the title screen");
+  } catch (error) {
+    stopSong();
+    state.active = state.wantCustom = false;
+    api.clearStockSong();
+    api.setSongLast(null);
+    log.error("Could not start custom song", error);
+    try { api.callToTitle(); } catch (err) {
+      log.error("Could not return to title", err);
+      notifyChange();
+    }
+  } finally {
+    state.wantCustom = false;
   }
 }
 
-export function installSongButton(api: KanaderuApi): void {
-  const list = document.getElementById(GAME_DOM.songList);
-  if (!list) {
-    log.warn("Song list is missing; custom chart button was not added");
-    return;
+export function registerSource(api: KanaderuApi, options: SourceOptions): SongSource {
+  const { id } = options;
+  if (typeof id !== "string" || !id || entries.has(id)) throw new Error("Missing or duplicate custom source: " + id);
+  const entry: Entry = { api, options: { ...options }, chart: null, audio: null };
+  entries.set(id, entry);
+  try { renderRow(entry); } catch (error) {
+    entry.parts?.button.remove();
+    entries.delete(id);
+    throw error;
   }
-  if (!songButton) {
-    const parts = api.ui.cloneSongButton("sg_adofai");
-    songButton = parts.button;
-    parts.button.addEventListener("click", startFromSongList);
-  }
-  api.ui.insertSongButton(songButton);
-  refreshSongButton();
-}
 
-export function removeSongButton(): void {
-  songButton?.remove();
-  songButton = null;
+  function update(chart: CustomChart | null, audio: Entry["audio"]): void {
+    entry.chart = chart;
+    entry.audio = audio;
+    if (state.sourceId === id || (chart && !state.active && !state.wantCustom)) select(entry);
+    if (entries.get(id) === entry) renderRow(entry);
+  }
+
+  return {
+    set(chart, audio = null) {
+      if (entries.get(id) !== entry) return;
+      if (audio && !ArrayBuffer.isView(audio) && typeof audio.getChannelData !== "function") {
+        throw new Error("Expected Uint8Array or AudioBuffer");
+      }
+      const normalized = normalizeChart(chart);
+      if (audio && !ArrayBuffer.isView(audio)) validateDuration(audio.duration / normalized.pitch);
+      update(normalized, audio);
+    },
+    play() {
+      if (entries.get(id) === entry) requestPlay(entry);
+    },
+    clear() {
+      if (entries.get(id) === entry) update(null, null);
+    },
+    dispose() {
+      if (entries.get(id) !== entry) return;
+      entries.delete(id);
+      entry.parts?.button.remove();
+      update(null, null);
+    }
+  };
 }

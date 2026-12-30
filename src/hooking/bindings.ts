@@ -368,6 +368,22 @@ export function replaceLabel(fn: typeof label): void { label = fn; }
 export function currentBoardDone(): typeof boardDone { return boardDone; }
 export function replaceBoardDone(fn: typeof boardDone): void { boardDone = fn; }
 
+export function currentStrikeAt(): typeof strikeAt {
+  return typeof strikeAt === "function" ? strikeAt : undefined;
+}
+
+export function replaceStrikeAt(fn: NonNullable<typeof strikeAt>): void {
+  strikeAt = fn;
+}
+
+export function currentReleaseAt(): typeof releaseAt {
+  return typeof releaseAt === "function" ? releaseAt : undefined;
+}
+
+export function replaceReleaseAt(fn: NonNullable<typeof releaseAt>): void {
+  releaseAt = fn;
+}
+
 export function currentSongList(): typeof songList | null {
   try { return typeof songList === "function" ? songList : null; } catch { return null; }
 }

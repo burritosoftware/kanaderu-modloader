@@ -1,8 +1,7 @@
+import type { KanaderuApi } from "../../modloader/types.ts";
+import type { QolService } from "../qol/index.ts";
 import { buildTimeline, parseAdoFai, unzip } from "./chart/index.ts";
-import { songChartTime } from "./runtime/audio.ts";
-import { seekTo } from "./runtime/clock.ts";
-import { setScrollPct } from "./runtime/spawn.ts";
-import { state } from "./runtime/state.ts";
+import { adofaiService, state } from "./service.ts";
 import { loadChartText, loadSongBytes } from "./ui/import-ui.ts";
 
 export type DebugApi = {
@@ -15,36 +14,30 @@ export type DebugApi = {
   seekTo(ts: number, opts?: { resume?: boolean | null }): number;
   songChartTime(): number | null;
   setScrollPct(v: unknown): number;
-  setNoFail?(v: boolean): void;
-  setAutoplay?(v: boolean): void;
-  setCombo?(v: boolean): void;
-  setNailSfx?(v: boolean): void;
-  setHammerSfx?(v: boolean): void;
-  setBgSfx?(v: boolean): void;
-  setMuteSfx?(v: boolean): void;
-};
+} & Partial<QolService>;
 
-export function exposeDebugApi(): void {
+export function exposeDebugApi(loader: KanaderuApi): void {
   const api: DebugApi = {
     state,
+    get setNoFail() { return loader.use<QolService>("qol")?.setNoFail; },
+    get setAutoplay() { return loader.use<QolService>("qol")?.setAutoplay; },
+    get setCombo() { return loader.use<QolService>("qol")?.setCombo; },
+    get setNailSfx() { return loader.use<QolService>("qol")?.setNailSfx; },
+    get setHammerSfx() { return loader.use<QolService>("qol")?.setHammerSfx; },
+    get setBgSfx() { return loader.use<QolService>("qol")?.setBgSfx; },
+    get setMuteSfx() { return loader.use<QolService>("qol")?.setMuteSfx; },
     parseAdoFai,
     buildTimeline,
     unzip,
     loadText(text) { return loadChartText(text); },
     loadSongBytes(bytes, name) { return loadSongBytes(bytes, name); },
-    seekTo(ts, opts) { return seekTo(ts, opts); },
-    songChartTime() { return songChartTime(); },
-    setScrollPct(v) { return setScrollPct(v); }
+    seekTo(ts, opts) { return adofaiService.seekTo(ts, opts); },
+    songChartTime() { return adofaiService.songChartTime(); },
+    setScrollPct(v) { return adofaiService.setScrollPct(v); }
   };
   window.__adofaiMod = api;
 }
 
 export function hideDebugApi(): void {
   try { delete window.__adofaiMod; } catch { window.__adofaiMod = undefined; }
-}
-
-export function extendDebugApi(extra: Partial<DebugApi>): void {
-  const current = window.__adofaiMod as DebugApi | undefined;
-  if (!current) return;
-  Object.assign(current, extra);
 }

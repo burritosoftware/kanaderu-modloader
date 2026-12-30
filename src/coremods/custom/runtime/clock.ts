@@ -28,12 +28,12 @@ import {
   setSimT,
   setT0
 } from "../../../hooking/api.ts";
-import type { HoldNote } from "../chart/types.ts";
+import type { HoldNote } from "../types.ts";
 import { chartNotes } from "../notes.ts";
 import { songDuration, startSong, stopSong } from "./audio.ts";
 import { BOARD_SEC } from "./constants.ts";
 import { boardOf, pictureStage, syncScroll } from "./spawn.ts";
-import { notifyImporter, state } from "./state.ts";
+import { notifyChange, state } from "./state.ts";
 
 let holdChart: typeof state.chart = null;
 let holdNotes: HoldNote[] = [];
@@ -136,16 +136,27 @@ export function setClock(ts: number): void {
   if (pause) pause.ts = ts;
 }
 
-export function seekTo(raw: number, opts?: { resume?: boolean | null }): number {
+type SeekOptions = { resume?: boolean | null };
+
+export function seekTo(raw: number, opts?: SeekOptions): number {
+  return applySeek(raw, opts, false);
+}
+
+export function restoreStart(): void {
+  if (state.startAt > 0.05) applySeek(state.startAt, { resume: true }, true);
+}
+
+function applySeek(raw: number, opts: SeekOptions | undefined, restoring: boolean): number {
   const max = scrubMax();
   const ts = Math.max(0, Math.min(max || 0, Number(raw) || 0));
   if (!state.chart) return 0;
   const mode = getMode();
   if (!state.active || (mode !== "play" && mode !== "wait" && mode !== "pause")) {
     state.startAt = ts;
-    notifyImporter();
+    notifyChange();
     return ts;
   }
+  const before = mode === "pause" ? getPz()?.ts ?? nowSafe() : nowSafe();
   const resumeAfter = opts && opts.resume != null
     ? !!opts.resume
     : mode === "play" || mode === "wait";
@@ -168,6 +179,6 @@ export function seekTo(raw: number, opts?: { resume?: boolean | null }): number 
     const pause = getPz();
     if (pause) pause.ts = ts;
   }
-  notifyImporter();
+  notifyChange(!restoring && Math.abs(ts - before) > 0.001 ? "seek" : undefined);
   return ts;
 }
