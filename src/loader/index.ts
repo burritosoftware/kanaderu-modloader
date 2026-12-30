@@ -1,4 +1,5 @@
 import { GAME_DOM } from "../hooking/dom.ts";
+import { t } from "../i18n/index.ts";
 import { log } from "../modloader/log.ts";
 import type { KanaderuLoader, KanaderuMod } from "../modloader/types.ts";
 
@@ -99,6 +100,7 @@ type LoaderWindow = Window & {
           copyParentPending(win);
           if (win.__kanaderuModLoaderPage || win.__kanaderu) return;
           injectInto(doc, win);
+          if (window.top === window) refreshMenu();
         } catch {
           // Cross-origin or unloaded frames are ignored until the next mutation.
         }
@@ -126,10 +128,30 @@ type LoaderWindow = Window & {
       setTimeout(refreshMenu, 200);
       return;
     }
-    for (const mod of loader.list()) {
-      const label = mod.core
-        ? mod.name + " (required)"
-        : (mod.enabled ? "Disable " : "Enable ") + mod.name;
+    const menuWin = gameWindow() || pageWin;
+    const mods = loader.list().map((mod) => ({
+      ...mod,
+      name: t(mod.name, undefined, menuWin),
+      version: mod.version || "0.0.0"
+    }));
+    mods.sort((a, b) => {
+      if (a.core !== b.core) return a.core ? 1 : -1;
+      const byName = a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      return byName || a.id.localeCompare(b.id);
+    });
+    const enabledCount = mods.filter((mod) => mod.enabled).length;
+    const header = "Modloader v" + loader.version + " · " + t(
+      enabledCount === 1 ? "{count} mod enabled" : "{count} mods enabled",
+      { count: enabledCount },
+      menuWin
+    );
+    const addStatic = (id: string, label: string) => {
+      menuIds.set(id, GM_registerMenuCommand(label, () => {}));
+    };
+    const addMod = (mod: (typeof mods)[number]) => {
+      const status = t(mod.enabled ? "Enabled" : "Disabled", undefined, menuWin);
+      let label = mod.name + " v" + mod.version + " · " + status;
+      if (mod.core) label += t(" (required)", undefined, menuWin);
       const commandId = GM_registerMenuCommand(label, () => {
         if (mod.core) return;
         const enabled = !mod.enabled;
@@ -139,8 +161,28 @@ type LoaderWindow = Window & {
         refreshMenu();
       });
       menuIds.set(mod.id, commandId);
-    }
+    };
+    addStatic("__loader__", header);
+    addStatic("__hint__", t("Click a mod to enable/disable", undefined, menuWin));
+    addStatic("__blank1__", "\u00A0");
+    addStatic("__mods__", t("Mods:", undefined, menuWin));
+    for (const mod of mods.filter((item) => !item.core)) addMod(mod);
+    addStatic("__blank2__", "\u00A0\u00A0");
+    addStatic("__core__", t("Core mods:", undefined, menuWin));
+    for (const mod of mods.filter((item) => item.core)) addMod(mod);
   }
+
+  const langSelect = document.getElementById("lang");
+  langSelect?.addEventListener("change", () => {
+    refreshMenu();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key === "sbcg-lang") refreshMenu();
+  });
+  const frame = document.querySelector(GAME_DOM.parentFrame) as HTMLIFrameElement | null;
+  frame?.addEventListener("load", () => {
+    refreshMenu();
+  });
 
   refreshMenu();
 })();

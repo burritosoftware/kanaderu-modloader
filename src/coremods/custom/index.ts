@@ -10,6 +10,7 @@ let stopWatch: (() => void) | null = null;
 export const customMod: KanaderuMod = {
   id: "custom",
   name: "Custom charts",
+  version: "1.0.0",
   core: true,
   load(api) {
     apiRef = api;

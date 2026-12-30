@@ -1,5 +1,6 @@
-import { gameReady } from "../hooking/api.ts";
+import { gameReady, readGameLang } from "../hooking/api.ts";
 import { installDispatcher } from "../hooking/dispatch.ts";
+import { setLiveLangReader } from "../i18n/index.ts";
 import { META } from "../meta.ts";
 import { log } from "./log.ts";
 import { finishBoot, prepareBundled, publishLoader } from "./runtime.ts";
@@ -13,6 +14,7 @@ export function bootModLoader(): void {
     return;
   }
   win.__kanaderuModLoaderPage = true;
+  setLiveLangReader(readGameLang);
 
   log.info("Starting modloader", META.version);
   prepareBundled();

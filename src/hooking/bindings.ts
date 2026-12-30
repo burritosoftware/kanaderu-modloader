@@ -396,6 +396,20 @@ export function callSongEnd(): unknown {
   try { return typeof songEnd === "function" ? songEnd() : undefined; } catch { return undefined; }
 }
 
+export function readGameLang(): string | null {
+  try {
+    if (typeof LANG === "string" && LANG) return LANG;
+  } catch {
+    // LANG is assigned on self in the game head.
+  }
+  try {
+    const value = (window as Window & { LANG?: unknown }).LANG;
+    return typeof value === "string" && value ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export function currentI18nDom(): (() => void) | null {
   try { return typeof i18nDom === "function" ? i18nDom : null; } catch { return null; }
 }

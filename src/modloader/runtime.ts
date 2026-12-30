@@ -1,6 +1,7 @@
 import { META } from "../meta.ts";
 import { hookApi } from "../hooking/api.ts";
 import { setHookOwner, unhookOwner } from "../hooking/dispatch.ts";
+import { lang, t } from "../i18n/index.ts";
 import { kanaderuUi } from "../ui/index.ts";
 import { log } from "./log.ts";
 import { bundledMods } from "./registry.ts";
@@ -27,6 +28,8 @@ function makeApi(modId: string): KanaderuApi {
   const api = {
     ...hookApi,
     ui: kanaderuUi,
+    lang,
+    t,
     provide(service: unknown) {
       provideService(modId, service);
     },
@@ -45,6 +48,10 @@ function makeApi(modId: string): KanaderuApi {
 
 function validMod(mod: KanaderuMod): boolean {
   return !!mod && typeof mod.id === "string" && !!mod.id && typeof mod.load === "function";
+}
+
+function modVersion(mod: KanaderuMod): string {
+  return typeof mod.version === "string" && mod.version ? mod.version : "0.0.0";
 }
 
 function modLabel(record: ModRecord): string {
@@ -92,6 +99,9 @@ export function registerMod(mod: KanaderuMod, bundled = false): void {
     log.warn("Ignoring duplicate mod id", mod.id);
     return;
   }
+  if (typeof mod.version !== "string" || !mod.version) {
+    log.warn("Mod is missing a version", mod.id);
+  }
   const enabled = !!mod.core || !disabledSet().has(mod.id);
   const record: ModRecord = { mod, bundled, loaded: false, enabled };
   records.set(mod.id, record);
@@ -134,7 +144,8 @@ export function setModEnabled(id: string, enabled: boolean): void {
 export function listMods(): ReturnType<KanaderuLoader["list"]> {
   return [...records.values()].map((record) => ({
     id: record.mod.id,
-    name: record.mod.name || record.mod.id,
+    name: t(record.mod.name || record.mod.id),
+    version: modVersion(record.mod),
     enabled: record.enabled,
     loaded: record.loaded,
     core: !!record.mod.core,

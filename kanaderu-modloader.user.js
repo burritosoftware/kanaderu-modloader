@@ -32,6 +32,332 @@
     parentFrame: "#frame iframe, iframe[src*='kanaderu']"
   };
 
+  // src/i18n/lang.ts
+  var LANGS = /* @__PURE__ */ new Set(["ja", "en", "ko", "th"]);
+  function isLang(value) {
+    return typeof value === "string" && LANGS.has(value);
+  }
+  __name(isLang, "isLang");
+  function normalizeLang(value) {
+    const raw = String(value || "ja").toLowerCase();
+    if (raw.startsWith("ja")) return "ja";
+    if (raw.startsWith("ko")) return "ko";
+    if (raw.startsWith("th")) return "th";
+    return "en";
+  }
+  __name(normalizeLang, "normalizeLang");
+  function resolveLang(source) {
+    if (isLang(source.live)) return source.live;
+    const picked = source.query || source.stored || source.navigator || "ja";
+    return normalizeLang(picked);
+  }
+  __name(resolveLang, "resolveLang");
+  function readStoredLang(win) {
+    try {
+      return win.localStorage.getItem("sbcg-lang") || "";
+    } catch {
+      return "";
+    }
+  }
+  __name(readStoredLang, "readStoredLang");
+  function readQueryLang(win) {
+    try {
+      return new URLSearchParams(win.location.search).get("lang") || "";
+    } catch {
+      return "";
+    }
+  }
+  __name(readQueryLang, "readQueryLang");
+  function readLiveLang(win) {
+    try {
+      const value = win.LANG;
+      return typeof value === "string" ? value : "";
+    } catch {
+      return "";
+    }
+  }
+  __name(readLiveLang, "readLiveLang");
+  function detectLang(win = window, live) {
+    return resolveLang({
+      live: live || readLiveLang(win),
+      query: readQueryLang(win),
+      stored: readStoredLang(win),
+      navigator: win.navigator && win.navigator.language
+    });
+  }
+  __name(detectLang, "detectLang");
+
+  // src/i18n/strings.ts
+  var STRINGS = {
+    "Enabled": {
+      ja: "\u6709\u52B9",
+      ko: "\uCF1C\uC9D0",
+      th: "\u0E40\u0E1B\u0E34\u0E14\u0E43\u0E0A\u0E49"
+    },
+    "Disabled": {
+      ja: "\u7121\u52B9",
+      ko: "\uAEBC\uC9D0",
+      th: "\u0E1B\u0E34\u0E14\u0E43\u0E0A\u0E49"
+    },
+    " (required)": {
+      ja: "\uFF08\u5FC5\u9808\uFF09",
+      ko: " (\uD544\uC218)",
+      th: " (\u0E08\u0E33\u0E40\u0E1B\u0E47\u0E19)"
+    },
+    "{count} mod enabled": {
+      ja: "{count}\u500B\u306EMod\u304C\u6709\u52B9",
+      ko: "{count}\uAC1C \uBAA8\uB4DC \uC0AC\uC6A9 \uC911",
+      th: "\u0E40\u0E1B\u0E34\u0E14\u0E43\u0E0A\u0E49 {count} \u0E21\u0E47\u0E2D\u0E14"
+    },
+    "{count} mods enabled": {
+      ja: "{count}\u500B\u306EMod\u304C\u6709\u52B9",
+      ko: "{count}\uAC1C \uBAA8\uB4DC \uC0AC\uC6A9 \uC911",
+      th: "\u0E40\u0E1B\u0E34\u0E14\u0E43\u0E0A\u0E49 {count} \u0E21\u0E47\u0E2D\u0E14"
+    },
+    "Click a mod to enable/disable": {
+      ja: "Mod\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u6709\u52B9/\u7121\u52B9",
+      ko: "\uBAA8\uB4DC\uB97C \uD074\uB9AD\uD574 \uCF1C\uAC70\uB098 \uB044\uAE30",
+      th: "\u0E04\u0E25\u0E34\u0E01\u0E21\u0E47\u0E2D\u0E14\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E2B\u0E23\u0E37\u0E2D\u0E1B\u0E34\u0E14"
+    },
+    "Mods:": {
+      ja: "Mod:",
+      ko: "\uBAA8\uB4DC:",
+      th: "\u0E21\u0E47\u0E2D\u0E14:"
+    },
+    "Core mods:": {
+      ja: "\u30B3\u30A2Mod:",
+      ko: "\uCF54\uC5B4 \uBAA8\uB4DC:",
+      th: "\u0E21\u0E47\u0E2D\u0E14\u0E2B\u0E25\u0E31\u0E01:"
+    },
+    "Version label": {
+      ja: "\u30D0\u30FC\u30B8\u30E7\u30F3\u8868\u793A",
+      ko: "\uBC84\uC804 \uD45C\uC2DC",
+      th: "\u0E1B\u0E49\u0E32\u0E22\u0E40\u0E27\u0E2D\u0E23\u0E4C\u0E0A\u0E31\u0E19"
+    },
+    "ADOFAI Importer": {
+      ja: "ADOFAI\u30A4\u30F3\u30DD\u30FC\u30BF\u30FC",
+      ko: "ADOFAI \uAC00\uC838\uC624\uAE30",
+      th: "\u0E15\u0E31\u0E27\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32 ADOFAI"
+    },
+    "Custom charts": {
+      ja: "\u30AB\u30B9\u30BF\u30E0\u8B5C\u9762",
+      ko: "\uCEE4\uC2A4\uD140 \uCC44\uBCF4",
+      th: "\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07"
+    },
+    "QOL": {
+      ja: "QOL",
+      ko: "QOL",
+      th: "QOL"
+    },
+    "ADOFAI chart": {
+      ja: "ADOFAI\u8B5C\u9762",
+      ko: "ADOFAI \uCC44\uBCF4",
+      th: "\u0E0A\u0E32\u0E23\u0E4C\u0E15 ADOFAI"
+    },
+    "Load level": {
+      ja: "\u8B5C\u9762\u3092\u8AAD\u307F\u8FBC\u3080",
+      ko: "\uB808\uBCA8 \uBD88\uB7EC\uC624\uAE30",
+      th: "\u0E42\u0E2B\u0E25\u0E14\u0E40\u0E25\u0E40\u0E27\u0E25"
+    },
+    "Load song": {
+      ja: "\u66F2\u3092\u8AAD\u307F\u8FBC\u3080",
+      ko: "\uACE1 \uBD88\uB7EC\uC624\uAE30",
+      th: "\u0E42\u0E2B\u0E25\u0E14\u0E40\u0E1E\u0E25\u0E07"
+    },
+    "Clear chart": {
+      ja: "\u8B5C\u9762\u3092\u6D88\u3059",
+      ko: "\uCC44\uBCF4 \uC9C0\uC6B0\uAE30",
+      th: "\u0E25\u0E49\u0E32\u0E07\u0E0A\u0E32\u0E23\u0E4C\u0E15"
+    },
+    "Close": {
+      ja: "\u9589\u3058\u308B",
+      ko: "\uB2EB\uAE30",
+      th: "\u0E1B\u0E34\u0E14"
+    },
+    "Load a chart, then pick it from the Song mode list.": {
+      ja: "\u8B5C\u9762\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u304B\u3089\u3001\u66F2\u30E2\u30FC\u30C9\u306E\u30EA\u30B9\u30C8\u3067\u9078\u3093\u3067\u304F\u3060\u3055\u3044\u3002",
+      ko: "\uCC44\uBCF4\uB97C \uBD88\uB7EC\uC628 \uB4A4 \uACE1 \uBAA8\uB4DC \uBAA9\uB85D\uC5D0\uC11C \uACE0\uB974\uC138\uC694.",
+      th: "\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E32\u0E23\u0E4C\u0E15 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E2B\u0E21\u0E14\u0E40\u0E1E\u0E25\u0E07"
+    },
+    "Untitled": {
+      ja: "\u7121\u984C",
+      ko: "\uC81C\uBAA9 \uC5C6\uC74C",
+      th: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E37\u0E48\u0E2D"
+    },
+    "no song yet": {
+      ja: "\u66F2\u304C\u307E\u3060\u3042\u308A\u307E\u305B\u3093",
+      ko: "\uC544\uC9C1 \uACE1\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
+      th: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E1E\u0E25\u0E07"
+    },
+    "{title}\n{count} notes, {holds} holds\nSong: {song}\nChoose this chart at the top of the Song mode list.": {
+      ja: "{title}\n\u30CE\u30FC\u30C4 {count}\u3001\u30DB\u30FC\u30EB\u30C9 {holds}\n\u66F2: {song}\n\u3053\u306E\u8B5C\u9762\u306F\u66F2\u30E2\u30FC\u30C9\u306E\u30EA\u30B9\u30C8\u306E\u4E00\u756A\u4E0A\u304B\u3089\u9078\u3079\u307E\u3059\u3002",
+      ko: "{title}\n\uB178\uD2B8 {count}\uAC1C, \uD640\uB4DC {holds}\uAC1C\n\uACE1: {song}\n\uC774 \uCC44\uBCF4\uB294 \uACE1 \uBAA8\uB4DC \uBAA9\uB85D \uB9E8 \uC704\uC5D0\uC11C \uACE0\uB97C \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+      th: "{title}\n\u0E42\u0E19\u0E49\u0E15 {count} \u0E15\u0E31\u0E27 \u0E42\u0E2E\u0E25\u0E14\u0E4C {holds} \u0E15\u0E31\u0E27\n\u0E40\u0E1E\u0E25\u0E07: {song}\n\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E17\u0E35\u0E48\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E02\u0E2D\u0E07\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E2B\u0E21\u0E14\u0E40\u0E1E\u0E25\u0E07"
+    },
+    "Could not restore the saved chart.": {
+      ja: "\u4FDD\u5B58\u3057\u305F\u8B5C\u9762\u3092\u5FA9\u5143\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002",
+      ko: "\uC800\uC7A5\uD55C \uCC44\uBCF4\uB97C \uBCF5\uC6D0\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
+      th: "\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08"
+    },
+    "Reading {name}\u2026": {
+      ja: "{name}\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u3044\u307E\u3059\u2026",
+      ko: "{name}\uC744(\uB97C) \uC77D\uB294 \uC911\u2026",
+      th: "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19 {name}\u2026"
+    },
+    "Could not load level: {error}": {
+      ja: "\u8B5C\u9762\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F: {error}",
+      ko: "\uB808\uBCA8\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: {error}",
+      th: "\u0E42\u0E2B\u0E25\u0E14\u0E40\u0E25\u0E40\u0E27\u0E25\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {error}"
+    },
+    "Could not decode song: {error}": {
+      ja: "\u66F2\u3092\u30C7\u30B3\u30FC\u30C9\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F: {error}",
+      ko: "\uACE1\uC744 \uB514\uCF54\uB4DC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: {error}",
+      th: "\u0E16\u0E2D\u0E14\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {error}"
+    },
+    "Chart cleared. Vanilla Kanaderu is active.": {
+      ja: "\u8B5C\u9762\u3092\u6D88\u3057\u307E\u3057\u305F\u3002\u901A\u5E38\u306E\u304B\u306A\u3067\u308B\u306B\u623B\u308A\u307E\u3057\u305F\u3002",
+      ko: "\uCC44\uBCF4\uB97C \uC9C0\uC6E0\uC2B5\uB2C8\uB2E4. \uAE30\uBCF8 \uCE74\uB098\uB370\uB8E8\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4.",
+      th: "\u0E25\u0E49\u0E32\u0E07\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E41\u0E25\u0E49\u0E27 \u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E43\u0E0A\u0E49 Kanaderu \u0E1B\u0E01\u0E15\u0E34"
+    },
+    "This browser cannot unzip deflated level archives": {
+      ja: "\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u306F\u5727\u7E2E\u3055\u308C\u305F\u8B5C\u9762\u30A2\u30FC\u30AB\u30A4\u30D6\u3092\u5C55\u958B\u3067\u304D\u307E\u305B\u3093",
+      ko: "\uC774 \uBE0C\uB77C\uC6B0\uC800\uB294 \uC555\uCD95\uB41C \uB808\uBCA8 \uD30C\uC77C\uC744 \uD480 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+      th: "\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E41\u0E15\u0E01\u0E44\u0E1F\u0E25\u0E4C\u0E40\u0E25\u0E40\u0E27\u0E25\u0E17\u0E35\u0E48\u0E1A\u0E35\u0E1A\u0E2D\u0E31\u0E14\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"
+    },
+    "Not a zip file": {
+      ja: "zip\u30D5\u30A1\u30A4\u30EB\u3067\u306F\u3042\u308A\u307E\u305B\u3093",
+      ko: "zip \uD30C\uC77C\uC774 \uC544\uB2D9\uB2C8\uB2E4",
+      th: "\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E44\u0E1F\u0E25\u0E4C zip"
+    },
+    "Bad zip directory": {
+      ja: "zip\u306E\u76EE\u6B21\u304C\u58CA\u308C\u3066\u3044\u307E\u3059",
+      ko: "zip \uBAA9\uB85D\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+      th: "\u0E2A\u0E32\u0E23\u0E1A\u0E31\u0E0D zip \u0E40\u0E2A\u0E35\u0E22\u0E2B\u0E32\u0E22"
+    },
+    "Unsupported zip compression": {
+      ja: "\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044zip\u5727\u7E2E\u3067\u3059",
+      ko: "\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 zip \uC555\uCD95\uC785\uB2C8\uB2E4",
+      th: "\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E1A\u0E35\u0E1A\u0E2D\u0E31\u0E14 zip \u0E19\u0E35\u0E49"
+    },
+    "Zip has no .adofai file": {
+      ja: "zip\u306B.adofai\u30D5\u30A1\u30A4\u30EB\u304C\u3042\u308A\u307E\u305B\u3093",
+      ko: "zip\uC5D0 .adofai \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
+      th: "\u0E43\u0E19 zip \u0E44\u0E21\u0E48\u0E21\u0E35\u0E44\u0E1F\u0E25\u0E4C .adofai"
+    },
+    "Level has no angleData or pathData": {
+      ja: "\u8B5C\u9762\u306BangleData\u3082pathData\u3082\u3042\u308A\u307E\u305B\u3093",
+      ko: "\uB808\uBCA8\uC5D0 angleData \uB610\uB294 pathData\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
+      th: "\u0E40\u0E25\u0E40\u0E27\u0E25\u0E44\u0E21\u0E48\u0E21\u0E35 angleData \u0E2B\u0E23\u0E37\u0E2D pathData"
+    },
+    "ADOFAI Chart": {
+      ja: "ADOFAI\u8B5C\u9762",
+      ko: "ADOFAI \uCC44\uBCF4",
+      th: "\u0E0A\u0E32\u0E23\u0E4C\u0E15 ADOFAI"
+    },
+    "Load in the ADOFAI menu": {
+      ja: "ADOFAI\u30E1\u30CB\u30E5\u30FC\u3067\u8AAD\u307F\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044",
+      ko: "ADOFAI \uBA54\uB274\uC5D0\uC11C \uBD88\uB7EC\uC624\uC138\uC694",
+      th: "\u0E42\u0E2B\u0E25\u0E14\u0E08\u0E32\u0E01\u0E40\u0E21\u0E19\u0E39 ADOFAI"
+    },
+    "Custom": {
+      ja: "\u30AB\u30B9\u30BF\u30E0",
+      ko: "\uCEE4\uC2A4\uD140",
+      th: "\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07"
+    },
+    "Load an ADOFAI chart, then choose it from the song list.": {
+      ja: "ADOFAI\u8B5C\u9762\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u304B\u3089\u3001\u66F2\u30EA\u30B9\u30C8\u3067\u9078\u3093\u3067\u304F\u3060\u3055\u3044\u3002",
+      ko: "ADOFAI \uCC44\uBCF4\uB97C \uBD88\uB7EC\uC628 \uB4A4 \uACE1 \uBAA9\uB85D\uC5D0\uC11C \uACE0\uB974\uC138\uC694.",
+      th: "\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E32\u0E23\u0E4C\u0E15 ADOFAI \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E40\u0E1E\u0E25\u0E07"
+    },
+    "No Fail (custom only)": {
+      ja: "\u30DF\u30B9\u7121\u52B9\uFF08\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
+      ko: "\uC2E4\uD328 \uC5C6\uC74C (\uCEE4\uC2A4\uD140\uB9CC)",
+      th: "\u0E44\u0E21\u0E48\u0E1E\u0E25\u0E32\u0E14 (\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+    },
+    "Autoplay (custom only)": {
+      ja: "\u30AA\u30FC\u30C8\u30D7\u30EC\u30A4\uFF08\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
+      ko: "\uC790\uB3D9 \uD50C\uB808\uC774 (\uCEE4\uC2A4\uD140\uB9CC)",
+      th: "\u0E40\u0E25\u0E48\u0E19\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34 (\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+    },
+    "Combo counter": {
+      ja: "\u30B3\u30F3\u30DC\u8868\u793A",
+      ko: "\uCF64\uBCF4 \uD45C\uC2DC",
+      th: "\u0E15\u0E31\u0E27\u0E19\u0E31\u0E1A\u0E04\u0E2D\u0E21\u0E42\u0E1A"
+    },
+    "Nail sounds": {
+      ja: "\u91D8\u306E\u97F3",
+      ko: "\uBABB \uC18C\uB9AC",
+      th: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E15\u0E30\u0E1B\u0E39"
+    },
+    "Hammer sounds": {
+      ja: "\u30CF\u30F3\u30DE\u30FC\u306E\u97F3",
+      ko: "\uB9DD\uCE58 \uC18C\uB9AC",
+      th: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E04\u0E49\u0E2D\u0E19"
+    },
+    "Background sounds": {
+      ja: "\u80CC\u666F\u306E\u97F3",
+      ko: "\uBC30\uACBD \uC18C\uB9AC",
+      th: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07"
+    },
+    "Mute all SFX": {
+      ja: "\u52B9\u679C\u97F3\u3092\u3059\u3079\u3066\u30DF\u30E5\u30FC\u30C8",
+      ko: "\uD6A8\uACFC\uC74C \uBAA8\uB450 \uB044\uAE30",
+      th: "\u0E1B\u0E34\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E40\u0E2D\u0E1F\u0E40\u0E1F\u0E01\u0E15\u0E4C\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14"
+    },
+    "Unmute all SFX": {
+      ja: "\u52B9\u679C\u97F3\u306E\u30DF\u30E5\u30FC\u30C8\u3092\u89E3\u9664",
+      ko: "\uD6A8\uACFC\uC74C \uB2E4\uC2DC \uCF1C\uAE30",
+      th: "\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E40\u0E2D\u0E1F\u0E40\u0E1F\u0E01\u0E15\u0E4C\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14"
+    },
+    "Song (custom only)": {
+      ja: "\u66F2\uFF08\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
+      ko: "\uACE1 (\uCEE4\uC2A4\uD140\uB9CC)",
+      th: "\u0E40\u0E1E\u0E25\u0E07 (\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+    },
+    "Scroll speed (custom only)": {
+      ja: "\u30B9\u30AF\u30ED\u30FC\u30EB\u901F\u5EA6\uFF08\u30AB\u30B9\u30BF\u30E0\u306E\u307F\uFF09",
+      ko: "\uC2A4\uD06C\uB864 \uC18D\uB3C4 (\uCEE4\uC2A4\uD140\uB9CC)",
+      th: "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E01\u0E32\u0E23\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19 (\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E0A\u0E32\u0E23\u0E4C\u0E15\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E40\u0E2D\u0E07)"
+    }
+  };
+  function lookup(text, lang2) {
+    if (lang2 === "en") return text;
+    return STRINGS[text]?.[lang2] || text;
+  }
+  __name(lookup, "lookup");
+
+  // src/i18n/index.ts
+  var liveReader = null;
+  function lang(win = window) {
+    let live = null;
+    try {
+      live = liveReader ? liveReader() : null;
+    } catch {
+      live = null;
+    }
+    return detectLang(win, live);
+  }
+  __name(lang, "lang");
+  function interpolate(text, vars) {
+    if (!vars) return text;
+    return text.replace(/\{(\w+)\}/g, (match, key) => {
+      return Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : match;
+    });
+  }
+  __name(interpolate, "interpolate");
+  function fromMap(map, current) {
+    if (current === "en") return map.en;
+    const translated = map[current];
+    return translated || map.en;
+  }
+  __name(fromMap, "fromMap");
+  function t(text, vars, win = window) {
+    const current = lang(win);
+    const raw = typeof text === "string" ? lookup(text, current) : fromMap(text, current);
+    return interpolate(raw, vars);
+  }
+  __name(t, "t");
+
   // src/modloader/log.ts
   var PREFIX = "[Kanaderu]";
   var log = {
@@ -718,6 +1044,19 @@
     }
   }
   __name(callSongEnd, "callSongEnd");
+  function readGameLang() {
+    try {
+      if (typeof LANG === "string" && LANG) return LANG;
+    } catch {
+    }
+    try {
+      const value2 = window.LANG;
+      return typeof value2 === "string" && value2 ? value2 : null;
+    } catch {
+      return null;
+    }
+  }
+  __name(readGameLang, "readGameLang");
   function currentI18nDom() {
     try {
       return typeof i18nDom === "function" ? i18nDom : null;
@@ -1061,6 +1400,7 @@
     readNow,
     readNsOf,
     readPlaceSky,
+    readGameLang,
     setBoards,
     setClkA,
     setClkP,
@@ -1081,6 +1421,336 @@
     three,
     unhookOwner
   };
+
+  // src/i18n/lang.ts
+  var LANGS = /* @__PURE__ */ new Set(["ja", "en", "ko", "th"]);
+  function isLang(value2) {
+    return typeof value2 === "string" && LANGS.has(value2);
+  }
+  __name(isLang, "isLang");
+  function normalizeLang(value2) {
+    const raw = String(value2 || "ja").toLowerCase();
+    if (raw.startsWith("ja")) return "ja";
+    if (raw.startsWith("ko")) return "ko";
+    if (raw.startsWith("th")) return "th";
+    return "en";
+  }
+  __name(normalizeLang, "normalizeLang");
+  function resolveLang(source) {
+    if (isLang(source.live)) return source.live;
+    const picked = source.query || source.stored || source.navigator || "ja";
+    return normalizeLang(picked);
+  }
+  __name(resolveLang, "resolveLang");
+  function readStoredLang(win) {
+    try {
+      return win.localStorage.getItem("sbcg-lang") || "";
+    } catch {
+      return "";
+    }
+  }
+  __name(readStoredLang, "readStoredLang");
+  function readQueryLang(win) {
+    try {
+      return new URLSearchParams(win.location.search).get("lang") || "";
+    } catch {
+      return "";
+    }
+  }
+  __name(readQueryLang, "readQueryLang");
+  function readLiveLang(win) {
+    try {
+      const value2 = win.LANG;
+      return typeof value2 === "string" ? value2 : "";
+    } catch {
+      return "";
+    }
+  }
+  __name(readLiveLang, "readLiveLang");
+  function detectLang(win = window, live) {
+    return resolveLang({
+      live: live || readLiveLang(win),
+      query: readQueryLang(win),
+      stored: readStoredLang(win),
+      navigator: win.navigator && win.navigator.language
+    });
+  }
+  __name(detectLang, "detectLang");
+
+  // src/i18n/strings.ts
+  var STRINGS = {
+    "Enabled": {
+      ja: "\\u6709\\u52B9",
+      ko: "\\uCF1C\\uC9D0",
+      th: "\\u0E40\\u0E1B\\u0E34\\u0E14\\u0E43\\u0E0A\\u0E49"
+    },
+    "Disabled": {
+      ja: "\\u7121\\u52B9",
+      ko: "\\uAEBC\\uC9D0",
+      th: "\\u0E1B\\u0E34\\u0E14\\u0E43\\u0E0A\\u0E49"
+    },
+    " (required)": {
+      ja: "\\uFF08\\u5FC5\\u9808\\uFF09",
+      ko: " (\\uD544\\uC218)",
+      th: " (\\u0E08\\u0E33\\u0E40\\u0E1B\\u0E47\\u0E19)"
+    },
+    "{count} mod enabled": {
+      ja: "{count}\\u500B\\u306EMod\\u304C\\u6709\\u52B9",
+      ko: "{count}\\uAC1C \\uBAA8\\uB4DC \\uC0AC\\uC6A9 \\uC911",
+      th: "\\u0E40\\u0E1B\\u0E34\\u0E14\\u0E43\\u0E0A\\u0E49 {count} \\u0E21\\u0E47\\u0E2D\\u0E14"
+    },
+    "{count} mods enabled": {
+      ja: "{count}\\u500B\\u306EMod\\u304C\\u6709\\u52B9",
+      ko: "{count}\\uAC1C \\uBAA8\\uB4DC \\uC0AC\\uC6A9 \\uC911",
+      th: "\\u0E40\\u0E1B\\u0E34\\u0E14\\u0E43\\u0E0A\\u0E49 {count} \\u0E21\\u0E47\\u0E2D\\u0E14"
+    },
+    "Click a mod to enable/disable": {
+      ja: "Mod\\u3092\\u30AF\\u30EA\\u30C3\\u30AF\\u3057\\u3066\\u6709\\u52B9/\\u7121\\u52B9",
+      ko: "\\uBAA8\\uB4DC\\uB97C \\uD074\\uB9AD\\uD574 \\uCF1C\\uAC70\\uB098 \\uB044\\uAE30",
+      th: "\\u0E04\\u0E25\\u0E34\\u0E01\\u0E21\\u0E47\\u0E2D\\u0E14\\u0E40\\u0E1E\\u0E37\\u0E48\\u0E2D\\u0E40\\u0E1B\\u0E34\\u0E14\\u0E2B\\u0E23\\u0E37\\u0E2D\\u0E1B\\u0E34\\u0E14"
+    },
+    "Mods:": {
+      ja: "Mod:",
+      ko: "\\uBAA8\\uB4DC:",
+      th: "\\u0E21\\u0E47\\u0E2D\\u0E14:"
+    },
+    "Core mods:": {
+      ja: "\\u30B3\\u30A2Mod:",
+      ko: "\\uCF54\\uC5B4 \\uBAA8\\uB4DC:",
+      th: "\\u0E21\\u0E47\\u0E2D\\u0E14\\u0E2B\\u0E25\\u0E31\\u0E01:"
+    },
+    "Version label": {
+      ja: "\\u30D0\\u30FC\\u30B8\\u30E7\\u30F3\\u8868\\u793A",
+      ko: "\\uBC84\\uC804 \\uD45C\\uC2DC",
+      th: "\\u0E1B\\u0E49\\u0E32\\u0E22\\u0E40\\u0E27\\u0E2D\\u0E23\\u0E4C\\u0E0A\\u0E31\\u0E19"
+    },
+    "ADOFAI Importer": {
+      ja: "ADOFAI\\u30A4\\u30F3\\u30DD\\u30FC\\u30BF\\u30FC",
+      ko: "ADOFAI \\uAC00\\uC838\\uC624\\uAE30",
+      th: "\\u0E15\\u0E31\\u0E27\\u0E19\\u0E33\\u0E40\\u0E02\\u0E49\\u0E32 ADOFAI"
+    },
+    "Custom charts": {
+      ja: "\\u30AB\\u30B9\\u30BF\\u30E0\\u8B5C\\u9762",
+      ko: "\\uCEE4\\uC2A4\\uD140 \\uCC44\\uBCF4",
+      th: "\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07"
+    },
+    "QOL": {
+      ja: "QOL",
+      ko: "QOL",
+      th: "QOL"
+    },
+    "ADOFAI chart": {
+      ja: "ADOFAI\\u8B5C\\u9762",
+      ko: "ADOFAI \\uCC44\\uBCF4",
+      th: "\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15 ADOFAI"
+    },
+    "Load level": {
+      ja: "\\u8B5C\\u9762\\u3092\\u8AAD\\u307F\\u8FBC\\u3080",
+      ko: "\\uB808\\uBCA8 \\uBD88\\uB7EC\\uC624\\uAE30",
+      th: "\\u0E42\\u0E2B\\u0E25\\u0E14\\u0E40\\u0E25\\u0E40\\u0E27\\u0E25"
+    },
+    "Load song": {
+      ja: "\\u66F2\\u3092\\u8AAD\\u307F\\u8FBC\\u3080",
+      ko: "\\uACE1 \\uBD88\\uB7EC\\uC624\\uAE30",
+      th: "\\u0E42\\u0E2B\\u0E25\\u0E14\\u0E40\\u0E1E\\u0E25\\u0E07"
+    },
+    "Clear chart": {
+      ja: "\\u8B5C\\u9762\\u3092\\u6D88\\u3059",
+      ko: "\\uCC44\\uBCF4 \\uC9C0\\uC6B0\\uAE30",
+      th: "\\u0E25\\u0E49\\u0E32\\u0E07\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15"
+    },
+    "Close": {
+      ja: "\\u9589\\u3058\\u308B",
+      ko: "\\uB2EB\\uAE30",
+      th: "\\u0E1B\\u0E34\\u0E14"
+    },
+    "Load a chart, then pick it from the Song mode list.": {
+      ja: "\\u8B5C\\u9762\\u3092\\u8AAD\\u307F\\u8FBC\\u3093\\u3067\\u304B\\u3089\\u3001\\u66F2\\u30E2\\u30FC\\u30C9\\u306E\\u30EA\\u30B9\\u30C8\\u3067\\u9078\\u3093\\u3067\\u304F\\u3060\\u3055\\u3044\\u3002",
+      ko: "\\uCC44\\uBCF4\\uB97C \\uBD88\\uB7EC\\uC628 \\uB4A4 \\uACE1 \\uBAA8\\uB4DC \\uBAA9\\uB85D\\uC5D0\\uC11C \\uACE0\\uB974\\uC138\\uC694.",
+      th: "\\u0E42\\u0E2B\\u0E25\\u0E14\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15 \\u0E41\\u0E25\\u0E49\\u0E27\\u0E40\\u0E25\\u0E37\\u0E2D\\u0E01\\u0E08\\u0E32\\u0E01\\u0E23\\u0E32\\u0E22\\u0E01\\u0E32\\u0E23\\u0E42\\u0E2B\\u0E21\\u0E14\\u0E40\\u0E1E\\u0E25\\u0E07"
+    },
+    "Untitled": {
+      ja: "\\u7121\\u984C",
+      ko: "\\uC81C\\uBAA9 \\uC5C6\\uC74C",
+      th: "\\u0E44\\u0E21\\u0E48\\u0E21\\u0E35\\u0E0A\\u0E37\\u0E48\\u0E2D"
+    },
+    "no song yet": {
+      ja: "\\u66F2\\u304C\\u307E\\u3060\\u3042\\u308A\\u307E\\u305B\\u3093",
+      ko: "\\uC544\\uC9C1 \\uACE1\\uC774 \\uC5C6\\uC2B5\\uB2C8\\uB2E4",
+      th: "\\u0E22\\u0E31\\u0E07\\u0E44\\u0E21\\u0E48\\u0E21\\u0E35\\u0E40\\u0E1E\\u0E25\\u0E07"
+    },
+    "{title}\\n{count} notes, {holds} holds\\nSong: {song}\\nChoose this chart at the top of the Song mode list.": {
+      ja: "{title}\\n\\u30CE\\u30FC\\u30C4 {count}\\u3001\\u30DB\\u30FC\\u30EB\\u30C9 {holds}\\n\\u66F2: {song}\\n\\u3053\\u306E\\u8B5C\\u9762\\u306F\\u66F2\\u30E2\\u30FC\\u30C9\\u306E\\u30EA\\u30B9\\u30C8\\u306E\\u4E00\\u756A\\u4E0A\\u304B\\u3089\\u9078\\u3079\\u307E\\u3059\\u3002",
+      ko: "{title}\\n\\uB178\\uD2B8 {count}\\uAC1C, \\uD640\\uB4DC {holds}\\uAC1C\\n\\uACE1: {song}\\n\\uC774 \\uCC44\\uBCF4\\uB294 \\uACE1 \\uBAA8\\uB4DC \\uBAA9\\uB85D \\uB9E8 \\uC704\\uC5D0\\uC11C \\uACE0\\uB97C \\uC218 \\uC788\\uC2B5\\uB2C8\\uB2E4.",
+      th: "{title}\\n\\u0E42\\u0E19\\u0E49\\u0E15 {count} \\u0E15\\u0E31\\u0E27 \\u0E42\\u0E2E\\u0E25\\u0E14\\u0E4C {holds} \\u0E15\\u0E31\\u0E27\\n\\u0E40\\u0E1E\\u0E25\\u0E07: {song}\\n\\u0E40\\u0E25\\u0E37\\u0E2D\\u0E01\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E19\\u0E35\\u0E49\\u0E44\\u0E14\\u0E49\\u0E17\\u0E35\\u0E48\\u0E14\\u0E49\\u0E32\\u0E19\\u0E1A\\u0E19\\u0E02\\u0E2D\\u0E07\\u0E23\\u0E32\\u0E22\\u0E01\\u0E32\\u0E23\\u0E42\\u0E2B\\u0E21\\u0E14\\u0E40\\u0E1E\\u0E25\\u0E07"
+    },
+    "Could not restore the saved chart.": {
+      ja: "\\u4FDD\\u5B58\\u3057\\u305F\\u8B5C\\u9762\\u3092\\u5FA9\\u5143\\u3067\\u304D\\u307E\\u305B\\u3093\\u3067\\u3057\\u305F\\u3002",
+      ko: "\\uC800\\uC7A5\\uD55C \\uCC44\\uBCF4\\uB97C \\uBCF5\\uC6D0\\uD558\\uC9C0 \\uBABB\\uD588\\uC2B5\\uB2C8\\uB2E4.",
+      th: "\\u0E01\\u0E39\\u0E49\\u0E04\\u0E37\\u0E19\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E17\\u0E35\\u0E48\\u0E1A\\u0E31\\u0E19\\u0E17\\u0E36\\u0E01\\u0E44\\u0E27\\u0E49\\u0E44\\u0E21\\u0E48\\u0E2A\\u0E33\\u0E40\\u0E23\\u0E47\\u0E08"
+    },
+    "Reading {name}\\u2026": {
+      ja: "{name}\\u3092\\u8AAD\\u307F\\u8FBC\\u3093\\u3067\\u3044\\u307E\\u3059\\u2026",
+      ko: "{name}\\uC744(\\uB97C) \\uC77D\\uB294 \\uC911\\u2026",
+      th: "\\u0E01\\u0E33\\u0E25\\u0E31\\u0E07\\u0E2D\\u0E48\\u0E32\\u0E19 {name}\\u2026"
+    },
+    "Could not load level: {error}": {
+      ja: "\\u8B5C\\u9762\\u3092\\u8AAD\\u307F\\u8FBC\\u3081\\u307E\\u305B\\u3093\\u3067\\u3057\\u305F: {error}",
+      ko: "\\uB808\\uBCA8\\uC744 \\uBD88\\uB7EC\\uC624\\uC9C0 \\uBABB\\uD588\\uC2B5\\uB2C8\\uB2E4: {error}",
+      th: "\\u0E42\\u0E2B\\u0E25\\u0E14\\u0E40\\u0E25\\u0E40\\u0E27\\u0E25\\u0E44\\u0E21\\u0E48\\u0E2A\\u0E33\\u0E40\\u0E23\\u0E47\\u0E08: {error}"
+    },
+    "Could not decode song: {error}": {
+      ja: "\\u66F2\\u3092\\u30C7\\u30B3\\u30FC\\u30C9\\u3067\\u304D\\u307E\\u305B\\u3093\\u3067\\u3057\\u305F: {error}",
+      ko: "\\uACE1\\uC744 \\uB514\\uCF54\\uB4DC\\uD558\\uC9C0 \\uBABB\\uD588\\uC2B5\\uB2C8\\uB2E4: {error}",
+      th: "\\u0E16\\u0E2D\\u0E14\\u0E23\\u0E2B\\u0E31\\u0E2A\\u0E40\\u0E1E\\u0E25\\u0E07\\u0E44\\u0E21\\u0E48\\u0E2A\\u0E33\\u0E40\\u0E23\\u0E47\\u0E08: {error}"
+    },
+    "Chart cleared. Vanilla Kanaderu is active.": {
+      ja: "\\u8B5C\\u9762\\u3092\\u6D88\\u3057\\u307E\\u3057\\u305F\\u3002\\u901A\\u5E38\\u306E\\u304B\\u306A\\u3067\\u308B\\u306B\\u623B\\u308A\\u307E\\u3057\\u305F\\u3002",
+      ko: "\\uCC44\\uBCF4\\uB97C \\uC9C0\\uC6E0\\uC2B5\\uB2C8\\uB2E4. \\uAE30\\uBCF8 \\uCE74\\uB098\\uB370\\uB8E8\\uB85C \\uB3CC\\uC544\\uAC11\\uB2C8\\uB2E4.",
+      th: "\\u0E25\\u0E49\\u0E32\\u0E07\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E41\\u0E25\\u0E49\\u0E27 \\u0E01\\u0E25\\u0E31\\u0E1A\\u0E44\\u0E1B\\u0E43\\u0E0A\\u0E49 Kanaderu \\u0E1B\\u0E01\\u0E15\\u0E34"
+    },
+    "This browser cannot unzip deflated level archives": {
+      ja: "\\u3053\\u306E\\u30D6\\u30E9\\u30A6\\u30B6\\u306F\\u5727\\u7E2E\\u3055\\u308C\\u305F\\u8B5C\\u9762\\u30A2\\u30FC\\u30AB\\u30A4\\u30D6\\u3092\\u5C55\\u958B\\u3067\\u304D\\u307E\\u305B\\u3093",
+      ko: "\\uC774 \\uBE0C\\uB77C\\uC6B0\\uC800\\uB294 \\uC555\\uCD95\\uB41C \\uB808\\uBCA8 \\uD30C\\uC77C\\uC744 \\uD480 \\uC218 \\uC5C6\\uC2B5\\uB2C8\\uB2E4",
+      th: "\\u0E40\\u0E1A\\u0E23\\u0E32\\u0E27\\u0E4C\\u0E40\\u0E0B\\u0E2D\\u0E23\\u0E4C\\u0E19\\u0E35\\u0E49\\u0E41\\u0E15\\u0E01\\u0E44\\u0E1F\\u0E25\\u0E4C\\u0E40\\u0E25\\u0E40\\u0E27\\u0E25\\u0E17\\u0E35\\u0E48\\u0E1A\\u0E35\\u0E1A\\u0E2D\\u0E31\\u0E14\\u0E44\\u0E21\\u0E48\\u0E44\\u0E14\\u0E49"
+    },
+    "Not a zip file": {
+      ja: "zip\\u30D5\\u30A1\\u30A4\\u30EB\\u3067\\u306F\\u3042\\u308A\\u307E\\u305B\\u3093",
+      ko: "zip \\uD30C\\uC77C\\uC774 \\uC544\\uB2D9\\uB2C8\\uB2E4",
+      th: "\\u0E44\\u0E21\\u0E48\\u0E43\\u0E0A\\u0E48\\u0E44\\u0E1F\\u0E25\\u0E4C zip"
+    },
+    "Bad zip directory": {
+      ja: "zip\\u306E\\u76EE\\u6B21\\u304C\\u58CA\\u308C\\u3066\\u3044\\u307E\\u3059",
+      ko: "zip \\uBAA9\\uB85D\\uC774 \\uC62C\\uBC14\\uB974\\uC9C0 \\uC54A\\uC2B5\\uB2C8\\uB2E4",
+      th: "\\u0E2A\\u0E32\\u0E23\\u0E1A\\u0E31\\u0E0D zip \\u0E40\\u0E2A\\u0E35\\u0E22\\u0E2B\\u0E32\\u0E22"
+    },
+    "Unsupported zip compression": {
+      ja: "\\u5BFE\\u5FDC\\u3057\\u3066\\u3044\\u306A\\u3044zip\\u5727\\u7E2E\\u3067\\u3059",
+      ko: "\\uC9C0\\uC6D0\\uD558\\uC9C0 \\uC54A\\uB294 zip \\uC555\\uCD95\\uC785\\uB2C8\\uB2E4",
+      th: "\\u0E44\\u0E21\\u0E48\\u0E23\\u0E2D\\u0E07\\u0E23\\u0E31\\u0E1A\\u0E01\\u0E32\\u0E23\\u0E1A\\u0E35\\u0E1A\\u0E2D\\u0E31\\u0E14 zip \\u0E19\\u0E35\\u0E49"
+    },
+    "Zip has no .adofai file": {
+      ja: "zip\\u306B.adofai\\u30D5\\u30A1\\u30A4\\u30EB\\u304C\\u3042\\u308A\\u307E\\u305B\\u3093",
+      ko: "zip\\uC5D0 .adofai \\uD30C\\uC77C\\uC774 \\uC5C6\\uC2B5\\uB2C8\\uB2E4",
+      th: "\\u0E43\\u0E19 zip \\u0E44\\u0E21\\u0E48\\u0E21\\u0E35\\u0E44\\u0E1F\\u0E25\\u0E4C .adofai"
+    },
+    "Level has no angleData or pathData": {
+      ja: "\\u8B5C\\u9762\\u306BangleData\\u3082pathData\\u3082\\u3042\\u308A\\u307E\\u305B\\u3093",
+      ko: "\\uB808\\uBCA8\\uC5D0 angleData \\uB610\\uB294 pathData\\uAC00 \\uC5C6\\uC2B5\\uB2C8\\uB2E4",
+      th: "\\u0E40\\u0E25\\u0E40\\u0E27\\u0E25\\u0E44\\u0E21\\u0E48\\u0E21\\u0E35 angleData \\u0E2B\\u0E23\\u0E37\\u0E2D pathData"
+    },
+    "ADOFAI Chart": {
+      ja: "ADOFAI\\u8B5C\\u9762",
+      ko: "ADOFAI \\uCC44\\uBCF4",
+      th: "\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15 ADOFAI"
+    },
+    "Load in the ADOFAI menu": {
+      ja: "ADOFAI\\u30E1\\u30CB\\u30E5\\u30FC\\u3067\\u8AAD\\u307F\\u8FBC\\u3093\\u3067\\u304F\\u3060\\u3055\\u3044",
+      ko: "ADOFAI \\uBA54\\uB274\\uC5D0\\uC11C \\uBD88\\uB7EC\\uC624\\uC138\\uC694",
+      th: "\\u0E42\\u0E2B\\u0E25\\u0E14\\u0E08\\u0E32\\u0E01\\u0E40\\u0E21\\u0E19\\u0E39 ADOFAI"
+    },
+    "Custom": {
+      ja: "\\u30AB\\u30B9\\u30BF\\u30E0",
+      ko: "\\uCEE4\\uC2A4\\uD140",
+      th: "\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07"
+    },
+    "Load an ADOFAI chart, then choose it from the song list.": {
+      ja: "ADOFAI\\u8B5C\\u9762\\u3092\\u8AAD\\u307F\\u8FBC\\u3093\\u3067\\u304B\\u3089\\u3001\\u66F2\\u30EA\\u30B9\\u30C8\\u3067\\u9078\\u3093\\u3067\\u304F\\u3060\\u3055\\u3044\\u3002",
+      ko: "ADOFAI \\uCC44\\uBCF4\\uB97C \\uBD88\\uB7EC\\uC628 \\uB4A4 \\uACE1 \\uBAA9\\uB85D\\uC5D0\\uC11C \\uACE0\\uB974\\uC138\\uC694.",
+      th: "\\u0E42\\u0E2B\\u0E25\\u0E14\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15 ADOFAI \\u0E41\\u0E25\\u0E49\\u0E27\\u0E40\\u0E25\\u0E37\\u0E2D\\u0E01\\u0E08\\u0E32\\u0E01\\u0E23\\u0E32\\u0E22\\u0E01\\u0E32\\u0E23\\u0E40\\u0E1E\\u0E25\\u0E07"
+    },
+    "No Fail (custom only)": {
+      ja: "\\u30DF\\u30B9\\u7121\\u52B9\\uFF08\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
+      ko: "\\uC2E4\\uD328 \\uC5C6\\uC74C (\\uCEE4\\uC2A4\\uD140\\uB9CC)",
+      th: "\\u0E44\\u0E21\\u0E48\\u0E1E\\u0E25\\u0E32\\u0E14 (\\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+    },
+    "Autoplay (custom only)": {
+      ja: "\\u30AA\\u30FC\\u30C8\\u30D7\\u30EC\\u30A4\\uFF08\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
+      ko: "\\uC790\\uB3D9 \\uD50C\\uB808\\uC774 (\\uCEE4\\uC2A4\\uD140\\uB9CC)",
+      th: "\\u0E40\\u0E25\\u0E48\\u0E19\\u0E2D\\u0E31\\u0E15\\u0E42\\u0E19\\u0E21\\u0E31\\u0E15\\u0E34 (\\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+    },
+    "Combo counter": {
+      ja: "\\u30B3\\u30F3\\u30DC\\u8868\\u793A",
+      ko: "\\uCF64\\uBCF4 \\uD45C\\uC2DC",
+      th: "\\u0E15\\u0E31\\u0E27\\u0E19\\u0E31\\u0E1A\\u0E04\\u0E2D\\u0E21\\u0E42\\u0E1A"
+    },
+    "Nail sounds": {
+      ja: "\\u91D8\\u306E\\u97F3",
+      ko: "\\uBABB \\uC18C\\uB9AC",
+      th: "\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E15\\u0E30\\u0E1B\\u0E39"
+    },
+    "Hammer sounds": {
+      ja: "\\u30CF\\u30F3\\u30DE\\u30FC\\u306E\\u97F3",
+      ko: "\\uB9DD\\uCE58 \\uC18C\\uB9AC",
+      th: "\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E04\\u0E49\\u0E2D\\u0E19"
+    },
+    "Background sounds": {
+      ja: "\\u80CC\\u666F\\u306E\\u97F3",
+      ko: "\\uBC30\\uACBD \\uC18C\\uB9AC",
+      th: "\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E1E\\u0E37\\u0E49\\u0E19\\u0E2B\\u0E25\\u0E31\\u0E07"
+    },
+    "Mute all SFX": {
+      ja: "\\u52B9\\u679C\\u97F3\\u3092\\u3059\\u3079\\u3066\\u30DF\\u30E5\\u30FC\\u30C8",
+      ko: "\\uD6A8\\uACFC\\uC74C \\uBAA8\\uB450 \\uB044\\uAE30",
+      th: "\\u0E1B\\u0E34\\u0E14\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E40\\u0E2D\\u0E1F\\u0E40\\u0E1F\\u0E01\\u0E15\\u0E4C\\u0E17\\u0E31\\u0E49\\u0E07\\u0E2B\\u0E21\\u0E14"
+    },
+    "Unmute all SFX": {
+      ja: "\\u52B9\\u679C\\u97F3\\u306E\\u30DF\\u30E5\\u30FC\\u30C8\\u3092\\u89E3\\u9664",
+      ko: "\\uD6A8\\uACFC\\uC74C \\uB2E4\\uC2DC \\uCF1C\\uAE30",
+      th: "\\u0E40\\u0E1B\\u0E34\\u0E14\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E07\\u0E40\\u0E2D\\u0E1F\\u0E40\\u0E1F\\u0E01\\u0E15\\u0E4C\\u0E17\\u0E31\\u0E49\\u0E07\\u0E2B\\u0E21\\u0E14"
+    },
+    "Song (custom only)": {
+      ja: "\\u66F2\\uFF08\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
+      ko: "\\uACE1 (\\uCEE4\\uC2A4\\uD140\\uB9CC)",
+      th: "\\u0E40\\u0E1E\\u0E25\\u0E07 (\\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+    },
+    "Scroll speed (custom only)": {
+      ja: "\\u30B9\\u30AF\\u30ED\\u30FC\\u30EB\\u901F\\u5EA6\\uFF08\\u30AB\\u30B9\\u30BF\\u30E0\\u306E\\u307F\\uFF09",
+      ko: "\\uC2A4\\uD06C\\uB864 \\uC18D\\uB3C4 (\\uCEE4\\uC2A4\\uD140\\uB9CC)",
+      th: "\\u0E04\\u0E27\\u0E32\\u0E21\\u0E40\\u0E23\\u0E47\\u0E27\\u0E01\\u0E32\\u0E23\\u0E40\\u0E25\\u0E37\\u0E48\\u0E2D\\u0E19 (\\u0E40\\u0E09\\u0E1E\\u0E32\\u0E30\\u0E0A\\u0E32\\u0E23\\u0E4C\\u0E15\\u0E01\\u0E33\\u0E2B\\u0E19\\u0E14\\u0E40\\u0E2D\\u0E07)"
+    }
+  };
+  function lookup(text, lang2) {
+    if (lang2 === "en") return text;
+    return STRINGS[text]?.[lang2] || text;
+  }
+  __name(lookup, "lookup");
+
+  // src/i18n/index.ts
+  var liveReader = null;
+  function setLiveLangReader(reader) {
+    liveReader = reader;
+  }
+  __name(setLiveLangReader, "setLiveLangReader");
+  function lang(win = window) {
+    let live = null;
+    try {
+      live = liveReader ? liveReader() : null;
+    } catch {
+      live = null;
+    }
+    return detectLang(win, live);
+  }
+  __name(lang, "lang");
+  function interpolate(text, vars) {
+    if (!vars) return text;
+    return text.replace(/\\{(\\w+)\\}/g, (match, key) => {
+      return Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : match;
+    });
+  }
+  __name(interpolate, "interpolate");
+  function fromMap(map, current3) {
+    if (current3 === "en") return map.en;
+    const translated = map[current3];
+    return translated || map.en;
+  }
+  __name(fromMap, "fromMap");
+  function t(text, vars, win = window) {
+    const current3 = lang(win);
+    const raw = typeof text === "string" ? lookup(text, current3) : fromMap(text, current3);
+    return interpolate(raw, vars);
+  }
+  __name(t, "t");
 
   // src/meta.ts
   var META = {
@@ -2402,17 +3072,35 @@
   var mounted = false;
   var dialog = null;
   var openButton = null;
-  function setStatus(text) {
+  var statusText2 = "Load a chart, then pick it from the Song mode list.";
+  var statusVars;
+  function errorText(err) {
+    return t(err instanceof Error ? err.message : String(err));
+  }
+  __name(errorText, "errorText");
+  function paintStatus() {
     const el = document.getElementById(STATUS_ID);
-    if (el) el.textContent = text;
+    if (el) el.textContent = t(statusText2, statusVars);
+  }
+  __name(paintStatus, "paintStatus");
+  function setStatus(text, vars) {
+    statusText2 = text;
+    statusVars = vars;
+    paintStatus();
   }
   __name(setStatus, "setStatus");
   function showLoaded() {
     if (!state.chart) return;
     const holds = state.chart.notes.filter((n) => n.kind === "hold").length;
-    const song = state.songName || state.chart.songFilename || "no song yet";
+    const song = state.songName || state.chart.songFilename || t("no song yet");
     setStatus(
-      (state.chart.song || "Untitled") + "\\n" + state.chart.notes.length + " notes, " + holds + " holds\\nSong: " + song + "\\nChoose this chart at the top of the Song mode list."
+      "{title}\\n{count} notes, {holds} holds\\nSong: {song}\\nChoose this chart at the top of the Song mode list.",
+      {
+        title: state.chart.song || t("Untitled"),
+        count: state.chart.notes.length,
+        holds,
+        song
+      }
     );
     notifyImporter();
   }
@@ -2482,7 +3170,7 @@
     input.value = "";
     if (!file) return;
     try {
-      setStatus("Reading " + file.name + "\\u2026");
+      setStatus("Reading {name}\\u2026", { name: file.name });
       if (/\\.zip$/i.test(file.name)) {
         const packed = pickLevelFiles(await unzip(await file.arrayBuffer()));
         state.chart = packed.chart;
@@ -2499,7 +3187,7 @@
       showLoaded();
       log2.info("Loaded level", file.name, chartSummary(), packedSongName());
     } catch (err) {
-      setStatus("Could not load level: " + (err instanceof Error ? err.message : String(err)));
+      setStatus("Could not load level: {error}", { error: errorText(err) });
       log2.error("Could not load level", file.name, err);
     }
   }
@@ -2516,7 +3204,7 @@
     try {
       await loadSongBytes(await file.arrayBuffer(), file.name);
     } catch (err) {
-      setStatus("Could not decode song: " + (err instanceof Error ? err.message : String(err)));
+      setStatus("Could not decode song: {error}", { error: errorText(err) });
       log2.error("Could not decode song", file.name, err);
     }
   }
@@ -2540,6 +3228,26 @@
     log2.info("Cleared chart and song");
   }
   __name(clearChart, "clearChart");
+  function setButtonLabel(id, label3) {
+    const button = document.getElementById(id);
+    if (button) button.textContent = label3;
+  }
+  __name(setButtonLabel, "setButtonLabel");
+  function refreshImportUi() {
+    if (openButton) openButton.textContent = "ADOFAI";
+    const heading = dialog?.querySelector("p");
+    if (heading) heading.textContent = t("ADOFAI chart");
+    setButtonLabel("adofai-load-level", t("Load level"));
+    setButtonLabel("adofai-load-song", t("Load song"));
+    setButtonLabel("adofai-clear", t("Clear chart"));
+    setButtonLabel("adofai-import-close", t("Close"));
+    if (state.chart && typeof statusText2 === "string" && statusText2.startsWith("{title}")) {
+      showLoaded();
+      return;
+    }
+    paintStatus();
+  }
+  __name(refreshImportUi, "refreshImportUi");
   function mountImportUi(api) {
     if (mounted) return;
     if (!openButton) {
@@ -2549,14 +3257,14 @@
       });
       api.ui.insertFooterButton(openButton);
     }
-    const parts = api.ui.cloneDialog(DIALOG_ID, "ADOFAI chart");
+    const parts = api.ui.cloneDialog(DIALOG_ID, t("ADOFAI chart"));
     dialog = parts.box;
-    const loadLevel = api.ui.cloneButton("Load level", "adofai-load-level");
-    const loadSong = api.ui.cloneButton("Load song", "adofai-load-song");
-    const clear = api.ui.cloneButton("Clear chart", "adofai-clear");
+    const loadLevel = api.ui.cloneButton(t("Load level"), "adofai-load-level");
+    const loadSong = api.ui.cloneButton(t("Load song"), "adofai-load-song");
+    const clear = api.ui.cloneButton(t("Clear chart"), "adofai-clear");
     const status = api.ui.statusText(STATUS_ID);
-    status.textContent = state.chart ? "" : "Load a chart, then pick it from the Song mode list.";
-    if (state.chart) showLoaded();
+    statusText2 = state.chart ? statusText2 : "Load a chart, then pick it from the Song mode list.";
+    statusVars = void 0;
     const levelInput = api.ui.hiddenFileInput(LEVEL_ID, ".zip,.adofai,application/zip");
     const songInput = api.ui.hiddenFileInput(SONG_ID, ".ogg,.wav,audio/ogg,audio/wav,audio/wave,audio/x-wav");
     const loadRow = document.createElement("div");
@@ -2568,7 +3276,7 @@
     clearRow.appendChild(clear);
     status.style.marginTop = "12px";
     parts.body.append(loadRow, clearRow, status, levelInput, songInput);
-    const close = api.ui.cloneButton("Close", "adofai-import-close");
+    const close = api.ui.cloneButton(t("Close"), "adofai-import-close");
     close.classList.add("k");
     close.addEventListener("click", () => {
       if (dialog) api.ui.closeDialog(dialog);
@@ -2586,6 +3294,8 @@
       void onSong(event);
     });
     mounted = true;
+    if (state.chart) showLoaded();
+    else paintStatus();
   }
   __name(mountImportUi, "mountImportUi");
   function unmountImportUi() {
@@ -2596,10 +3306,6 @@
     mounted = false;
   }
   __name(unmountImportUi, "unmountImportUi");
-  function refreshImportButton() {
-    if (openButton) openButton.textContent = "ADOFAI";
-  }
-  __name(refreshImportButton, "refreshImportButton");
 
   // src/coremods/adofai/debug-api.ts
   function exposeDebugApi() {
@@ -2680,6 +3386,7 @@
   var adofaiMod = {
     id: "adofai",
     name: "ADOFAI Importer",
+    version: "1.0.0",
     prepare() {
       wrapAudioContexts();
     },
@@ -2690,7 +3397,7 @@
       if (api.original("i18nDom")) {
         api.hook("i18nDom", (next) => {
           next();
-          refreshImportButton();
+          refreshImportUi();
         });
       }
       log2.info("Importer loaded");
@@ -2737,7 +3444,7 @@
     const lastEighth = boards2 * 16;
     return {
       id: CUSTOM_SONG_ID,
-      name: state.chart && state.chart.song || "Custom",
+      name: state.chart && state.chart.song || t("Custom"),
       by: state.chart && (state.chart.artist || state.chart.author) || "",
       h: getSongH(),
       n: boards2,
@@ -2767,10 +3474,10 @@
   var songButton = null;
   function songButtonText() {
     if (!state.chart) {
-      return { title: "ADOFAI Chart", by: "Load a chart in Song mode" };
+      return { title: t("ADOFAI Chart"), by: t("Load in the ADOFAI menu") };
     }
     return {
-      title: state.chart.song || "ADOFAI Chart",
+      title: state.chart.song || t("ADOFAI Chart"),
       by: state.chart.artist || state.chart.author || ""
     };
   }
@@ -2783,8 +3490,8 @@
     const mark = songButton.querySelector("em");
     if (title) title.textContent = text.title;
     if (by) by.textContent = text.by;
-    if (mark) mark.textContent = "Custom";
-    songButton.setAttribute("aria-label", text.title + (text.by ? " " + text.by : "") + " Custom");
+    if (mark) mark.textContent = t("Custom");
+    songButton.setAttribute("aria-label", text.title + (text.by ? " " + text.by : "") + " " + t("Custom"));
   }
   __name(refreshSongButton, "refreshSongButton");
   function readyCustomSong() {
@@ -3038,6 +3745,7 @@
   var customMod = {
     id: "custom",
     name: "Custom charts",
+    version: "1.0.0",
     core: true,
     load(api) {
       apiRef = api;
@@ -3339,19 +4047,21 @@
   var seekLabel = null;
   var scroll = null;
   var scrollPct = null;
+  var muteButton = null;
   var scrubbing = false;
   var serviceRef = null;
   var onComboChange = null;
   function formatTime(value2) {
-    const t = Math.max(0, value2 || 0);
-    const m = Math.floor(t / 60);
-    const s = t - m * 60;
+    const tValue = Math.max(0, value2 || 0);
+    const m = Math.floor(tValue / 60);
+    const s = tValue - m * 60;
     return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
   }
   __name(formatTime, "formatTime");
   function updateScrubber(service, ts) {
     if (!seek || !seekLabel || !dialog2 || dialog2.hidden) return;
-    if (!service || !service.chart()) {
+    if (!service || !service.chart() || !service.active()) {
+      scrubbing = false;
       seek.disabled = true;
       seek.max = "1";
       seek.value = "0";
@@ -3362,13 +4072,25 @@
     const maxText = String(max || 1);
     seek.disabled = false;
     if (seek.max !== maxText) seek.max = maxText;
-    const shown2 = scrubbing ? Number(seek.value) : service.active() ? Math.max(0, ts ?? service.now()) : service.startAt();
+    const shown2 = scrubbing ? Number(seek.value) : Math.max(0, ts ?? service.now());
     const shownText = String(Math.min(max || 0, shown2));
     if (!scrubbing && seek.value !== shownText) seek.value = shownText;
     const label3 = formatTime(shown2) + " / " + formatTime(max);
     if (seekLabel.textContent !== label3) seekLabel.textContent = label3;
   }
   __name(updateScrubber, "updateScrubber");
+  function updateScrollControls(service) {
+    if (!scroll || !scrollPct) return;
+    const enabled = !!(service && service.active());
+    scroll.disabled = !enabled;
+    scrollPct.disabled = !enabled;
+    if (document.activeElement === scroll || document.activeElement === scrollPct) return;
+    const pct = service ? service.scrollPct() : 100;
+    const slider = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, pct)));
+    if (scroll.value !== slider) scroll.value = slider;
+    if (scrollPct.value !== String(pct)) scrollPct.value = String(pct);
+  }
+  __name(updateScrollControls, "updateScrollControls");
   function bindSwitch(api, id, label3, checked, onChange) {
     const button = api.ui.cloneSwitch(id, label3, checked);
     button.addEventListener("click", () => {
@@ -3379,6 +4101,33 @@
     return button;
   }
   __name(bindSwitch, "bindSwitch");
+  function setSwitchLabel(id, label3) {
+    const button = document.getElementById(id);
+    if (!button) return;
+    const span = button.querySelector("span");
+    if (span) span.textContent = label3;
+    else button.textContent = label3;
+  }
+  __name(setSwitchLabel, "setSwitchLabel");
+  function refreshQolUi() {
+    if (openButton2) openButton2.textContent = "QOL";
+    const heading = dialog2?.querySelector("p");
+    if (heading) heading.textContent = "QOL";
+    setSwitchLabel("adofai-nofail", t("No Fail (custom only)"));
+    setSwitchLabel("adofai-auto", t("Autoplay (custom only)"));
+    setSwitchLabel("qol-combo", t("Combo counter"));
+    setSwitchLabel("adofai-nail-sfx", t("Nail sounds"));
+    setSwitchLabel("adofai-hammer-sfx", t("Hammer sounds"));
+    setSwitchLabel("adofai-bg-sfx", t("Background sounds"));
+    if (muteButton) muteButton.textContent = t(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX");
+    const seekTitle = document.getElementById("adofai-seek-label");
+    if (seekTitle) seekTitle.textContent = t("Song (custom only)");
+    const scrollTitle = document.getElementById("adofai-scroll-label");
+    if (scrollTitle) scrollTitle.textContent = t("Scroll speed (custom only)");
+    const close = document.getElementById("kanaderu-qol-close");
+    if (close) close.textContent = t("Close");
+  }
+  __name(refreshQolUi, "refreshQolUi");
   function mountQolUi(api, flags2, service, comboChange) {
     serviceRef = service;
     onComboChange = comboChange || null;
@@ -3388,6 +4137,7 @@
         if (!dialog2) return;
         api.ui.openDialog(dialog2);
         updateScrubber(serviceRef);
+        updateScrollControls(serviceRef);
       });
       api.ui.insertFooterButton(openButton2);
     }
@@ -3395,76 +4145,82 @@
     const parts = api.ui.cloneDialog(DIALOG_ID2, "QOL");
     dialog2 = parts.box;
     parts.body.append(
-      bindSwitch(api, "adofai-nofail", "No Fail", flags2.noFail, (value2) => {
+      bindSwitch(api, "adofai-nofail", t("No Fail (custom only)"), flags2.noFail, (value2) => {
         flags2.noFail = value2;
         saveQolSettings({ noFail: value2 });
       }),
-      bindSwitch(api, "adofai-auto", "Autoplay", flags2.autoplay, (value2) => {
+      bindSwitch(api, "adofai-auto", t("Autoplay (custom only)"), flags2.autoplay, (value2) => {
         flags2.autoplay = value2;
         saveQolSettings({ autoplay: value2 });
       }),
-      bindSwitch(api, "qol-combo", "Combo counter", flags2.combo, (value2) => {
+      bindSwitch(api, "qol-combo", t("Combo counter"), flags2.combo, (value2) => {
         flags2.combo = value2;
         saveQolSettings({ combo: value2 });
         onComboChange?.(value2);
       }),
-      bindSwitch(api, "adofai-nail-sfx", "Nail sounds", sfxState.nailSfx, (value2) => {
+      bindSwitch(api, "adofai-nail-sfx", t("Nail sounds"), sfxState.nailSfx, (value2) => {
         sfxState.nailSfx = value2;
         saveQolSettings({ nailSfx: value2 });
       }),
-      bindSwitch(api, "adofai-hammer-sfx", "Hammer sounds", sfxState.hammerSfx, (value2) => {
+      bindSwitch(api, "adofai-hammer-sfx", t("Hammer sounds"), sfxState.hammerSfx, (value2) => {
         sfxState.hammerSfx = value2;
         saveQolSettings({ hammerSfx: value2 });
       }),
-      bindSwitch(api, "adofai-bg-sfx", "Background sounds", sfxState.bgSfx, (value2) => {
+      bindSwitch(api, "adofai-bg-sfx", t("Background sounds"), sfxState.bgSfx, (value2) => {
         sfxState.bgSfx = value2;
         saveQolSettings({ bgSfx: value2 });
       })
     );
-    const mute = api.ui.cloneButton(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX", "adofai-mute-sfx");
+    const mute = api.ui.cloneButton(t(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX"), "adofai-mute-sfx");
+    muteButton = mute;
     mute.addEventListener("click", () => {
       setMuteSfx(!sfxState.muteSfx);
       saveQolSettings({ muteSfx: sfxState.muteSfx });
-      mute.textContent = sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX";
+      mute.textContent = t(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX");
     });
     const muteRow = document.createElement("div");
     muteRow.className = "bt";
     muteRow.appendChild(mute);
     parts.body.appendChild(muteRow);
     const seekTitle = api.ui.statusText("adofai-seek-label");
-    seekTitle.textContent = "Song";
+    seekTitle.textContent = t("Song (custom only)");
     seekTitle.style.fontWeight = "700";
     seekTitle.style.marginTop = "4px";
     seek = api.ui.rangeInput("adofai-seek", 0, 1, 0.1, 0);
     seekLabel = api.ui.statusText("adofai-seek-time");
     seekLabel.style.textAlign = "center";
     seek.addEventListener("pointerdown", () => {
+      if (!seek || seek.disabled || !serviceRef?.active()) return;
       scrubbing = true;
     });
     seek.addEventListener("input", () => {
+      if (!seek || seek.disabled || !serviceRef?.active()) return;
       scrubbing = true;
       updateScrubber(serviceRef, Number(seek.value));
     });
     const finishSeek = /* @__PURE__ */ __name(() => {
       if (!scrubbing || !seek) return;
       scrubbing = false;
-      serviceRef?.seekTo(Number(seek.value));
+      if (!serviceRef?.active()) return;
+      serviceRef.seekTo(Number(seek.value));
     }, "finishSeek");
     seek.addEventListener("change", finishSeek);
     seek.addEventListener("pointerup", finishSeek);
     parts.body.append(seekTitle, seek, seekLabel);
     const scrollTitle = api.ui.statusText("adofai-scroll-label");
-    scrollTitle.textContent = "Scroll speed";
+    scrollTitle.textContent = t("Scroll speed (custom only)");
     scrollTitle.style.fontWeight = "700";
     scroll = api.ui.rangeInput("adofai-scroll", SCROLL_SLIDER_MIN, SCROLL_SLIDER_MAX, 5, service?.scrollPct() || 100);
     scrollPct = api.ui.numberInput("adofai-scroll-pct", SCROLL_MIN, SCROLL_MAX, service?.scrollPct() || 100);
     scroll.addEventListener("input", () => {
-      const next = serviceRef?.setScrollPct(scroll.value) ?? 100;
+      if (!scroll || scroll.disabled || !serviceRef?.active()) return;
+      const next = serviceRef.setScrollPct(scroll.value);
       if (scrollPct) scrollPct.value = String(next);
       saveQolSettings({ scrollPct: next });
     });
     scrollPct.addEventListener("change", () => {
-      const next = serviceRef?.setScrollPct(scrollPct.value) ?? 100;
+      if (!scrollPct || scrollPct.disabled || !serviceRef?.active()) return;
+      const next = serviceRef.setScrollPct(scrollPct.value);
       if (scroll) scroll.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, next)));
       scrollPct.value = String(next);
       saveQolSettings({ scrollPct: next });
@@ -3475,13 +4231,14 @@
     scrollRow.style.gap = "10px";
     scrollRow.append(scroll, scrollPct);
     parts.body.append(scrollTitle, scrollRow);
-    const close = api.ui.cloneButton("Close", "kanaderu-qol-close");
+    const close = api.ui.cloneButton(t("Close"), "kanaderu-qol-close");
     close.classList.add("k");
     close.addEventListener("click", () => {
       if (dialog2) api.ui.closeDialog(dialog2);
     });
     parts.actions.appendChild(close);
     updateScrubber(service);
+    updateScrollControls(service);
   }
   __name(mountQolUi, "mountQolUi");
   function syncQolUi(service) {
@@ -3491,6 +4248,7 @@
       scrollPct.value = String(service.scrollPct());
     }
     updateScrubber(service);
+    updateScrollControls(service);
   }
   __name(syncQolUi, "syncQolUi");
   function unmountQolUi() {
@@ -3502,6 +4260,7 @@
     seekLabel = null;
     scroll = null;
     scrollPct = null;
+    muteButton = null;
     serviceRef = null;
     onComboChange = null;
     scrubbing = false;
@@ -3536,7 +4295,10 @@
     const service = serviceOf(api) || null;
     if (service) {
       service.setScrollPct(loadQolSettings().scrollPct);
-      stopWatch2 = service.onChange(() => updateScrubber(service));
+      stopWatch2 = service.onChange(() => {
+        updateScrubber(service);
+        updateScrollControls(service);
+      });
     }
     syncQolUi(service);
   }
@@ -3544,6 +4306,7 @@
   var qolMod = {
     id: "qol",
     name: "QOL",
+    version: "1.0.0",
     load(api) {
       apiRef2 = api;
       const settings = loadQolSettings();
@@ -3604,6 +4367,7 @@
         }
         if (flags.combo) syncCombo(api);
         updateScrubber(service || null);
+        updateScrollControls(service || null);
       });
       api.hook("start", (next, h) => {
         const result = next(h);
@@ -3615,8 +4379,7 @@
       if (api.original("i18nDom")) {
         api.hook("i18nDom", (next) => {
           next();
-          const open = document.getElementById("kanaderu-qol-open");
-          if (open) open.textContent = "QOL";
+          refreshQolUi();
           applyCombo(api);
         });
       }
@@ -3713,6 +4476,7 @@
   var versionMod = {
     id: "version",
     name: "Version label",
+    version: "1.0.0",
     core: true,
     load(api) {
       if (api.original("i18nDom")) {
@@ -3796,6 +4560,8 @@
     const api = {
       ...hookApi,
       ui: kanaderuUi,
+      lang,
+      t,
       provide(service) {
         provideService(modId, service);
       },
@@ -3816,6 +4582,10 @@
     return !!mod && typeof mod.id === "string" && !!mod.id && typeof mod.load === "function";
   }
   __name(validMod, "validMod");
+  function modVersion(mod) {
+    return typeof mod.version === "string" && mod.version ? mod.version : "0.0.0";
+  }
+  __name(modVersion, "modVersion");
   function modLabel(record) {
     return record.mod.name ? record.mod.id + " (" + record.mod.name + ")" : record.mod.id;
   }
@@ -3861,6 +4631,9 @@
       log.warn("Ignoring duplicate mod id", mod.id);
       return;
     }
+    if (typeof mod.version !== "string" || !mod.version) {
+      log.warn("Mod is missing a version", mod.id);
+    }
     const enabled = !!mod.core || !disabledSet().has(mod.id);
     const record = { mod, bundled, loaded: false, enabled };
     records.set(mod.id, record);
@@ -3903,7 +4676,8 @@
   function listMods() {
     return [...records.values()].map((record) => ({
       id: record.mod.id,
-      name: record.mod.name || record.mod.id,
+      name: t(record.mod.name || record.mod.id),
+      version: modVersion(record.mod),
       enabled: record.enabled,
       loaded: record.loaded,
       core: !!record.mod.core,
@@ -3981,6 +4755,7 @@
       return;
     }
     win.__kanaderuModLoaderPage = true;
+    setLiveLangReader(readGameLang);
     log.info("Starting modloader", META.version);
     prepareBundled();
     publishLoader();
@@ -4013,9 +4788,9 @@
     __name(injectInto, "injectInto");
     function gameWindow() {
       if (/\/games\/kanaderu\/?/.test(location.pathname)) return pageWin;
-      const frame = document.querySelector(GAME_DOM.parentFrame);
+      const frame2 = document.querySelector(GAME_DOM.parentFrame);
       try {
-        return frame && frame.contentWindow;
+        return frame2 && frame2.contentWindow;
       } catch {
         return null;
       }
@@ -4036,20 +4811,21 @@
       injectInto(document, pageWin);
     } else {
       const watch = /* @__PURE__ */ __name(() => {
-        const frame = document.querySelector(GAME_DOM.parentFrame);
-        if (!frame) return;
+        const frame2 = document.querySelector(GAME_DOM.parentFrame);
+        if (!frame2) return;
         const run = /* @__PURE__ */ __name(() => {
           try {
-            const doc = frame.contentDocument;
-            const win = frame.contentWindow;
+            const doc = frame2.contentDocument;
+            const win = frame2.contentWindow;
             if (!doc || !win) return;
             copyParentPending(win);
             if (win.__kanaderuModLoaderPage || win.__kanaderu) return;
             injectInto(doc, win);
+            if (window.top === window) refreshMenu();
           } catch {
           }
         }, "run");
-        frame.addEventListener("load", run);
+        frame2.addEventListener("load", run);
         run();
       }, "watch");
       watch();
@@ -4072,8 +4848,31 @@
         setTimeout(refreshMenu, 200);
         return;
       }
-      for (const mod of loader.list()) {
-        const label = mod.core ? mod.name + " (required)" : (mod.enabled ? "Disable " : "Enable ") + mod.name;
+      const menuWin = gameWindow() || pageWin;
+      const mods = loader.list().map((mod) => ({
+        ...mod,
+        name: t(mod.name, void 0, menuWin),
+        version: mod.version || "0.0.0"
+      }));
+      mods.sort((a, b) => {
+        if (a.core !== b.core) return a.core ? 1 : -1;
+        const byName = a.name.localeCompare(b.name, void 0, { sensitivity: "base" });
+        return byName || a.id.localeCompare(b.id);
+      });
+      const enabledCount = mods.filter((mod) => mod.enabled).length;
+      const header = "Modloader v" + loader.version + " \xB7 " + t(
+        enabledCount === 1 ? "{count} mod enabled" : "{count} mods enabled",
+        { count: enabledCount },
+        menuWin
+      );
+      const addStatic = /* @__PURE__ */ __name((id, label) => {
+        menuIds.set(id, GM_registerMenuCommand(label, () => {
+        }));
+      }, "addStatic");
+      const addMod = /* @__PURE__ */ __name((mod) => {
+        const status = t(mod.enabled ? "Enabled" : "Disabled", void 0, menuWin);
+        let label = mod.name + " v" + mod.version + " \xB7 " + status;
+        if (mod.core) label += t(" (required)", void 0, menuWin);
         const commandId = GM_registerMenuCommand(label, () => {
           if (mod.core) return;
           const enabled = !mod.enabled;
@@ -4083,9 +4882,28 @@
           refreshMenu();
         });
         menuIds.set(mod.id, commandId);
-      }
+      }, "addMod");
+      addStatic("__loader__", header);
+      addStatic("__hint__", t("Click a mod to enable/disable", void 0, menuWin));
+      addStatic("__blank1__", "\xA0");
+      addStatic("__mods__", t("Mods:", void 0, menuWin));
+      for (const mod of mods.filter((item) => !item.core)) addMod(mod);
+      addStatic("__blank2__", "\xA0\xA0");
+      addStatic("__core__", t("Core mods:", void 0, menuWin));
+      for (const mod of mods.filter((item) => item.core)) addMod(mod);
     }
     __name(refreshMenu, "refreshMenu");
+    const langSelect = document.getElementById("lang");
+    langSelect?.addEventListener("change", () => {
+      refreshMenu();
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.key === "sbcg-lang") refreshMenu();
+    });
+    const frame = document.querySelector(GAME_DOM.parentFrame);
+    frame?.addEventListener("load", () => {
+      refreshMenu();
+    });
     refreshMenu();
   })();
 })();

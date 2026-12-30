@@ -1,3 +1,4 @@
+import { t } from "../../i18n/index.ts";
 import {
   addSongClass,
   getSongH,
@@ -45,7 +46,7 @@ export function makeCustomSong(): CustomSong {
   const lastEighth = boards * 16;
   return {
     id: CUSTOM_SONG_ID,
-    name: (state.chart && state.chart.song) || "Custom",
+    name: (state.chart && state.chart.song) || t("Custom"),
     by: (state.chart && (state.chart.artist || state.chart.author)) || "",
     h: getSongH(),
     n: boards,

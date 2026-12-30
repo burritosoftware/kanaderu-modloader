@@ -5,7 +5,7 @@ import { runAutoplay } from "./autoplay.ts";
 import { hideCombo, resetCombo, syncCombo } from "./combo.ts";
 import { clearMadeSound, markMadeSound, setMuteSfx, setSfxScope, sfxState, shouldMuteSfx } from "./sfx.ts";
 import { loadQolSettings, saveQolSettings } from "./storage.ts";
-import { mountQolUi, syncQolUi, unmountQolUi, updateScrubber, type QolFlags } from "./ui.ts";
+import { mountQolUi, refreshQolUi, syncQolUi, unmountQolUi, updateScrubber, updateScrollControls, type QolFlags } from "./ui.ts";
 
 const flags: QolFlags = {
   noFail: false,
@@ -36,7 +36,10 @@ function bindService(api: KanaderuApi): void {
   const service = serviceOf(api) || null;
   if (service) {
     service.setScrollPct(loadQolSettings().scrollPct);
-    stopWatch = service.onChange(() => updateScrubber(service));
+    stopWatch = service.onChange(() => {
+      updateScrubber(service);
+      updateScrollControls(service);
+    });
   }
   syncQolUi(service);
 }
@@ -44,6 +47,7 @@ function bindService(api: KanaderuApi): void {
 export const qolMod: KanaderuMod = {
   id: "qol",
   name: "QOL",
+  version: "1.0.0",
   load(api) {
     apiRef = api;
     const settings = loadQolSettings();
@@ -101,6 +105,7 @@ export const qolMod: KanaderuMod = {
       }
       if (flags.combo) syncCombo(api);
       updateScrubber(service || null);
+      updateScrollControls(service || null);
     });
     api.hook("start", (next, h) => {
       const result = next(h);
@@ -112,8 +117,7 @@ export const qolMod: KanaderuMod = {
     if (api.original("i18nDom")) {
       api.hook("i18nDom", (next) => {
         next();
-        const open = document.getElementById("kanaderu-qol-open");
-        if (open) open.textContent = "QOL";
+        refreshQolUi();
         applyCombo(api);
       });
     }

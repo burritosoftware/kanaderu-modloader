@@ -1,4 +1,5 @@
 import type { KanaderuApi } from "../../modloader/types.ts";
+import { t } from "../../i18n/index.ts";
 import { GAME_DOM, callSongGo, callStart, getSongH } from "../../hooking/api.ts";
 import { log } from "../adofai/log.ts";
 import { refreshLastBoard } from "../adofai/runtime/spawn.ts";
@@ -10,10 +11,10 @@ let songButton: HTMLButtonElement | null = null;
 
 function songButtonText(): { title: string; by: string } {
   if (!state.chart) {
-    return { title: "ADOFAI Chart", by: "Load a chart in Song mode" };
+    return { title: t("ADOFAI Chart"), by: t("Load in the ADOFAI menu") };
   }
   return {
-    title: state.chart.song || "ADOFAI Chart",
+    title: state.chart.song || t("ADOFAI Chart"),
     by: state.chart.artist || state.chart.author || ""
   };
 }
@@ -26,8 +27,8 @@ export function refreshSongButton(): void {
   const mark = songButton.querySelector("em");
   if (title) title.textContent = text.title;
   if (by) by.textContent = text.by;
-  if (mark) mark.textContent = "Custom";
-  songButton.setAttribute("aria-label", text.title + (text.by ? " " + text.by : "") + " Custom");
+  if (mark) mark.textContent = t("Custom");
+  songButton.setAttribute("aria-label", text.title + (text.by ? " " + text.by : "") + " " + t("Custom"));
 }
 
 function readyCustomSong(): boolean {

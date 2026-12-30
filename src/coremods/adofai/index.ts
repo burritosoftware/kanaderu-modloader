@@ -5,11 +5,12 @@ import { stopSong, wrapAudioContexts } from "./runtime/audio.ts";
 import { setScrollPct } from "./runtime/spawn.ts";
 import { notifyImporter, state } from "./runtime/state.ts";
 import { adofaiService } from "./service.ts";
-import { mountImportUi, refreshImportButton, restoreSession, unmountImportUi } from "./ui/import-ui.ts";
+import { mountImportUi, refreshImportUi, restoreSession, unmountImportUi } from "./ui/import-ui.ts";
 
 export const adofaiMod: KanaderuMod = {
   id: "adofai",
   name: "ADOFAI Importer",
+  version: "1.0.0",
   prepare() {
     wrapAudioContexts();
   },
@@ -20,7 +21,7 @@ export const adofaiMod: KanaderuMod = {
     if (api.original("i18nDom")) {
       api.hook("i18nDom", (next) => {
         next();
-        refreshImportButton();
+        refreshImportUi();
       });
     }
     log.info("Importer loaded");

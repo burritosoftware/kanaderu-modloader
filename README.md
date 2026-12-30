@@ -1,3 +1,5 @@
+English | [日本語](README.ja.md) | [한국어](README.ko.md) | [ไทย](README.th.md)
+
 # Kanaderu Modloader + ADOFAI Importer Mod
 
 Extremely vibed modloader for [Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/). It includes the A Dance of Fire and Ice chart importer, so you can play ADOFAI charts in this game.
@@ -14,13 +16,13 @@ Extremely vibed modloader for [Kanaderu](https://sbcg.succi-brand.com/games/kana
 
 Use the **ADOFAI** button to import a .adofai level and song (.ogg or .wav). It will then appear in song mode at the top of the list. You can find ADOFAI charts at https://tuforums.com/levels. Please respect artists' usage policies when doing so.
 
-QOL options such as No Fail, Autoplay, the combo counter, SFX mutes, the scrubber, and scroll speed are in the **QOL** button next to it. The combo counter is on by default, and QOL settings stay saved. No Fail and Autoplay apply only to custom charts, to prevent cheating on the base game.
+QOL options such as No Fail, Autoplay, the combo counter, SFX mutes, the scrubber, and scroll speed are in the **QOL** button next to it. The combo counter is on by default, and QOL settings stay saved. No Fail, Autoplay, the scrubber, and scroll speed apply only to custom charts, to prevent cheating on the base game.
 
 Use the userscript manager menu to enable or disable the ADOFAI importer, QOL, or any extra mods. Some core mods are required for the modloader to function and cannot be disabled.
 
 ## Custom Mods
 
-You can install mods either by baking them into the userscript, or by installing them as an external, separate userscript. Custom mods have access to hooking and UI APIs that allow for easier development.
+You can install mods either by baking them into the userscript, or by installing them as an external, separate userscript. Custom mods have access to hooking and UI APIs that allow for easier development. You can point a coding agent at this repository and ask it to create a Kanaderu mod compatible with this modloader and its respective hooking and UI APIs.
 
 ### External Mods (recommended)
 Mod objects can also be shipped as a separate userscript that calls `window.__kanaderu.register(mod)`.

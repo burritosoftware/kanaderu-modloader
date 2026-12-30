@@ -1,0 +1,245 @@
+import type { Lang } from "./lang.ts";
+
+export type Translation = {
+  ja: string;
+  ko: string;
+  th: string;
+};
+
+export const STRINGS: Record<string, Translation> = {
+  "Enabled": {
+    ja: "有効",
+    ko: "켜짐",
+    th: "เปิดใช้"
+  },
+  "Disabled": {
+    ja: "無効",
+    ko: "꺼짐",
+    th: "ปิดใช้"
+  },
+  " (required)": {
+    ja: "（必須）",
+    ko: " (필수)",
+    th: " (จำเป็น)"
+  },
+  "{count} mod enabled": {
+    ja: "{count}個のModが有効",
+    ko: "{count}개 모드 사용 중",
+    th: "เปิดใช้ {count} ม็อด"
+  },
+  "{count} mods enabled": {
+    ja: "{count}個のModが有効",
+    ko: "{count}개 모드 사용 중",
+    th: "เปิดใช้ {count} ม็อด"
+  },
+  "Click a mod to enable/disable": {
+    ja: "Modをクリックして有効/無効",
+    ko: "모드를 클릭해 켜거나 끄기",
+    th: "คลิกม็อดเพื่อเปิดหรือปิด"
+  },
+  "Mods:": {
+    ja: "Mod:",
+    ko: "모드:",
+    th: "ม็อด:"
+  },
+  "Core mods:": {
+    ja: "コアMod:",
+    ko: "코어 모드:",
+    th: "ม็อดหลัก:"
+  },
+  "Version label": {
+    ja: "バージョン表示",
+    ko: "버전 표시",
+    th: "ป้ายเวอร์ชัน"
+  },
+  "ADOFAI Importer": {
+    ja: "ADOFAIインポーター",
+    ko: "ADOFAI 가져오기",
+    th: "ตัวนำเข้า ADOFAI"
+  },
+  "Custom charts": {
+    ja: "カスタム譜面",
+    ko: "커스텀 채보",
+    th: "ชาร์ตกำหนดเอง"
+  },
+  "QOL": {
+    ja: "QOL",
+    ko: "QOL",
+    th: "QOL"
+  },
+  "ADOFAI chart": {
+    ja: "ADOFAI譜面",
+    ko: "ADOFAI 채보",
+    th: "ชาร์ต ADOFAI"
+  },
+  "Load level": {
+    ja: "譜面を読み込む",
+    ko: "레벨 불러오기",
+    th: "โหลดเลเวล"
+  },
+  "Load song": {
+    ja: "曲を読み込む",
+    ko: "곡 불러오기",
+    th: "โหลดเพลง"
+  },
+  "Clear chart": {
+    ja: "譜面を消す",
+    ko: "채보 지우기",
+    th: "ล้างชาร์ต"
+  },
+  "Close": {
+    ja: "閉じる",
+    ko: "닫기",
+    th: "ปิด"
+  },
+  "Load a chart, then pick it from the Song mode list.": {
+    ja: "譜面を読み込んでから、曲モードのリストで選んでください。",
+    ko: "채보를 불러온 뒤 곡 모드 목록에서 고르세요.",
+    th: "โหลดชาร์ต แล้วเลือกจากรายการโหมดเพลง"
+  },
+  "Untitled": {
+    ja: "無題",
+    ko: "제목 없음",
+    th: "ไม่มีชื่อ"
+  },
+  "no song yet": {
+    ja: "曲がまだありません",
+    ko: "아직 곡이 없습니다",
+    th: "ยังไม่มีเพลง"
+  },
+  "{title}\n{count} notes, {holds} holds\nSong: {song}\nChoose this chart at the top of the Song mode list.": {
+    ja: "{title}\nノーツ {count}、ホールド {holds}\n曲: {song}\nこの譜面は曲モードのリストの一番上から選べます。",
+    ko: "{title}\n노트 {count}개, 홀드 {holds}개\n곡: {song}\n이 채보는 곡 모드 목록 맨 위에서 고를 수 있습니다.",
+    th: "{title}\nโน้ต {count} ตัว โฮลด์ {holds} ตัว\nเพลง: {song}\nเลือกชาร์ตนี้ได้ที่ด้านบนของรายการโหมดเพลง"
+  },
+  "Could not restore the saved chart.": {
+    ja: "保存した譜面を復元できませんでした。",
+    ko: "저장한 채보를 복원하지 못했습니다.",
+    th: "กู้คืนชาร์ตที่บันทึกไว้ไม่สำเร็จ"
+  },
+  "Reading {name}…": {
+    ja: "{name}を読み込んでいます…",
+    ko: "{name}을(를) 읽는 중…",
+    th: "กำลังอ่าน {name}…"
+  },
+  "Could not load level: {error}": {
+    ja: "譜面を読み込めませんでした: {error}",
+    ko: "레벨을 불러오지 못했습니다: {error}",
+    th: "โหลดเลเวลไม่สำเร็จ: {error}"
+  },
+  "Could not decode song: {error}": {
+    ja: "曲をデコードできませんでした: {error}",
+    ko: "곡을 디코드하지 못했습니다: {error}",
+    th: "ถอดรหัสเพลงไม่สำเร็จ: {error}"
+  },
+  "Chart cleared. Vanilla Kanaderu is active.": {
+    ja: "譜面を消しました。通常のかなでるに戻りました。",
+    ko: "채보를 지웠습니다. 기본 카나데루로 돌아갑니다.",
+    th: "ล้างชาร์ตแล้ว กลับไปใช้ Kanaderu ปกติ"
+  },
+  "This browser cannot unzip deflated level archives": {
+    ja: "このブラウザは圧縮された譜面アーカイブを展開できません",
+    ko: "이 브라우저는 압축된 레벨 파일을 풀 수 없습니다",
+    th: "เบราว์เซอร์นี้แตกไฟล์เลเวลที่บีบอัดไม่ได้"
+  },
+  "Not a zip file": {
+    ja: "zipファイルではありません",
+    ko: "zip 파일이 아닙니다",
+    th: "ไม่ใช่ไฟล์ zip"
+  },
+  "Bad zip directory": {
+    ja: "zipの目次が壊れています",
+    ko: "zip 목록이 올바르지 않습니다",
+    th: "สารบัญ zip เสียหาย"
+  },
+  "Unsupported zip compression": {
+    ja: "対応していないzip圧縮です",
+    ko: "지원하지 않는 zip 압축입니다",
+    th: "ไม่รองรับการบีบอัด zip นี้"
+  },
+  "Zip has no .adofai file": {
+    ja: "zipに.adofaiファイルがありません",
+    ko: "zip에 .adofai 파일이 없습니다",
+    th: "ใน zip ไม่มีไฟล์ .adofai"
+  },
+  "Level has no angleData or pathData": {
+    ja: "譜面にangleDataもpathDataもありません",
+    ko: "레벨에 angleData 또는 pathData가 없습니다",
+    th: "เลเวลไม่มี angleData หรือ pathData"
+  },
+  "ADOFAI Chart": {
+    ja: "ADOFAI譜面",
+    ko: "ADOFAI 채보",
+    th: "ชาร์ต ADOFAI"
+  },
+  "Load in the ADOFAI menu": {
+    ja: "ADOFAIメニューで読み込んでください",
+    ko: "ADOFAI 메뉴에서 불러오세요",
+    th: "โหลดจากเมนู ADOFAI"
+  },
+  "Custom": {
+    ja: "カスタム",
+    ko: "커스텀",
+    th: "กำหนดเอง"
+  },
+  "Load an ADOFAI chart, then choose it from the song list.": {
+    ja: "ADOFAI譜面を読み込んでから、曲リストで選んでください。",
+    ko: "ADOFAI 채보를 불러온 뒤 곡 목록에서 고르세요.",
+    th: "โหลดชาร์ต ADOFAI แล้วเลือกจากรายการเพลง"
+  },
+  "No Fail (custom only)": {
+    ja: "ミス無効（カスタムのみ）",
+    ko: "실패 없음 (커스텀만)",
+    th: "ไม่พลาด (เฉพาะชาร์ตกำหนดเอง)"
+  },
+  "Autoplay (custom only)": {
+    ja: "オートプレイ（カスタムのみ）",
+    ko: "자동 플레이 (커스텀만)",
+    th: "เล่นอัตโนมัติ (เฉพาะชาร์ตกำหนดเอง)"
+  },
+  "Combo counter": {
+    ja: "コンボ表示",
+    ko: "콤보 표시",
+    th: "ตัวนับคอมโบ"
+  },
+  "Nail sounds": {
+    ja: "釘の音",
+    ko: "못 소리",
+    th: "เสียงตะปู"
+  },
+  "Hammer sounds": {
+    ja: "ハンマーの音",
+    ko: "망치 소리",
+    th: "เสียงค้อน"
+  },
+  "Background sounds": {
+    ja: "背景の音",
+    ko: "배경 소리",
+    th: "เสียงพื้นหลัง"
+  },
+  "Mute all SFX": {
+    ja: "効果音をすべてミュート",
+    ko: "효과음 모두 끄기",
+    th: "ปิดเสียงเอฟเฟกต์ทั้งหมด"
+  },
+  "Unmute all SFX": {
+    ja: "効果音のミュートを解除",
+    ko: "효과음 다시 켜기",
+    th: "เปิดเสียงเอฟเฟกต์ทั้งหมด"
+  },
+  "Song (custom only)": {
+    ja: "曲（カスタムのみ）",
+    ko: "곡 (커스텀만)",
+    th: "เพลง (เฉพาะชาร์ตกำหนดเอง)"
+  },
+  "Scroll speed (custom only)": {
+    ja: "スクロール速度（カスタムのみ）",
+    ko: "스크롤 속도 (커스텀만)",
+    th: "ความเร็วการเลื่อน (เฉพาะชาร์ตกำหนดเอง)"
+  }
+};
+
+export function lookup(text: string, lang: Lang): string {
+  if (lang === "en") return text;
+  return STRINGS[text]?.[lang] || text;
+}

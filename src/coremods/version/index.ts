@@ -45,6 +45,7 @@ function removeVersionLabels(): void {
 export const versionMod: KanaderuMod = {
   id: "version",
   name: "Version label",
+  version: "1.0.0",
   core: true,
   load(api) {
     if (api.original("i18nDom")) {

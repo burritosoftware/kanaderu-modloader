@@ -97,6 +97,7 @@ export type NailSpec = {
 };
 
 declare global {
+  var LANG: string | undefined;
   var plan: (i: number) => GamePlan;
   var chart: (i: number) => Array<[number, number, number]>;
   var addRow: (i: number) => GameBoard;

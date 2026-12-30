@@ -1,4 +1,5 @@
 import type { KanaderuApi } from "../../../modloader/types.ts";
+import { t, type LocInput, type LocVars } from "../../../i18n/index.ts";
 import { buildTimeline, parseAdoFai, pickLevelFiles, unzip } from "../chart/index.ts";
 import { log } from "../log.ts";
 import { maybeDecode, stopSong } from "../runtime/audio.ts";
@@ -14,21 +15,36 @@ const OPEN_ID = "adofai-import-open";
 let mounted = false;
 let dialog: HTMLElement | null = null;
 let openButton: HTMLButtonElement | null = null;
+let statusText: LocInput = "Load a chart, then pick it from the Song mode list.";
+let statusVars: LocVars | undefined;
 
-export function setStatus(text: string): void {
+function errorText(err: unknown): string {
+  return t(err instanceof Error ? err.message : String(err));
+}
+
+function paintStatus(): void {
   const el = document.getElementById(STATUS_ID);
-  if (el) el.textContent = text;
+  if (el) el.textContent = t(statusText, statusVars);
+}
+
+export function setStatus(text: LocInput, vars?: LocVars): void {
+  statusText = text;
+  statusVars = vars;
+  paintStatus();
 }
 
 export function showLoaded(): void {
   if (!state.chart) return;
   const holds = state.chart.notes.filter((n) => n.kind === "hold").length;
-  const song = state.songName || state.chart.songFilename || "no song yet";
+  const song = state.songName || state.chart.songFilename || t("no song yet");
   setStatus(
-    (state.chart.song || "Untitled") + "\n" +
-    state.chart.notes.length + " notes, " + holds + " holds\n" +
-    "Song: " + song + "\n" +
-    "Choose this chart at the top of the Song mode list."
+    "{title}\n{count} notes, {holds} holds\nSong: {song}\nChoose this chart at the top of the Song mode list.",
+    {
+      title: state.chart.song || t("Untitled"),
+      count: state.chart.notes.length,
+      holds,
+      song
+    }
   );
   notifyImporter();
 }
@@ -100,7 +116,7 @@ async function onLevel(ev: Event): Promise<void> {
   input.value = "";
   if (!file) return;
   try {
-    setStatus("Reading " + file.name + "…");
+    setStatus("Reading {name}…", { name: file.name });
     if (/\.zip$/i.test(file.name)) {
       const packed = pickLevelFiles(await unzip(await file.arrayBuffer()));
       state.chart = packed.chart;
@@ -117,7 +133,7 @@ async function onLevel(ev: Event): Promise<void> {
     showLoaded();
     log.info("Loaded level", file.name, chartSummary(), packedSongName());
   } catch (err) {
-    setStatus("Could not load level: " + (err instanceof Error ? err.message : String(err)));
+    setStatus("Could not load level: {error}", { error: errorText(err) });
     log.error("Could not load level", file.name, err);
   }
 }
@@ -134,7 +150,7 @@ async function onSong(ev: Event): Promise<void> {
   try {
     await loadSongBytes(await file.arrayBuffer(), file.name);
   } catch (err) {
-    setStatus("Could not decode song: " + (err instanceof Error ? err.message : String(err)));
+    setStatus("Could not decode song: {error}", { error: errorText(err) });
     log.error("Could not decode song", file.name, err);
   }
 }
@@ -158,6 +174,30 @@ export async function clearChart(): Promise<void> {
   log.info("Cleared chart and song");
 }
 
+function setButtonLabel(id: string, label: string): void {
+  const button = document.getElementById(id);
+  if (button) button.textContent = label;
+}
+
+export function refreshImportUi(): void {
+  if (openButton) openButton.textContent = "ADOFAI";
+  const heading = dialog?.querySelector("p");
+  if (heading) heading.textContent = t("ADOFAI chart");
+  setButtonLabel("adofai-load-level", t("Load level"));
+  setButtonLabel("adofai-load-song", t("Load song"));
+  setButtonLabel("adofai-clear", t("Clear chart"));
+  setButtonLabel("adofai-import-close", t("Close"));
+  if (state.chart && typeof statusText === "string" && statusText.startsWith("{title}")) {
+    showLoaded();
+    return;
+  }
+  paintStatus();
+}
+
+export function refreshImportButton(): void {
+  refreshImportUi();
+}
+
 export function mountImportUi(api: KanaderuApi): void {
   if (mounted) return;
 
@@ -169,17 +209,17 @@ export function mountImportUi(api: KanaderuApi): void {
     api.ui.insertFooterButton(openButton);
   }
 
-  const parts = api.ui.cloneDialog(DIALOG_ID, "ADOFAI chart");
+  const parts = api.ui.cloneDialog(DIALOG_ID, t("ADOFAI chart"));
   dialog = parts.box;
 
-  const loadLevel = api.ui.cloneButton("Load level", "adofai-load-level");
-  const loadSong = api.ui.cloneButton("Load song", "adofai-load-song");
-  const clear = api.ui.cloneButton("Clear chart", "adofai-clear");
+  const loadLevel = api.ui.cloneButton(t("Load level"), "adofai-load-level");
+  const loadSong = api.ui.cloneButton(t("Load song"), "adofai-load-song");
+  const clear = api.ui.cloneButton(t("Clear chart"), "adofai-clear");
   const status = api.ui.statusText(STATUS_ID);
-  status.textContent = state.chart
-    ? ""
+  statusText = state.chart
+    ? statusText
     : "Load a chart, then pick it from the Song mode list.";
-  if (state.chart) showLoaded();
+  statusVars = undefined;
   const levelInput = api.ui.hiddenFileInput(LEVEL_ID, ".zip,.adofai,application/zip");
   const songInput = api.ui.hiddenFileInput(SONG_ID, ".ogg,.wav,audio/ogg,audio/wav,audio/wave,audio/x-wav");
 
@@ -193,7 +233,7 @@ export function mountImportUi(api: KanaderuApi): void {
   status.style.marginTop = "12px";
   parts.body.append(loadRow, clearRow, status, levelInput, songInput);
 
-  const close = api.ui.cloneButton("Close", "adofai-import-close");
+  const close = api.ui.cloneButton(t("Close"), "adofai-import-close");
   close.classList.add("k");
   close.addEventListener("click", () => { if (dialog) api.ui.closeDialog(dialog); });
   parts.actions.appendChild(close);
@@ -204,6 +244,8 @@ export function mountImportUi(api: KanaderuApi): void {
   levelInput.addEventListener("change", (event) => { void onLevel(event); });
   songInput.addEventListener("change", (event) => { void onSong(event); });
   mounted = true;
+  if (state.chart) showLoaded();
+  else paintStatus();
 }
 
 export function unmountImportUi(): void {
@@ -212,8 +254,4 @@ export function unmountImportUi(): void {
   dialog = null;
   openButton = null;
   mounted = false;
-}
-
-export function refreshImportButton(): void {
-  if (openButton) openButton.textContent = "ADOFAI";
 }
