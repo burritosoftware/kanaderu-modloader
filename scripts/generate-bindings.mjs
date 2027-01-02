@@ -588,7 +588,7 @@ function readCatalogLists() {
 }
 
 function readCase(name) {
-  return `    case ${JSON.stringify(name)}:\n      try { return ${name}; } catch { return undefined; }`;
+  return `      case ${JSON.stringify(name)}: return ${name};`;
 }
 
 function writeCase(name) {
@@ -608,10 +608,14 @@ function generateAccessors(lists) {
  */
 
 export function readLive(name: string): unknown {
-  switch (name) {
+  try {
+    switch (name) {
 ${readable.map(readCase).join("\n")}
-    default:
-      return undefined;
+      default:
+        return undefined;
+    }
+  } catch {
+    return undefined;
   }
 }
 

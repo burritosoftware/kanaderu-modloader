@@ -175,6 +175,33 @@ Disabling ADOFAI returns to the title only for its own run. Other loaders keep t
 - Loaded chart and song bytes persist in IndexedDB `kanaderu-adofai` until Clear.
 - Import controls live in a cloned `#ask` dialog opened from the `ADOFAI` footer button or empty song row. The ADOFAI footer button is title-only. The custom chart still appears at the top of `#sgl`. QOL controls live in a cloned `#ask` dialog opened from a footer button. That button sits at the left of `.foot` on the title screen and moves to the left of the volume button during gameplay. The combo counter sits under `#ms` and is on by default. QOL settings persist in localStorage `kanaderu-qol`.
 
+## Performance and rhythm-game architecture
+
+Protect input timing, audio sync and consistent frame delivery. A single long frame can delay a strike or release even when average FPS looks good. Keep startup light on phones and make the cost of a run predictable as the chart and saved library grow.
+
+### Choose when work runs
+
+- **Boot.** Install every available catalog hook once. Publish services, connect the editor to My songs, restore Song mode rows, insert footer buttons and mount the combo and skip controls. In the parent, keep one load listener per iframe element. Mutations may rediscover the same frame many times. A replacement frame needs its own listener.
+- **First open.** Clone each dialog once on demand. Handle entry from the empty ADOFAI row, My songs Edit and the editor's library shortcut as well as footer clicks. Create the editor board and preview audio only in the editor on the title screen. QOL can first open during play by explicit user action. Language changes and service updates must work before any dialog exists. Unload must clean up listeners, observers, audio and UI even if the panel never opened.
+- **Restore.** Keep ADOFAI bytes encoded until the existing playback decoder needs them. Manual import can validate audio immediately. The v1 My songs store combines chart and audio in each record. Walk it with a cursor, retain metadata and the presence of audio, and release each record. Avoid `getAll()` and retaining every File on its source. An audio filename alone does not prove a file is attached.
+- **Selection.** Fetch only the chosen saved file before Play, Edit or Song mode start, including direct `songGo`. Recheck the selected record and screen after awaiting storage. A superseded read must not start a run or replace a newer save. A read failure must not turn a song with audio into a silent chart. Keep storage and library work out of gameplay hooks.
+- **Play.** Use the latency-adjusted song clock for judgments and the existing visual-time conversion for board positions. Frame deltas are for animation. Preserve input timestamps, hold releases, pause/resume, seek and restart behavior across slow frames. Never delay a judgment to batch UI work.
+
+### Write small, predictable hooks
+
+- Use synchronous handlers with an early return to `next(...args)` when the mod does not apply. Forward arguments and return values exactly. Keep the installed wrapper after the last unhook. The empty path passes the original receiver and `arguments` without building a rest array. Nonempty calls traverse the live handler list in registration order.
+- Keep generated `readLive` cases as direct identifiers under one outer `try/catch`. Missing and uninitialized bindings return `undefined`. Preserve the single classic page IIFE and public names. Lazy UI saves construction work, while bundle size still affects parsing.
+- In `tick`, `grow`, `hit`, strike and release paths, avoid new full-chart scans, repeated sorting, temporary collections, layout reads, logging and asynchronous setup. Prepare reusable data when the chart changes. Give cached values an explicit owner and reset point. Check seeks in both directions, Again and unload for stale state.
+- Update only changed HUD values. Sync combo styles on mount, reattachment, start and localization. Keep computed-style reads out of ordinary ticks and hits. Use the QOL tick for continuous scrubber and scroll updates and refresh on open or input. Preserve per-frame custom `onChange` for other subscribers and the distinct committed-seek notification.
+- Profile before changing Autoplay scans, SFX classification or handler dispatch. Preserve hit order, sound routing, hook identity and stock behavior. Keep optimizations local to the module that owns the work.
+
+### Verify performance changes
+
+1. Run `npm test`, `npm run typecheck` and `npm run build`. Run `node scripts/bench-dispatch.mjs` before and after under the same Node version and comparable load, with matching builds. Compare raw and gzip bytes for both userscripts and both page bundles. Check empty, one-handler and two-handler medians. Keep noisy timings out of pass/fail tests.
+2. Reload with a saved ADOFAI chart and multiple audio-backed library entries. Verify rows and footer actions appear before any of the four dialogs, editor canvas or preview Audio exist. Count restore decodes with an available AudioContext. Expect zero. Check that only the selected library entry is fetched and that audio plays after refresh.
+3. Use a browser performance trace for gameplay claims. Repeat the same dense section on the same device, difficulty, scroll speed and settings. Inspect long frames, garbage collection, forced layout and audio or input drift around holds, plate boundaries and seeks. Check steady play with QOL closed and open. An attached combo meter should cause zero style copies over 100 ordinary ticks.
+4. Record the setup and the observed change. Node call timings measure dispatch overhead. Browser operation counts show work avoided. Measure phone startup or frame times directly before claiming a speedup there. Add deterministic regression tests for behavior and operation counts where practical.
+
 ## Site updates
 
 Kanaderu is one inline classic script plus Three.js. The modloader injects another classic script into the game document so it can read and rewrite page-scope bindings. The stable public API is `window.__kanaderu`. `window.__k` remains the game debug object.
@@ -182,6 +209,7 @@ Kanaderu is one inline classic script plus Three.js. The modloader injects anoth
 When the website changes, repair the hooking library first. Leave `src/coremods/adofai/` alone unless chart conversion or importer behavior itself is wrong. Leave `src/coremods/custom/` alone unless custom song-mode start or playback itself is wrong. Repair `src/ui/` if Kanaderu dialog, song-button, or switch markup changed.
 
 1. Run `npm run bindings`. That fetches `https://sbcg.succi-brand.com/games/kanaderu/` from the game match in `src/meta.ts`, extracts the largest inline script, rebuilds [`src/hooking/catalog.ts`](src/hooking/catalog.ts), regenerates the live accessors, and prints a drift report. The shell page `https://sbcg.succi-brand.com/kanaderu/` only hosts the iframe. Use `node scripts/generate-bindings.mjs --from-file <saved.html>` to refresh from a saved page.
+   Save the first report before repeating the scan. The generator refreshes the snapshot and overwrites `src/hooking/drift-report.json`, so a second scan can say "no drift" while the working tree still contains site changes. Compare the catalog and snapshot with the last accepted revision.
 2. Confirm injection still works: no CSP that blocks inline script, same-origin iframe, `window.__k` present, and `typeof tick === "function"` in the game document.
 3. Read the drift report from `npm run bindings`. It lists catalog name changes, watched signature changes, watched body changes, clock-value changes, typed helpers the live function can no longer satisfy, and missing DOM targets, plus the files to update.
 4. Probe from the game page with bare identifiers, not `window.*`. `let` bindings such as `SONG`, `songH`, `mode`, `notes`, and `t0` are not `window` properties. `window.SONG` is the wrong lookup. Function declarations such as `tick` and `start` are assignable. `const latency` and `const beatOf` can be called, not replaced.

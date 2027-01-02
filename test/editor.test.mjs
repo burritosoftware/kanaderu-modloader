@@ -82,4 +82,35 @@ const plateView = paint(canvas, { ...scene, project: extended, cursor: 3.5 });
 assert.equal(plateView.pick(...lens.point(85)).index, 0);
 assert.equal(plateView.pick(...lens.point(170)).release, true);
 assert.equal(plateView.pick(...lens.point(255)).index, 1);
+// Stop at the dialog factory so this test needs no canvas or audio mocks.
+let footer, client, mode = "title";
+const dialogs = [];
+globalThis.document = { getElementById: () => ({ parentElement: {} }) };
+globalThis.MutationObserver = class { observe() {} disconnect() {} };
+const library = { connectEditor(value) { client = value; return () => { client = undefined; }; } };
+const api = {
+  use: id => id === "my-songs" ? library : {},
+  GAME_DOM: {}, hook() {}, original: () => true, getMode: () => mode, t: text => text.en,
+  ui: {
+    cloneFooterButton: (_, id) => ({ id, remove() { footer = undefined; } }),
+    insertFooterButton(button) { footer = button; },
+    cloneDialog(id) { dialogs.push(id); throw new Error("dialog factory"); }
+  }
+};
+editorMod.load(api);
+assert.equal(footer.id, "editor-open");
+assert.deepEqual(dialogs, []);
+mode = "play";
+footer.onclick();
+assert.equal(client.edit({}), false);
+assert.deepEqual(dialogs, []);
+editorMod.unload();
+assert.equal(footer, undefined);
+assert.equal(client, undefined);
+mode = "title";
+editorMod.load(api);
+assert.throws(() => footer.onclick(), /dialog factory/);
+assert.throws(() => client.edit({}), /dialog factory/);
+assert.deepEqual(dialogs, ["chart-editor", "chart-editor"]);
+editorMod.unload();
 console.log("Editor tests passed");

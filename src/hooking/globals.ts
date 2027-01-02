@@ -161,6 +161,9 @@ declare global {
   var dropSites: any;
   var sproutStep: any;
   var placeStage: any;
+  var preDrop: any;
+  var preBuild: any;
+  var preStep: any;
   var endlessSet: any;
   var showResult: any;
   var lastWord: any;
@@ -237,6 +240,7 @@ declare global {
   var PHR: any;
   var phC: any;
   var lvLast: any;
+  var shX: any;
   var T: any;
   var rigs: any;
   var ground: any;
@@ -281,10 +285,12 @@ declare global {
   var bgGoal: any;
   var floorK: any;
   var spaceK: any;
+  var bgF: any;
   var drums: any;
   var dB: any;
   var dS: any;
   var DPX: any;
+  var szN: any;
   var tLift: any;
   var tKey: any;
   var medBest: any;
@@ -296,6 +302,8 @@ declare global {
   var hintDone: any;
   var wantH: any;
   var sites: any;
+  var pre: any;
+  var snLag: any;
   var rkBest: any;
   var playEnd: any;
   var lwK: any;
@@ -645,6 +653,8 @@ declare global {
   var FRM: any;
   var mid: any;
   var tapNote: any;
+  var VW: any;
+  var VH: any;
   var T_IDLE: any;
   var S_NOTE: any;
   var S_PU: any;
@@ -683,6 +693,7 @@ declare global {
   var siteO: any;
   var siteX: any;
   var frame: any;
+  var SNAPT: any;
   var spin: any;
   var PULL: any;
   var lvName: any;

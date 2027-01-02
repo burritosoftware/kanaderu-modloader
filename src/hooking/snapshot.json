@@ -2014,6 +2014,14 @@
         "how"
       ]
     },
+    "VW": {
+      "kind": "const",
+      "params": []
+    },
+    "VH": {
+      "kind": "const",
+      "params": []
+    },
     "resize": {
       "kind": "function",
       "params": []
@@ -2243,6 +2251,18 @@
       ]
     },
     "placeStage": {
+      "kind": "function",
+      "params": []
+    },
+    "preDrop": {
+      "kind": "function",
+      "params": []
+    },
+    "preBuild": {
+      "kind": "function",
+      "params": []
+    },
+    "preStep": {
       "kind": "function",
       "params": []
     },
@@ -2618,7 +2638,7 @@
     "picInit": "79f0e7a262e979328541eedce90d89081132fb6e5253874749975dad5eeda1b5",
     "picReset": "e190a80a7f72d9f7347f6d0509241ab218252a7a571cac36512fcb4d3eeb08f9",
     "picGo": "85b0a1bd92cf1054ca11d2b3ed6f202886656a39122ff312ca8831d15e3d63ba",
-    "picBox": "ef3d86305c21e34adb23fc79a040683099abfd942c718120c74d02630cbcdc37",
+    "picBox": "381e366fa23e2109a07d1c07187a355dfb31d89fcb486ce022e30e71d6445a17",
     "folk": "8c04ed9e951dc191038d9d4f408be8ee0350c43bce340d7a457b3472e6bdcb36",
     "picStep": "257746798ff3c8ce328f445a13e7d329b7d24ae39058d736299421164709c31a",
     "picFolk": "d56c7323e17513b065b66161a46d066ca36f4bd651fd8ff3e9d8c685faca374f",
@@ -2731,7 +2751,7 @@
     "bad": "f774783d92ade2a70e511df7c7c90302930c7baa2329ffde8d854d2688759cca",
     "missShow": "08bda8d1a3159c0c54aac0b76cd5dc9a8db7fa3daa96be73f4a1408633f5d0e9",
     "hurt": "07dc5c6266761cc61a9a5b49e9482fbac000fd44b824dd8e0198765f2d081457",
-    "snap": "c921b0bf698570fb1e2ba83e5dd051ca241e62f6108535ddf67807f1d40b1111",
+    "snap": "be1d56c8df0f167dc4d9d76a49aab8022f49e75ed7eecec0f7f7b250075da02d",
     "nmStep": "d2076f1cf6eff10051078fb55f9092c7c09c805991a04cf733e2b8768ef07e67",
     "lineXof": "1e92919e1033596e49318cb91427e1b0ac26fcbef478a3e5bac0a5ae128e44e9",
     "drive": "1ecccd6cced538285c6982d5d2b04943b68a04b1d72c4e30236c2dd2c6d9c2e5",
@@ -2754,7 +2774,7 @@
     "sAt": "2da6333755fe2a0245dae738818bba57b5494f970da2264d3a582951fa85f98d",
     "mdStart": "e75623ca51f3122268c506d6128fc48f08d2de1bf949e1ba2c1bae54ec443b28",
     "mdWarm": "2ca095bf221f5b781e3eb25f1243c554f3c6de13872c127b78f5426e156a9701",
-    "mdSay": "91f2e2e64e732c7d2ad536dfc5cc77de48e8dcd0e58c378329ba7bffda2406b5",
+    "mdSay": "7bff2ffa527beae7046e7ca5677d506bc33feedf19463fd7f31fb976f0d9d4c9",
     "mdNo": "e4732588c0ef3e5dc976dc8bce0b070c8262f9c412f4883dff46b206f28eefa3",
     "nmRun": "becaf81f28f8ce3f1ebd22493366b857ddd123b7d84fa566648a959ffaa22217",
     "nmWord": "b9e7c437895dd28c1a876163ade77da7d879e9e991e55315f8273b2402169940",
@@ -2780,10 +2800,10 @@
     "slope": "b465eb939f85f5c72986ee0fdea30f3f6298216db3393ace22885844c2fc908f",
     "pose": "3457c47cd46eb9a00bf2767cc82c7204aaaf98a01841932010cac8b3bef5f7bc",
     "closeCam": "34719cf88ffcd3aaf19b24fcfce6b42a7cb865c1f068bf69b04b2f4544941a91",
-    "stageCam": "29140943bfe86581270bc2d1e3fa32a373775954a339b74769f0a132e2c36916",
+    "stageCam": "ca59b2496d81ac2070697e1f1e9fa2d3cf26a9c651e3671ae918ffdabec88ddf",
     "bgOf": "18203c332fa83909aa45d01f8bef35e0d4368bd1947cd2d4379eaaf75c559717",
-    "setBack": "5ef270219308954000f1efcb4b109843d8b3e6c60e3ddc18a659a8ae838872fc",
-    "backStep": "03df0fe6dd3842834a37109b4731b65c85f4bb4c82bd9225efa5fbfd965c2081",
+    "setBack": "69936cf1574ebc331d10913874f69227a7bbdf367f10912278ec1464372d368f",
+    "backStep": "e5307ec50ed03d2083717dcb367e13ddea6bc74254911a2c91ed7ba1c024c4d8",
     "mkStars": "83aaf05b64ad3b5f11ac1838b1694baf107979c2172dd74f530787bd70c495a3",
     "stopDrum": "e2ad79dd7564db4af21afad77a0a0c8579d4ddf140aad210cf2c3a5d2badc94a",
     "stepT": "1204a1f5bf87c44841473624045c251f05f060a1fdbb1fc832c931342970a6b5",
@@ -2795,9 +2815,11 @@
     "tapNote": "c79a48a76c75caf6fc2acac13d557f820d0aabaf63d80b336416f8f8bd07ad66",
     "stTap": "8e66eaadc005f27e18489c5d024d8dc11c472880069a1aa789b3ec54d4bd6791",
     "stRun": "885a460baa02ae28d3f25b8d553a0e2949e12ea521129450fd4c021891a23046",
-    "resize": "931ce958f26a01e711d30a6cf2236d7c873912ab784e146ce312c230acf08c7e",
+    "VW": "79cd39101f853b8c15d4d94d276b14fc495223058ce4fa1372d1749d72f9c187",
+    "VH": "acc7a9f0fc151b1267667e74f50199c1800ad71833bc1fa552369b53ce63c8a5",
+    "resize": "4586bc4fec0f8ef035028c30637174446b70b75b056940c8a5f25e96fff789bd",
     "ui": "93a1da7d216c44fed7d88cc0523f2ac6b13e709079b68882292b9a9e77df2e08",
-    "label": "3f44f00c018e8dae5b18e34e302dba4ea452c55e85fec12bb3080a6b0168112b",
+    "label": "44afb3c365ef62644b80f670bb75329f1913d7434a08e3c5ae327175a0681197",
     "T_IDLE": "47145d86b62f49c0aac9562f9f56a00ab3814cd8fbe49f6434947e239e6b95ad",
     "liftOf": "83ef49bf9d45777f418b7103ee9699ed95e0f51d0e78ac31ff87f99cdbf4da57",
     "toTitle": "55d3e71b646f51bb75f8df5be16b98b6d669fa6906f05d0bccf60eb0f7fd0cb2",
@@ -2830,12 +2852,15 @@
     "songEnd": "8255856f6751e86914e5d928d701388861c75e868cff80200c81b926160c13a7",
     "tip": "bb11ca8e303f5fdd948232f02f2b34160c248c5ea7512d731cfd503f42277d1b",
     "start": "617fe206589ed10ad0314cd959ee9937280a1a0ea397638b404f07216401201a",
-    "dropSites": "a996489b79b5ecfa947b1abe91f7064b732312b014fc6c11639708f37d94c6c7",
+    "dropSites": "9cd0de78cdef8330c8007e46f73d992f0e8bdb90524ec31b362fa0bc7bd56a18",
     "stageOf": "4f2c3a027be076c108d3379913f2bb5110bda2ae4587240ab2e194a31921df5f",
     "sproutStep": "5b99c38626d14a764f6566578d7dc3cc7c066f42c784b1c3297d7e4e0eff145a",
     "siteX": "12fe684ed427de14f490b83c52eb691f68c6f78774d2eae61f996395e59ab767",
     "frame": "b29d44c1992c598e6065e4ac71cd8c2ce6b886c6d1c51b3bb22bcdd09f2f42ed",
-    "placeStage": "0aa263288b3940d9a5c68db1a27fecdddb039a9cc645de840d1021967bb93be8",
+    "placeStage": "17cb9e9df75b4d60f1239b6fcf2f2ca08fc8111ef58e1cb43da71abb34eef4a2",
+    "preDrop": "e4e9d235deca9089929d63eec4b109e7a26e4f83d0bd0421e5e3a87c2b064bcc",
+    "preBuild": "bcf34ff33b4089bb85000b376549a9f7bfa1fe905eb470e20f9cc6b8ccf2e61b",
+    "preStep": "8052c6b445db15e5ce8ab1f94b8eac1b02f9ad12e04e18a4d3937cfb26996c1d",
     "finish": "5bc2121d1d8bebf00999bfd061c23f7240cf52fd0b43fb4731a5a636a43095bb",
     "lvName": "64673fad835ba189ef578db575be8da88b271aa7406b18f56bcbd67e6376f12d",
     "rkSet": "07f0e8c068eaca5bd27bf67f0c5ca42144336760cfde780dc484f44bde222475",
@@ -2854,7 +2879,7 @@
     "epGo": "360b3b2c1c582f3da7975386c4e552c526df421ee00c61f5b30208b777a2f6b2",
     "popSnd": "fe6c56f8544a24f4e17feb40181d85a55c6e19dcc870ae11c3bd2a40064142de",
     "boardDone": "51e6658c6776cd96b2df8db3da8b1f6d2266eecf791add3b6a886acea523f5c1",
-    "tick": "02048fad1d69e54dba799214e5a6ad70c34a7089b4a31e779831cc98c438ad12",
+    "tick": "b4428c65b0f0ea2ad2fe50537d4d8009d438af7db8a941a723c743fc6fa2c25f",
     "endView": "8f387a86ef7c796ec7bece751b0b513890a16b7867ff757670372accc12f373b",
     "demoNext": "1fe1be9dad4dedadc83271dcab46937b9bbae5021c2403f4bfac5e42f655eea0",
     "demoGo": "fd2e5cd808b8ed5e43263876bb8210e9a9d2a76b196f8e332d8deaecfde2740a",

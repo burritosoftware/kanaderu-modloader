@@ -7,9 +7,14 @@ import { notifyChange, state } from "./runtime/state.ts";
 import { CUSTOM_PREFIX, enterSongMode, makeCustomSong } from "./start.ts";
 import { normalizeChart, validateDuration, type CustomChart, type SongSource, type SourceOptions } from "./types.ts";
 
+// Internal selection callback for restored library rows. Keep public source
+// options and the synchronous play path for ready charts unchanged.
+export const prepareSong = Symbol("prepareSong");
+let selection = 0;
+
 type Entry = {
   api: KanaderuApi;
-  options: SourceOptions;
+  options: SourceOptions & { [prepareSong]?: (current: () => boolean) => Promise<unknown> | undefined };
   parts?: SongButtonParts;
   chart: CustomChart | null;
   audio: Uint8Array | Blob | AudioBuffer | null;
@@ -78,7 +83,10 @@ function select(entry: Entry): void {
 }
 
 function requestPlay(entry: Entry): void {
-  if (!entry.chart) return entry.options.onEmpty?.();
+  if (!entry.chart) {
+    selection++;
+    return entry.options.onEmpty?.();
+  }
   select(entry);
   if (entry.api.original("songGo")) entry.api.callSongGo(makeCustomSong(songTitle(entry)));
   else playSong(CUSTOM_PREFIX + entry.options.id);
@@ -87,8 +95,24 @@ function requestPlay(entry: Entry): void {
 export function playSong(id: string): void {
   const entry = entries.get(id.slice(CUSTOM_PREFIX.length));
   if (!entry?.chart) return;
-  select(entry);
   const { api } = entry;
+  // Both row clicks and direct songGo calls pass here before the run starts.
+  // Abandon an outstanding read if the player leaves or chooses another song.
+  const request = ++selection;
+  const prepare = entry.options[prepareSong];
+  if (prepare && !entry.audio) {
+    const box = document.getElementById(api.GAME_DOM.songBox);
+    const fromList = box && !box.hidden;
+    const current = () => selection === request && api.getMode() === "title" && (!fromList || !box.hidden);
+    const pending = prepare(current);
+    if (pending) {
+      void pending.then(() => {
+        if (current() && entry.audio) playSong(id);
+      }).catch(error => log.error("Could not load saved audio", error));
+      return;
+    }
+  }
+  select(entry);
   try {
     refreshLastBoard();
     const song = makeCustomSong(songTitle(entry));

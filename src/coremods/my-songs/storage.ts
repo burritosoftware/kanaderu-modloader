@@ -34,8 +34,27 @@ async function transaction<T>(mode: IDBTransactionMode, run: (store: IDBObjectSt
   });
 }
 
+// The existing store combines charts and files. Project one cursor value at
+// a time so neither the result array nor restored sources retain the files.
+async function metadata() {
+  const records: Array<Omit<RecordData, "audio"> & { hasAudio: boolean }> = [];
+  await transaction("readonly", store => {
+    const request = store.openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      const { id, project, modified, audio } = cursor.value as RecordData;
+      records.push({ id, project, modified, hasAudio: !!audio });
+      cursor.continue();
+    };
+    return request;
+  });
+  return records;
+}
+
 export const library = {
-  list: (): Promise<RecordData[]> => transaction("readonly", store => store.getAll()),
+  metadata,
+  get: (id: string): Promise<RecordData | undefined> => transaction("readonly", store => store.get(id)),
   save: (record: RecordData) => transaction("readwrite", store => store.put(record)),
   remove: (id: string) => transaction("readwrite", store => store.delete(id))
 };

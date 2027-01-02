@@ -107,7 +107,8 @@ function customLabel(api: KanaderuApi, id: string, key: string): void {
 
 export function refreshQolUi(api: KanaderuApi): void {
   if (openButton) openButton.textContent = "QOL";
-  const heading = dialog?.querySelector("p");
+  if (!dialog) return;
+  const heading = dialog.querySelector("p");
   if (heading) heading.textContent = "QOL";
   customLabel(api, "adofai-seek-label", "Scrubber");
   customLabel(api, "adofai-scroll-label", "Scroll speed");
@@ -196,10 +197,9 @@ export function mountQolUi(
   if (!openButton) {
     openButton = api.ui.cloneFooterButton("QOL", OPEN_ID);
     openButton.addEventListener("click", () => {
-      if (!dialog) return;
-      api.ui.openDialog(dialog);
-      updateScrubber(serviceRef);
-      updateScrollControls(serviceRef);
+      if (!dialog) buildDialog(api, flags, assists);
+      if (dialog) api.ui.openDialog(dialog);
+      syncQolUi(serviceRef);
     });
     api.ui.insertFooterButton(openButton);
     placeQolButton(api);
@@ -209,8 +209,13 @@ export function mountQolUi(
       stopFooterPlace = () => observer.disconnect();
     }
   }
+}
 
-  if (dialog) return;
+function buildDialog(
+  api: KanaderuApi,
+  flags: QolFlags,
+  assists: { setAutoplay(value: boolean): void; setNoFail(value: boolean): void }
+): void {
   const parts = api.ui.cloneDialog(DIALOG_ID, "QOL");
   dialog = parts.box;
   api.ui.fitDialog(parts, "min(420px, calc(100vw - 24px))", true);
@@ -245,8 +250,8 @@ export function mountQolUi(
   gameplay.append(seekRow, seek);
 
   const scrollTitle = api.ui.fieldLabel("adofai-scroll-label", t("Scroll speed"));
-  scroll = api.ui.rangeInput("adofai-scroll", SCROLL_SLIDER_MIN, SCROLL_SLIDER_MAX, 5, service?.scrollPct() || 100);
-  scrollPct = api.ui.numberInput("adofai-scroll-pct", SCROLL_MIN, SCROLL_MAX, service?.scrollPct() || 100);
+  scroll = api.ui.rangeInput("adofai-scroll", SCROLL_SLIDER_MIN, SCROLL_SLIDER_MAX, 5, serviceRef?.scrollPct() || 100);
+  scrollPct = api.ui.numberInput("adofai-scroll-pct", SCROLL_MIN, SCROLL_MAX, serviceRef?.scrollPct() || 100);
   scroll.setAttribute("aria-labelledby", scrollTitle.id);
   scrollPct.setAttribute("aria-labelledby", scrollTitle.id);
   scroll.addEventListener("input", () => {
@@ -292,8 +297,6 @@ export function mountQolUi(
   close.addEventListener("click", () => { if (dialog) api.ui.closeDialog(dialog); });
   parts.actions.appendChild(close);
   refreshQolUi(api);
-  updateScrubber(service);
-  updateScrollControls(service);
 }
 
 export function syncQolUi(service: CustomService | null): void {
