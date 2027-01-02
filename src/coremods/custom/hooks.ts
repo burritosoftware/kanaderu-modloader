@@ -39,6 +39,7 @@ function takeNextBoard(api: KanaderuApi): number {
 function endCustomRun(api: KanaderuApi): void {
   stopSong();
   state.active = false;
+  state.startAt = 0;
   notifyChange();
   try { api.callSongEnd(); } catch (err) {
     log.error("Could not finish the custom song", err);
@@ -212,6 +213,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
     stopSong();
     state.active = false;
     state.wantCustom = false;
+    state.startAt = 0;
     setUnranked(false);
     const result = next();
     refreshRows();
@@ -235,6 +237,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
       if (state.active) {
         stopSong();
         state.active = false;
+        state.startAt = 0;
         notifyChange();
       }
       return api.withUnrankedSongResult(next);
