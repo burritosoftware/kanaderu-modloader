@@ -15,6 +15,7 @@ const OPEN_ID = "adofai-import-open";
 let mounted = false;
 let dialog: HTMLElement | null = null;
 let openButton: HTMLButtonElement | null = null;
+let stopFooterPlace: (() => void) | null = null;
 let statusText: LocInput = "Load a chart, then pick it from the Song mode list.";
 let statusVars: LocVars | undefined;
 
@@ -231,6 +232,12 @@ export function mountImportUi(api: KanaderuApi): void {
     openButton = api.ui.cloneFooterButton("ADOFAI", OPEN_ID);
     openButton.addEventListener("click", () => openImportUi(api));
     api.ui.insertFooterButton(openButton);
+    placeImportButton(api);
+    if (typeof MutationObserver === "function" && document.body) {
+      const observer = new MutationObserver(() => placeImportButton(api));
+      observer.observe(document.body, { attributes: true, attributeFilter: ["data-m"] });
+      stopFooterPlace = () => observer.disconnect();
+    }
   }
 
   const parts = api.ui.cloneDialog(DIALOG_ID, t("ADOFAI chart"));
@@ -247,14 +254,10 @@ export function mountImportUi(api: KanaderuApi): void {
   const levelInput = api.ui.hiddenFileInput(LEVEL_ID, ".zip,.adofai,application/zip");
   const songInput = api.ui.hiddenFileInput(SONG_ID, ".ogg,.wav,audio/ogg,audio/wav,audio/wave,audio/x-wav");
 
-  const loadRow = document.createElement("div");
-  loadRow.className = "bt";
+  const loadRow = api.ui.buttonRow();
   loadRow.append(loadLevel, loadSong);
-  const clearRow = document.createElement("div");
-  clearRow.className = "bt";
-  clearRow.style.marginTop = "10px";
-  clearRow.appendChild(clear);
-  status.style.marginTop = "12px";
+  const clearRow = api.ui.buttonRow();
+  clearRow.append(clear);
   parts.body.append(loadRow, clearRow, status, levelInput, songInput);
 
   const close = api.ui.cloneButton(t("Close"), "adofai-import-close");
@@ -272,8 +275,17 @@ export function mountImportUi(api: KanaderuApi): void {
   else paintStatus();
 }
 
+function placeImportButton(api: KanaderuApi): void {
+  if (!openButton) return;
+  const title = api.getMode() === "title";
+  openButton.hidden = !title;
+  if (!title && dialog && !dialog.hidden) api.ui.closeDialog(dialog);
+}
+
 export function unmountImportUi(): void {
   invalidateImports();
+  stopFooterPlace?.();
+  stopFooterPlace = null;
   dialog?.remove();
   openButton?.remove();
   dialog = null;

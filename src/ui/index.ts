@@ -2,8 +2,8 @@
  * Kanaderu UI helpers.
  *
  * Clone existing game nodes and insert them into existing hosts. Do not invent
- * a second visual language. File, range, and number inputs are the only new
- * controls, because Kanaderu has none of those widgets.
+ * a second visual language. File, range, number, text, and select inputs are
+ * the only new controls, because Kanaderu has none of those widgets.
  */
 
 import { GAME_DOM } from "../hooking/dom.ts";
@@ -22,7 +22,27 @@ export type DialogParts = {
   actions: HTMLElement;
 };
 
+export type HudMeterParts = {
+  row: HTMLElement;
+  label: HTMLElement;
+  value: HTMLElement;
+};
+
+export type ButtonTune = {
+  minHeight?: string;
+  padding?: string;
+  fontSize?: string;
+  fontWeight?: string;
+  lineHeight?: string;
+  flex?: string;
+};
+
 const PAGE_FONT = "inherit";
+// Native dialogs stay light even when the playfield uses body.dark.
+const DIALOG_INK = "#151515";
+const DIALOG_SUB = "#151515b8";
+const DIALOG_LINE = "#15151530";
+const DIALOG_ERROR = "#b3261e";
 
 function requireEl<T extends Element>(selector: string): T {
   const el = document.querySelector(selector);
@@ -38,6 +58,19 @@ function stopGameInput(el: HTMLElement): void {
 
 function songButtonTemplate(): HTMLButtonElement {
   return requireEl<HTMLButtonElement>(GAME_DOM.songTemplate);
+}
+
+function paintField(el: HTMLElement): void {
+  el.style.font = PAGE_FONT;
+  el.style.fontWeight = "700";
+  el.style.color = "inherit";
+  el.style.background = "transparent";
+  el.style.border = "1px solid " + DIALOG_INK;
+  el.style.borderRadius = "4px";
+  el.style.minHeight = "36px";
+  el.style.padding = "0 6px";
+  el.style.userSelect = "text";
+  (el.style as CSSStyleDeclaration & { webkitUserSelect?: string }).webkitUserSelect = "text";
 }
 
 type BadgeVariant = "new" | "endless";
@@ -123,12 +156,34 @@ export function cloneButton(label: string, id?: string): HTMLButtonElement {
   if (!template) throw new Error("Kanaderu UI is missing a dialog button template");
   const button = template.cloneNode(true) as HTMLButtonElement;
   button.removeAttribute("id");
+  button.removeAttribute("data-t");
   button.classList.remove("k", "dn");
   button.onclick = null;
   if (id) button.id = id;
   button.textContent = label;
-  button.style.font = PAGE_FONT;
   return button;
+}
+
+export function buttonRow(): HTMLDivElement {
+  const row = document.createElement("div");
+  row.className = "bt";
+  row.style.display = "flex";
+  row.style.alignItems = "center";
+  row.style.flexWrap = "wrap";
+  row.style.gap = "10px";
+  return row;
+}
+
+export function fitToolbarButton(button: HTMLElement, tune: ButtonTune = {}): void {
+  // Native .bt buttons are 50px tall and stretch to fill the row. Toolbars
+  // keep labels intact and can use a shorter compact size.
+  button.style.flex = tune.flex ?? "0 0 auto";
+  button.style.whiteSpace = "nowrap";
+  button.style.minHeight = tune.minHeight ?? "34px";
+  button.style.padding = tune.padding ?? "5px 10px";
+  button.style.fontSize = tune.fontSize ?? "15px";
+  button.style.fontWeight = tune.fontWeight ?? "700";
+  button.style.lineHeight = tune.lineHeight ?? "1.2";
 }
 
 // The game scopes the responsive font size to #calb. Clones need unique
@@ -190,10 +245,10 @@ function paintSwitch(button: HTMLElement, checked: boolean): void {
   const track = button.querySelector("i");
   if (!track) return;
   const knob = track.querySelector("[data-knob]") as HTMLElement | null;
-  track.style.background = checked ? "var(--ink)" : "transparent";
+  track.style.background = checked ? DIALOG_INK : "transparent";
   if (!knob) return;
   knob.style.transform = checked ? "translateX(18px)" : "none";
-  knob.style.background = checked ? "#fff" : "var(--ink)";
+  knob.style.background = checked ? "#fff" : DIALOG_INK;
 }
 
 export function cloneSwitch(id: string, label: string, checked = false): HTMLButtonElement {
@@ -232,7 +287,7 @@ export function cloneSwitch(id: string, label: string, checked = false): HTMLBut
     track.style.width = "42px";
     track.style.height = "24px";
     track.style.borderRadius = "12px";
-    track.style.border = "2px solid var(--ink)";
+    track.style.border = "2px solid " + DIALOG_INK;
     track.style.position = "relative";
     track.style.boxSizing = "border-box";
     let knob = track.querySelector("[data-knob]") as HTMLElement | null;
@@ -272,6 +327,7 @@ export function cloneDialog(id: string, title: string): DialogParts {
   if (!panel) throw new Error("Dialog template is missing its panel");
   panel.style.maxHeight = "calc(100dvh - 32px)";
   panel.style.overflowY = "auto";
+  panel.style.touchAction = "pan-y";
   const heading = panel.querySelector("p");
   if (heading) {
     heading.id = id + "-title";
@@ -302,6 +358,18 @@ export function cloneDialog(id: string, title: string): DialogParts {
   return { box, panel, body, actions };
 }
 
+export function fitDialog(parts: DialogParts, width: string, scrollBody = false): void {
+  parts.panel.style.boxSizing = "border-box";
+  parts.panel.style.width = width;
+  parts.panel.tabIndex = -1;
+  if (!scrollBody) return;
+  // Keep Close reachable on short screens while the settings scroll.
+  parts.panel.style.display = "flex";
+  parts.panel.style.flexDirection = "column";
+  parts.body.style.overflowY = "auto";
+  parts.body.style.overscrollBehavior = "contain";
+}
+
 export function openDialog(box: HTMLElement): void {
   box.hidden = false;
 }
@@ -329,7 +397,7 @@ export function rangeInput(id: string, min: number, max: number, step: number, v
   input.value = String(value);
   input.style.font = PAGE_FONT;
   input.style.width = "100%";
-  input.style.accentColor = "var(--ink)";
+  input.style.accentColor = DIALOG_INK;
   return input;
 }
 
@@ -341,24 +409,180 @@ export function numberInput(id: string, min: number, max: number, value: number)
   input.max = String(max);
   input.step = "1";
   input.value = String(value);
-  input.style.font = PAGE_FONT;
-  input.style.fontWeight = "700";
+  paintField(input);
   input.style.width = "4.5em";
-  input.style.minHeight = "36px";
-  input.style.padding = "0 6px";
-  input.style.border = "1px solid var(--ink)";
-  input.style.borderRadius = "4px";
-  input.style.background = "transparent";
-  input.style.color = "inherit";
   return input;
+}
+
+export function textInput(id: string): HTMLInputElement {
+  const input = document.createElement("input");
+  input.id = id;
+  input.type = "text";
+  paintField(input);
+  input.style.width = "100%";
+  return input;
+}
+
+export function selectInput(id: string): HTMLSelectElement {
+  const input = document.createElement("select");
+  input.id = id;
+  paintField(input);
+  input.style.width = "100%";
+  return input;
+}
+
+export function labeledField(caption: string, control: HTMLElement, minWidth = 88): HTMLLabelElement {
+  const wrapper = document.createElement("label");
+  wrapper.style.display = "grid";
+  wrapper.style.gap = "3px";
+  wrapper.style.flex = "1 1 " + minWidth + "px";
+  wrapper.style.fontWeight = "700";
+  wrapper.style.fontSize = "12px";
+  const span = document.createElement("span");
+  span.textContent = caption;
+  control.style.width = "100%";
+  wrapper.append(span, control);
+  return wrapper;
+}
+
+function resetDialogParagraph(p: HTMLParagraphElement): void {
+  // Cloned #ask panels style every <p> as the 20px heading.
+  p.style.font = PAGE_FONT;
+  p.style.fontSize = "16px";
+  p.style.fontWeight = "700";
+  p.style.lineHeight = "1.45";
+  p.style.margin = "0";
+  p.style.whiteSpace = "pre-wrap";
+  p.style.textAlign = "left";
 }
 
 export function statusText(id: string): HTMLParagraphElement {
   const p = document.createElement("p");
   p.id = id;
-  p.style.whiteSpace = "pre-wrap";
-  p.style.font = PAGE_FONT;
+  resetDialogParagraph(p);
   return p;
+}
+
+export function fieldLabel(id: string, text = ""): HTMLParagraphElement {
+  const p = statusText(id);
+  p.textContent = text;
+  p.style.fontSize = "15px";
+  return p;
+}
+
+export function mutedText(id?: string): HTMLDivElement {
+  const el = document.createElement("div");
+  if (id) el.id = id;
+  el.style.color = DIALOG_SUB;
+  el.style.fontSize = "13px";
+  el.style.fontWeight = "600";
+  el.style.lineHeight = "1.35";
+  return el;
+}
+
+export function valueText(id: string): HTMLOutputElement {
+  const output = document.createElement("output");
+  output.id = id;
+  output.style.font = PAGE_FONT;
+  output.style.fontWeight = "700";
+  output.style.fontVariantNumeric = "tabular-nums";
+  output.style.whiteSpace = "nowrap";
+  return output;
+}
+
+export function section(id: string, title: string): { group: HTMLElement; header: HTMLElement; heading: HTMLElement } {
+  const group = document.createElement("section");
+  group.style.flex = "none";
+  const header = document.createElement("div");
+  header.style.display = "flex";
+  header.style.alignItems = "center";
+  header.style.gap = "12px";
+  header.style.marginBottom = "8px";
+  const heading = document.createElement("h3");
+  heading.id = id;
+  heading.textContent = title;
+  heading.style.font = PAGE_FONT;
+  heading.style.fontWeight = "800";
+  heading.style.fontSize = "18px";
+  heading.style.margin = "0";
+  const rule = document.createElement("div");
+  rule.style.flex = "1";
+  rule.style.borderTop = "1px solid " + DIALOG_LINE;
+  header.append(heading, rule);
+  group.setAttribute("aria-labelledby", heading.id);
+  group.append(header);
+  return { group, header, heading };
+}
+
+export function listRow(): HTMLDivElement {
+  const item = document.createElement("div");
+  item.className = "bt";
+  item.style.display = "flex";
+  item.style.alignItems = "center";
+  item.style.flexWrap = "wrap";
+  item.style.gap = "10px";
+  item.style.padding = "12px 0";
+  item.style.borderTop = "1px solid " + DIALOG_LINE;
+  item.style.textAlign = "left";
+  return item;
+}
+
+export function setDimmed(el: HTMLElement, dimmed: boolean): void {
+  el.style.opacity = dimmed ? "0.45" : "1";
+}
+
+export function paintStatus(el: HTMLElement, error: boolean): void {
+  el.style.color = error ? DIALOG_ERROR : "";
+}
+
+function copyBox(from: HTMLElement, to: HTMLElement): void {
+  const style = getComputedStyle(from);
+  to.style.display = style.display;
+  to.style.justifyContent = style.justifyContent;
+  to.style.alignItems = style.alignItems;
+  to.style.gap = style.gap;
+  to.style.marginTop = style.marginTop;
+  to.style.paddingRight = style.paddingRight;
+}
+
+function copyText(from: HTMLElement, to: HTMLElement): void {
+  const style = getComputedStyle(from);
+  to.style.fontSize = style.fontSize;
+  to.style.letterSpacing = style.letterSpacing;
+  to.style.fontVariantNumeric = style.fontVariantNumeric;
+  to.style.display = style.display;
+  to.style.transformOrigin = style.transformOrigin;
+  to.style.willChange = style.willChange;
+}
+
+export function cloneHudMeter(id: string): HudMeterParts | null {
+  const miss = document.getElementById(GAME_DOM.missRow);
+  const missLabel = document.getElementById(GAME_DOM.missLabel);
+  const missValue = document.getElementById(GAME_DOM.missValue);
+  if (!miss || !missLabel || !missValue) return null;
+  const row = miss.cloneNode(true) as HTMLElement;
+  row.id = id;
+  const spans = row.querySelectorAll("span");
+  const label = spans[0];
+  const value = spans[1];
+  if (!label || !value) return null;
+  label.removeAttribute("id");
+  label.removeAttribute("data-t");
+  value.removeAttribute("id");
+  copyBox(miss, row);
+  copyText(missLabel, label);
+  copyText(missValue, value);
+  return { row, label, value };
+}
+
+export function syncHudMeter(parts: HudMeterParts): void {
+  const miss = document.getElementById(GAME_DOM.missRow);
+  const missLabel = document.getElementById(GAME_DOM.missLabel);
+  const missValue = document.getElementById(GAME_DOM.missValue);
+  if (!miss || !missLabel || !missValue) return;
+  copyBox(miss, parts.row);
+  copyText(missLabel, parts.label);
+  copyText(missValue, parts.value);
 }
 
 export const kanaderuUi = {
@@ -368,6 +592,8 @@ export const kanaderuUi = {
   setSongButton,
   insertSongButton,
   cloneButton,
+  buttonRow,
+  fitToolbarButton,
   cloneFooterButton,
   insertFooterButton,
   insertPlaybackButton,
@@ -375,12 +601,25 @@ export const kanaderuUi = {
   setSwitch,
   switchChecked,
   cloneDialog,
+  fitDialog,
   openDialog,
   closeDialog,
   hiddenFileInput,
   rangeInput,
   numberInput,
-  statusText
+  textInput,
+  selectInput,
+  labeledField,
+  statusText,
+  fieldLabel,
+  mutedText,
+  valueText,
+  section,
+  listRow,
+  setDimmed,
+  paintStatus,
+  cloneHudMeter,
+  syncHudMeter
 };
 
 export type KanaderuUi = typeof kanaderuUi;

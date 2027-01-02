@@ -20,6 +20,9 @@ const OPEN_ID = "kanaderu-qol-open";
 
 let dialog: HTMLElement | null = null;
 let openButton: HTMLButtonElement | null = null;
+let stopFooterPlace: (() => void) | null = null;
+let soundMargin = "";
+let soundMarginSaved = false;
 let seek: HTMLInputElement | null = null;
 let seekLabel: HTMLElement | null = null;
 let scroll: HTMLInputElement | null = null;
@@ -123,10 +126,9 @@ export function refreshQolUi(api: KanaderuApi): void {
 }
 
 function mountSfx(api: KanaderuApi, sounds: { group: HTMLElement; header: HTMLElement }): void {
-  const action = document.createElement("div");
-  action.className = "bt";
+  const action = api.ui.buttonRow();
   const mute = api.ui.cloneButton("", "adofai-mute-sfx");
-  mute.style.cssText += ";min-height:34px;font-size:14px;font-weight:700;padding:4px 10px";
+  api.ui.fitToolbarButton(mute, { fontSize: "14px", padding: "4px 10px" });
   mute.addEventListener("click", () => {
     saveQolSettings({ muteSfx: !qolSettings().muteSfx });
     syncSfxUi();
@@ -143,12 +145,13 @@ function mountSfx(api: KanaderuApi, sounds: { group: HTMLElement; header: HTMLEl
       syncSfxUi();
     });
     const slider = api.ui.rangeInput("qol-" + key + "-volume", 0, 100, 1, qolSettings()[volume]);
-    slider.style.cssText += ";min-width:0;margin:0";
-    const value = document.createElement("output");
+    slider.style.minWidth = "0";
+    const value = api.ui.valueText("qol-" + key + "-level");
     value.setAttribute("for", slider.id);
-    value.style.cssText = "text-align:right;font-size:14px;font-variant-numeric:tabular-nums";
-    const level = document.createElement("div");
-    level.style.cssText = "display:grid;grid-template-columns:1fr 3em;align-items:center;gap:10px;margin:0 4px 6px";
+    const level = api.ui.buttonRow();
+    level.style.display = "grid";
+    level.style.gridTemplateColumns = "1fr 3em";
+    level.style.margin = "0 4px 6px";
     level.append(slider, value);
     row.append(button, level);
     sounds.group.append(row);
@@ -167,8 +170,8 @@ function mountSfx(api: KanaderuApi, sounds: { group: HTMLElement; header: HTMLEl
       api.ui.setSwitch(button, settings[enabled]);
       button.disabled = settings.muteSfx;
       slider.disabled = button.disabled || !settings[enabled];
-      row.style.opacity = button.disabled ? "0.45" : "1";
-      level.style.opacity = settings[enabled] || button.disabled ? "1" : "0.45";
+      api.ui.setDimmed(row, button.disabled);
+      api.ui.setDimmed(level, !settings[enabled] && !button.disabled);
       slider.setAttribute("aria-label", t("{name} volume", { name }));
       slider.value = String(settings[volume]);
       showVolume();
@@ -199,46 +202,26 @@ export function mountQolUi(
       updateScrollControls(serviceRef);
     });
     api.ui.insertFooterButton(openButton);
+    placeQolButton(api);
+    if (typeof MutationObserver === "function" && document.body) {
+      const observer = new MutationObserver(() => placeQolButton(api));
+      observer.observe(document.body, { attributes: true, attributeFilter: ["data-m"] });
+      stopFooterPlace = () => observer.disconnect();
+    }
   }
 
   if (dialog) return;
   const parts = api.ui.cloneDialog(DIALOG_ID, "QOL");
   dialog = parts.box;
-
-  parts.panel.style.width = "min(420px, calc(100vw - 24px))";
-  parts.panel.style.boxSizing = "border-box";
-  // Keep Close reachable on short screens while the settings scroll.
-  parts.panel.style.display = "flex";
-  parts.panel.style.flexDirection = "column";
-  parts.body.style.overflowY = "auto";
-  parts.body.style.overscrollBehavior = "contain";
+  api.ui.fitDialog(parts, "min(420px, calc(100vw - 24px))", true);
   parts.body.style.gap = "16px";
-  function section(key: "Gameplay" | "SFX") {
-    const group = document.createElement("section");
-    group.style.flex = "none";
-    const header = document.createElement("div");
-    header.style.cssText = "display:flex;align-items:center;gap:12px;margin-bottom:8px";
-    const heading = document.createElement("h3");
-    heading.id = "qol-" + key.toLowerCase();
-    heading.textContent = t(key);
-    heading.style.cssText = "font:inherit;font-weight:800;font-size:18px;margin:0";
-    const rule = document.createElement("div");
-    rule.style.cssText = "flex:1;border-top:1px solid #15151540";
-    header.append(heading, rule);
-    group.setAttribute("aria-labelledby", heading.id);
-    group.append(header);
-    parts.body.append(group);
-    return { group, header };
-  }
-  const gameplay = section("Gameplay").group;
-  const seekTitle = api.ui.statusText("adofai-seek-label");
-  seekTitle.textContent = t("Scrubber");
-  seekTitle.style.cssText = "font:inherit;font-size:15px;font-weight:700;margin:0";
+
+  const gameplay = api.ui.section("qol-gameplay", t("Gameplay")).group;
+  parts.body.append(gameplay);
+  const seekTitle = api.ui.fieldLabel("adofai-seek-label", t("Scrubber"));
   seek = api.ui.rangeInput("adofai-seek", 0, 1, 0.1, 0);
   seek.setAttribute("aria-labelledby", seekTitle.id);
-  seekLabel = api.ui.statusText("adofai-seek-time");
-  seekLabel.style.cssText = "font:inherit;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0";
-  seek.style.margin = "4px 0 10px";
+  seekLabel = api.ui.valueText("adofai-seek-time");
   seek.addEventListener("pointercancel", () => {
     scrubbing = false;
     updateScrubber(serviceRef);
@@ -256,14 +239,12 @@ export function mountQolUi(
   };
   seek.addEventListener("change", finishSeek);
   seek.addEventListener("pointerup", finishSeek);
-  const seekRow = document.createElement("div");
-  seekRow.style.cssText = "display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between";
+  const seekRow = api.ui.buttonRow();
+  seekRow.style.justifyContent = "space-between";
   seekRow.append(seekTitle, seekLabel);
   gameplay.append(seekRow, seek);
 
-  const scrollTitle = api.ui.statusText("adofai-scroll-label");
-  scrollTitle.textContent = t("Scroll speed");
-  scrollTitle.style.cssText = seekTitle.style.cssText;
+  const scrollTitle = api.ui.fieldLabel("adofai-scroll-label", t("Scroll speed"));
   scroll = api.ui.rangeInput("adofai-scroll", SCROLL_SLIDER_MIN, SCROLL_SLIDER_MAX, 5, service?.scrollPct() || 100);
   scrollPct = api.ui.numberInput("adofai-scroll-pct", SCROLL_MIN, SCROLL_MAX, service?.scrollPct() || 100);
   scroll.setAttribute("aria-labelledby", scrollTitle.id);
@@ -281,16 +262,12 @@ export function mountQolUi(
     scrollPct.value = String(next);
     saveQolSettings({ scrollPct: next });
   });
-  const scrollRow = document.createElement("div");
-  scrollRow.style.display = "flex";
-  scrollRow.style.alignItems = "center";
-  scrollRow.style.gap = "10px";
-  scrollRow.append(scroll, scrollPct);
-  scrollRow.style.margin = "4px 0 6px";
+  const scrollRow = api.ui.buttonRow();
   scroll.style.minWidth = "0";
-  scroll.style.margin = "0";
-  scrollPct.style.cssText += ";width:6em;flex:none;font-size:15px;margin-right:-6px";
-  scrollRow.append("%");
+  scroll.style.flex = "1";
+  scrollPct.style.width = "6em";
+  scrollPct.style.flex = "none";
+  scrollRow.append(scroll, scrollPct, "%");
   gameplay.append(scrollTitle, scrollRow);
   gameplay.append(
     bindSwitch(api, "adofai-nofail", t("No Fail"), flags.noFail, assists.setNoFail),
@@ -306,7 +283,9 @@ export function mountQolUi(
       skipOutro => saveQolSettings({ skipOutro }))
   );
 
-  mountSfx(api, section("SFX"));
+  const sounds = api.ui.section("qol-sfx", t("SFX"));
+  parts.body.append(sounds.group);
+  mountSfx(api, sounds);
 
   const close = api.ui.cloneButton(t("Close"), "kanaderu-qol-close");
   close.classList.add("k");
@@ -327,7 +306,36 @@ export function syncQolUi(service: CustomService | null): void {
   updateScrollControls(service);
 }
 
+function placeQolButton(api: KanaderuApi): void {
+  if (!openButton) return;
+  const sound = document.getElementById(api.GAME_DOM.soundButton);
+  const title = api.getMode() === "title";
+  if (title) {
+    openButton.style.marginLeft = "";
+    api.ui.insertFooterButton(openButton);
+    if (sound && soundMarginSaved) sound.style.marginLeft = soundMargin;
+    return;
+  }
+  // #snd uses margin-left:auto to sit on the right. Keep that pull on QOL.
+  // insertFooterButton already leaves the native 10px gap before volume.
+  if (sound && !soundMarginSaved) {
+    soundMargin = sound.style.marginLeft;
+    soundMarginSaved = true;
+  }
+  openButton.style.marginLeft = "auto";
+  if (sound) {
+    sound.style.marginLeft = "0";
+    api.ui.insertFooterButton(openButton, sound);
+  }
+}
+
 export function unmountQolUi(): void {
+  stopFooterPlace?.();
+  stopFooterPlace = null;
+  const sound = document.getElementById("snd");
+  if (sound && soundMarginSaved) sound.style.marginLeft = soundMargin;
+  soundMargin = "";
+  soundMarginSaved = false;
   dialog?.remove();
   openButton?.remove();
   dialog = null;

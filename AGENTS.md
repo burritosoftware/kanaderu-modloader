@@ -52,11 +52,15 @@ The loader logs startup, hook install, mod load/unload, enable/disable, and fail
 - `insertPlaybackButton(button)` positions a cloned footer action above sound and pause.
 - `insertSongButton(button)` at the top of `#sgl`
 - `cloneDialog(id, title)` from `#ask.box`
+- `fitDialog(parts, width, scrollBody?)` to widen a cloned dialog
 - `cloneButton(label, id)` from a dialog `.bt` button
+- `buttonRow()` for a native `.bt` group
+- `fitToolbarButton(button, tune?)` so toolbar labels stay on one line, with an optional compact size
 - `cloneFooterButton(label, id)` from `#calb`
 - `insertFooterButton(button, before?)` before a footer child or at the left of `.foot`, with the game's 10px gap
 - `cloneSwitch(id, label, checked)` from `#edl`
-- `hiddenFileInput`, `rangeInput`, and `numberInput` only because Kanaderu has no such widgets
+- `cloneHudMeter(id)` from `#ms`
+- `hiddenFileInput`, `rangeInput`, `numberInput`, `textInput`, and `selectInput` only because Kanaderu has no such widgets
 
 Mods must not ship a second stylesheet or recreate song rows, dialogs, or switches from scratch. File inputs stay hidden and open from a cloned button.
 
@@ -169,7 +173,7 @@ Disabling ADOFAI returns to the title only for its own run. Other loaders keep t
 - No Fail, Autoplay, the scrubber, and scroll speed apply only while the custom chart is active. Native Main mode and stock Song mode keep vanilla fail and hit rules.
 - Use `api.use("custom")?.isCustomTrack()` to test active custom playback. Pass a song object to classify it during selection or results. QOL blocks manual strikes and releases only during custom Autoplay. The localized `#scl` score label records Autoplay and No Fail independently through results, even if switched off. Add Scrubber only after a committed in-run seek. Keep all three feature names in English and include the local translation and custom-only qualifier in non-English settings. Keep pause, resume and UI input working.
 - Loaded chart and song bytes persist in IndexedDB `kanaderu-adofai` until Clear.
-- Import controls live in a cloned `#ask` dialog opened from the `ADOFAI` footer button or empty song row. The custom chart still appears at the top of `#sgl`. QOL controls live in a cloned `#ask` dialog opened from a footer button inserted at the left of `.foot`. The combo counter sits under `#ms` and is on by default. QOL settings persist in localStorage `kanaderu-qol`.
+- Import controls live in a cloned `#ask` dialog opened from the `ADOFAI` footer button or empty song row. The ADOFAI footer button is title-only. The custom chart still appears at the top of `#sgl`. QOL controls live in a cloned `#ask` dialog opened from a footer button. That button sits at the left of `.foot` on the title screen and moves to the left of the volume button during gameplay. The combo counter sits under `#ms` and is on by default. QOL settings persist in localStorage `kanaderu-qol`.
 
 ## Site updates
 

@@ -387,7 +387,10 @@ const control = () => ({
   style: {}, classList: { add() {} }, append() {}, appendChild() {},
   addEventListener() {}, remove() {}
 });
-document.createElement = control;
+document.createElement = () => ({
+  style: {}, classList: { add() {}, contains() { return false; } },
+  append() {}, appendChild() {}, setAttribute() {}, addEventListener() {}, remove() {}
+});
 let saved = null;
 let writes = 0;
 const database = {

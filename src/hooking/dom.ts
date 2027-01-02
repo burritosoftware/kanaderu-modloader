@@ -12,5 +12,10 @@ export const GAME_DOM = {
   titleMenu: "menu",
   footer: ".foot",
   calibrationButton: "calb",
+  soundButton: "snd",
+  missRow: "ms",
+  missLabel: "jl",
+  missValue: "jn",
+  hud: "jd",
   parentFrame: "#frame iframe, iframe[src*='kanaderu']"
 } as const;

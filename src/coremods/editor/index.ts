@@ -42,7 +42,7 @@ function mount(api: KanaderuApi) {
     message = key;
     const hint = brush === 5 ? "plateHint" : brush === 4 ? "holdHint" : brush === 7 ? "eraseHint" : "instructions";
     ui.status.textContent = key ? t(key) : t("count",project().notes.length) + " · " + t(hint);
-    ui.status.style.color = key && ["invalid","storage","collision","range","empty"].includes(key) ? "#a22c18" : "";
+    api.ui.paintStatus(ui.status, !!key && ["invalid","storage","collision","range","empty"].includes(key));
   }
 
   function draw() {
@@ -74,7 +74,7 @@ function mount(api: KanaderuApi) {
       b.setAttribute("aria-pressed",String(brush === i+1));
     });
     ui.add.disabled = brush === 7;
-    for (const b of [ui.undo,ui.redo,ui.add,ui.copy]) b.style.opacity = b.disabled ? "0.42" : "1";
+    for (const b of [ui.undo,ui.redo,ui.add,ui.copy]) api.ui.setDimmed(b, b.disabled);
     const note = selectedNote();
     ui.inspector.hidden = !note;
     if (note) {

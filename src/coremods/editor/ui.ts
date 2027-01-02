@@ -7,7 +7,8 @@ export const types: Key[] = ["regular", "dome", "large", "hold", "plate", "gold"
 export function buildUi(api: KanaderuApi) {
   const ui = api.ui;
   const t = (key: Key, count?: number) => translate(api, key, count);
-  const { box, body, panel, actions } = ui.cloneDialog("chart-editor", t("editor"));
+  const parts = ui.cloneDialog("chart-editor", t("editor"));
+  const { box, body, panel, actions } = parts;
   const heading = panel.querySelector("p")!;
   const translations: Array<() => void> = [];
   function label(node: HTMLElement, key: Key) {
@@ -16,16 +17,13 @@ export function buildUi(api: KanaderuApi) {
     paint();
   }
   function row(parent: HTMLElement) {
-    const node = document.createElement("div");
-    node.className = "bt";
-    node.style.cssText = "display:flex;align-items:center;flex-wrap:wrap;gap:6px";
+    const node = ui.buttonRow();
     parent.append(node);
     return node;
   }
   function button(parent: HTMLElement, key: Key, id?: string) {
     const node = ui.cloneButton(t(key), id && "editor-" + id);
-    node.removeAttribute("data-t");
-    node.style.cssText = "flex:0 0 auto;min-height:34px;padding:5px 10px;font:inherit;font-weight:700;line-height:1.2";
+    ui.fitToolbarButton(node);
     parent.append(node);
     return node;
   }
@@ -34,14 +32,10 @@ export function buildUi(api: KanaderuApi) {
     label(node,key);
     return node;
   }
-  function field<T extends HTMLInputElement | HTMLSelectElement>(parent: HTMLElement, key: Key, control: T, width: number) {
-    const wrapper = document.createElement("label");
-    wrapper.style.cssText = "font-weight:700;font-size:12px;display:grid;gap:3px;flex:1 1 " + width + "px";
-    const caption = document.createElement("span");
+  function field<T extends HTMLElement>(parent: HTMLElement, key: Key, control: T, width: number) {
+    const wrapper = ui.labeledField(t(key), control, width);
+    const caption = wrapper.querySelector("span")!;
     label(caption, key);
-    control.id = "editor-" + key;
-    control.style.cssText = "font:inherit;font-size:14px;line-height:1.25;color:inherit;background:#faf9f6;padding:5px 7px;border:1px solid #aba69e;border-radius:4px;width:100%;min-height:33px;user-select:text;-webkit-user-select:text";
-    wrapper.append(caption,control);
     parent.append(wrapper);
     return control;
   }
@@ -53,7 +47,6 @@ export function buildUi(api: KanaderuApi) {
   function slider(parent: HTMLElement, key: Key, min: number, max: number, value: number) {
     const control = ui.rangeInput("editor-"+key,min,max,1,value);
     field(parent,key,control,88);
-    control.style.cssText = "width:100%;margin:0;accent-color:#151515;height:18px";
     return control;
   }
   function file(id: string, accept: string) {
@@ -62,14 +55,13 @@ export function buildUi(api: KanaderuApi) {
     return node;
   }
   box.style.zIndex = "15";
-  panel.style.cssText = "box-sizing:border-box;width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding:clamp(10px,2vw,22px);font-size:14px;touch-action:pan-y";
-  panel.tabIndex = -1;
+  ui.fitDialog(parts, "min(1100px, calc(100vw - 16px))");
   body.style.marginBottom = "8px";
   body.style.gap = "10px";
-  actions.style.cssText = "flex-wrap:wrap;align-items:center;gap:6px";
+  actions.style.flexWrap = "wrap";
   const header = row(body);
   header.append(heading);
-  heading.style.cssText = "font-size:22px;line-height:1.25;margin:0 auto 0 0";
+  heading.style.margin = "0 auto 0 0";
   label(heading,"editor");
   const songs = action(header,"library");
   const fresh = action(header,"new");
@@ -83,15 +75,17 @@ export function buildUi(api: KanaderuApi) {
   const audioFile = file("audio-file",".ogg,.wav,audio/*");
 
   const workspace = document.createElement("div");
-  workspace.style.cssText = "display:grid;gap:9px;grid-template-columns:minmax(0,1fr)";
+  workspace.style.display = "grid";
+  workspace.style.gap = "9px";
+  workspace.style.gridTemplateColumns = "minmax(0,1fr)";
   body.append(workspace);
   const meta = row(workspace);
   meta.style.alignItems = "end";
-  const title = field(meta,"song",document.createElement("input"),145);
-  const artist = field(meta,"artist",document.createElement("input"),115);
-  const stars = field(meta,"stars",document.createElement("select"),96);
+  const title = field(meta,"song",ui.textInput("editor-song"),145);
+  const artist = field(meta,"artist",ui.textInput("editor-artist"),115);
+  const stars = field(meta,"stars",ui.selectInput("editor-stars"),96);
   const bpm = numeric(meta,"bpm",10,1000,62);
-  const snap = field(meta,"grid",document.createElement("select"),92);
+  const snap = field(meta,"grid",ui.selectInput("editor-grid"),92);
   const more = action(meta,"settings");
   const settings = row(workspace);
   settings.hidden = true;
@@ -100,8 +94,11 @@ export function buildUi(api: KanaderuApi) {
   const volume = numeric(settings,"volume",0,100,82);
   const audioRow = row(workspace);
   const audio = action(audioRow,"audio");
-  const filename = document.createElement("span");
-  filename.style.cssText = "flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#625d55";
+  const filename = ui.mutedText();
+  filename.style.flex = "1";
+  filename.style.whiteSpace = "nowrap";
+  filename.style.overflow = "hidden";
+  filename.style.textOverflow = "ellipsis";
   audioRow.append(filename);
   const detach = action(audioRow,"detach");
   const undo = action(audioRow,"undo");
@@ -116,23 +113,29 @@ export function buildUi(api: KanaderuApi) {
   const canvas = document.createElement("canvas");
   canvas.id = "editor-board";
   canvas.tabIndex = 0;
-  canvas.style.cssText = "display:block;width:100%;height:clamp(210px,35dvh,420px);border-radius:7px;touch-action:none;cursor:crosshair";
+  canvas.style.display = "block";
+  canvas.style.width = "100%";
+  canvas.style.height = "clamp(210px,35dvh,420px)";
+  canvas.style.borderRadius = "7px";
+  canvas.style.touchAction = "none";
+  canvas.style.cursor = "crosshair";
   workspace.append(canvas);
   const transport = row(workspace);
   const play = button(transport,"play","play");
   play.classList.add("k");
-  const clock = document.createElement("output");
-  clock.style.cssText = "font-variant-numeric:tabular-nums;font-weight:700";
+  label(play,"play");
+  const clock = ui.valueText("editor-clock");
   transport.append(clock);
   const position = ui.rangeInput("editor-position",0,30,0.001,0);
-  position.style.cssText = "flex:1 1 145px;accent-color:#151515;min-width:90px";
+  position.style.flex = "1 1 145px";
+  position.style.minWidth = "90px";
   transport.append(position);
   const add = action(transport,"add");
   const zoom = slider(transport,"zoom",35,650,170);
   const camera = slider(transport,"camera",-18,18,7);
   const inspector = row(workspace);
   inspector.style.alignItems = "end";
-  const type = field(inspector,"type",document.createElement("select"),100);
+  const type = field(inspector,"type",ui.selectInput("editor-type"),100);
   const start = numeric(inspector,"start",0,86400,74);
   const release = numeric(inspector,"release",0,86400,74);
   const strikes = numeric(inspector,"strikes",2,64,68);
@@ -141,9 +144,9 @@ export function buildUi(api: KanaderuApi) {
   const duplicate = action(inspector,"duplicate");
   const remove = action(inspector,"delete");
 
-  const status = document.createElement("div");
+  const status = ui.statusText("editor-status");
   status.setAttribute("role","status");
-  status.style.cssText = "flex:1 1 250px;text-align:left;font-size:13px";
+  status.style.flex = "1 1 250px";
   actions.append(status);
   const here = action(actions,"testHere");
   const test = action(actions,"test");

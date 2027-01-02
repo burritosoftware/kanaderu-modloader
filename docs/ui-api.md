@@ -65,20 +65,31 @@ Use unique IDs across the whole page. `cloneDialog` appends a hidden dialog to t
 | `insertFooterButton(button, before?)` | Inserts before a direct footer child or defaults to the left edge with a 10px gap. Cloned footer buttons track the native Adjust rhythm font size across resizes. The [editor](../src/coremods/editor/index.ts) passes the element identified by `api.GAME_DOM.calibrationButton`. |
 | `insertPlaybackButton(button)` | Positions a cloned footer button above sound and pause. Set `hidden` and `disabled` together when unavailable, recheck eligibility on click and remove the button on unload. |
 | `cloneDialog(id, title)` | Returns `{ box, panel, body, actions }`. Add content to `body` and dialog buttons to `actions`. The heading ID is `id + "-title"`. |
+| `fitDialog(parts, width, scrollBody?)` | Widens a cloned dialog. Pass `scrollBody` to keep Close visible while the body scrolls. |
 | `openDialog(box)`, `closeDialog(box)` | Toggle `hidden`. Clicking the backdrop also closes the dialog. Opening a dialog does not pause gameplay. |
-| `cloneButton(label, id?)` | Clones a dialog action. Add a click listener and append it to a host. |
+| `cloneButton(label, id?)` | Clones a dialog action. Add a click listener and append it to a `.bt` row or `actions`. |
+| `buttonRow()` | Returns a wrapping `.bt` row that uses the native dialog button layout. |
+| `fitToolbarButton(button, tune?)` | Keeps a cloned dialog button from shrinking and uses a compact 34px toolbar size. Pass `tune` to override `minHeight`, `padding`, `fontSize`, `fontWeight`, `lineHeight`, or `flex`. Dialog Close actions should keep the native 50px button. |
 | `cloneSwitch(id, label, checked?)` | Returns a button, initially off by default. Supply your own click behavior. |
 | `setSwitch(button, checked)`, `switchChecked(button)` | Write the visual state and `aria-checked` together, or read the boolean. |
 | `statusText(id)` | Returns a paragraph with preserved line breaks. Use `textContent` for user data. |
+| `fieldLabel(id, text?)` | Returns a bold setting label. Pair it with a slider or number field through `aria-labelledby`. |
+| `mutedText(id?)` | Returns secondary dialog text in the native muted ink. |
+| `valueText(id)` | Returns a tabular numeric readout for times and percentages. |
+| `section(id, title)` | Returns `{ group, header, heading }` for a labeled settings group. |
+| `listRow()` | Returns a wrapping `.bt` row with a native divider, for library entries. |
+| `setDimmed(el, dimmed)`, `paintStatus(el, error)` | Dim unavailable controls, or mark status text as an error. |
 | `hiddenFileInput(id, accept)` | Returns a hidden single-file input. Open it with `input.click()` from a user click. |
 | `rangeInput(id, min, max, step, value)` | Returns a slider. Listen to `input` for a live preview or `change` for a committed value. |
 | `numberInput(id, min, max, value)` | Returns a numeric input with step 1. Check `valueAsNumber` and validity before accepting changes. |
+| `textInput(id)`, `selectInput(id)` | Return a text field or select that matches the number input chrome. |
+| `labeledField(caption, control, minWidth?)` | Wraps a control in a native-weight label. |
 | `badge(label, variant?)` | Returns a compact label in the yellow `"new"` or white `"endless"` style. Pass localized text such as `api.t("Custom")`. |
 | `cloneSongButton(id)` | Returns `{ button, title, by, mark }` from the first ordinary stock song row. Skips Shuffle (`.all`) and custom rows (`[data-custom-song]`). |
 | `setSongButton(parts, row)` | Supply `title`, `artist`, optional `color`, `badges` (an array of `{ label, variant? }`) and `mark: { label, stars? }`. Numeric stars show a rating, `null` shows ★? and omitting stars shows the action label. Pass localized labels for accessibility. |
 | `insertSongButton(button)` | Moves the supplied node to the beginning of the list. |
 
-Give sliders and number fields a visible associated label or an accessible name. A file input's `accept` is a picker hint. Validate content, handle read errors and reset `input.value = ""` so the same file can be selected twice. See the [JSON importer](custom-song-loaders.md) for an example.
+Give sliders, number, text, and select fields a visible associated label or an accessible name. A file input's `accept` is a picker hint. Validate content, handle read errors and reset `input.value = ""` so the same file can be selected twice. See the [JSON importer](custom-song-loaders.md) for an example. Use `cloneHudMeter(id)` and `syncHudMeter(parts)` when a HUD readout should follow the native miss counter.
 
 ## Song mode rows
 

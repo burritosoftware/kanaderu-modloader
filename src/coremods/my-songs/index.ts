@@ -49,16 +49,15 @@ function mount(api: KanaderuApi) {
   const foot = anchor?.parentElement;
   if (!anchor || !foot) return;
   const open = api.ui.cloneFooterButton(t("library"), "my-songs-open");
-  const { box, panel, body, actions } = api.ui.cloneDialog("my-songs", t("library"));
-  panel.style.cssText = "box-sizing:border-box;width:min(820px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:20px;touch-action:pan-y";
-  panel.tabIndex = -1;
+  const parts = api.ui.cloneDialog("my-songs", t("library"));
+  const { box, panel, body, actions } = parts;
+  api.ui.fitDialog(parts, "min(820px, calc(100vw - 16px))");
   actions.style.flexWrap = "wrap";
   const heading = panel.querySelector("p")!;
   const chartFile = api.ui.hiddenFileInput("my-songs-file",".kanaderu,.json,application/json");
   const audioFile = api.ui.hiddenFileInput("my-songs-audio-file",".ogg,.wav,audio/*");
-  const info = document.createElement("div");
+  const info = api.ui.statusText("my-songs-status");
   info.setAttribute("role","status");
-  info.style.cssText = "font-size:14px;margin-bottom:12px;overflow-wrap:anywhere";
   const records = document.createElement("div");
   body.append(info, records, chartFile, audioFile);
   let fromEditor = false, busy = false;
@@ -67,8 +66,7 @@ function mount(api: KanaderuApi) {
 
   function button(parent: HTMLElement, key: Key, click: () => void) {
     const b = api.ui.cloneButton(t(key));
-    b.removeAttribute("data-t");
-    b.style.cssText = "flex:0 0 auto;min-height:36px;padding:5px 12px;font-size:15px";
+    api.ui.fitToolbarButton(b);
     b.onclick = click;
     parent.append(b);
     return b;
@@ -92,18 +90,16 @@ function mount(api: KanaderuApi) {
   }
 
   function row(data: RecordData) {
-    const item = document.createElement("div");
-    item.className = "bt";
-    item.style.cssText = "display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:12px 0;border-top:1px solid #d2cec7;text-align:left";
+    const item = api.ui.listRow();
     const description = document.createElement("div");
-    description.style.cssText = "flex:1 1 190px;overflow-wrap:anywhere";
+    description.style.flex = "1 1 190px";
+    description.style.overflowWrap = "anywhere";
     const name = document.createElement("strong");
     name.textContent = data.project.song || t("untitled");
-    const detail = document.createElement("div");
+    const detail = api.ui.mutedText();
     const audio = data.audio?.name || (data.project.audioName ? t("missing") + " · " + data.project.audioName : t("silent"));
     const rating = data.project.stars ? "★ " + data.project.stars : "";
     detail.textContent = [data.project.artist, rating, t("count",data.project.notes.length),audio].filter(Boolean).join(" · ");
-    detail.style.cssText = "font-size:13px;color:#645e55";
     description.append(name,detail);
     item.append(description);
     records.append(item);
@@ -114,6 +110,7 @@ function mount(api: KanaderuApi) {
     open.textContent = heading.textContent = t("library");
     if (box.hidden) return;
     info.textContent = t(busy || loading ? "loading" : message ?? (unavailable ? "storage" : "libraryHint"));
+    api.ui.paintStatus(info, !!message || unavailable);
     actions.replaceChildren();
     records.replaceChildren();
     actions.inert = records.inert = busy;
