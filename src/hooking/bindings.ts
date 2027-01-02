@@ -19,8 +19,33 @@ import type {
   NailSpec,
   PauseState
 } from "./types.ts";
+import { LET_BINDINGS } from "./catalog.ts";
+import { readLive, writeLet } from "./live.ts";
 
 export { GAME_DOM } from "./dom.ts";
+export {
+  CONST_BINDINGS,
+  EXTRA_BINDINGS,
+  HOOK_NAMES,
+  LET_BINDINGS,
+  PAGE_BINDINGS,
+  REQUIRED_HOOKS
+} from "./catalog.ts";
+
+export function getBinding(name: string): unknown {
+  return readLive(name);
+}
+
+export function setBinding(name: string, value: unknown): boolean {
+  if (!(LET_BINDINGS as readonly string[]).includes(name)) return false;
+  return writeLet(name, value);
+}
+
+export function callBinding(name: string, ...args: unknown[]): unknown {
+  const fn = readLive(name);
+  if (typeof fn !== "function") return undefined;
+  return (fn as (...callArgs: unknown[]) => unknown)(...args);
+}
 
 export const SFX_KEYS = {
   nail: /^(t|k|g)\d*$/,

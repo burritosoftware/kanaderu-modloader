@@ -20,7 +20,7 @@ Do not edit the root `README.md`. If you spot a worthwhile change, suggest it to
 - `src/page/main.ts` — page entry that boots the modloader
 - `src/modloader/` — boot, dual register path, load/unload, enable flags, and the public `window.__kanaderu` API
 - `src/i18n/` — language detection and string tables. Follows Kanaderu `LANG` / `sbcg-lang`
-- `src/hooking/` — the only modules that name Kanaderu identifiers, plus the wrap/chain API mods use
+- `src/hooking/` — the only modules that name Kanaderu identifiers, plus the wrap/chain API mods use. [`catalog.ts`](src/hooking/catalog.ts) is the canonical binding list. [`live.ts`](src/hooking/live.ts) and [`globals.ts`](src/hooking/globals.ts) are generated from that catalog. Refresh all three with `npm run bindings`
 - `src/ui/` — Kanaderu UI library. Clone existing game nodes. Do not invent overlay chrome
 - `src/coremods/version/` — core version label: title-screen small `Modloader vx.x.x` and ` · Modloader vx.x.x` on `document.title` and `div.title`
 - `src/coremods/adofai/` — ADOFAI importer: chart parse/timeline/zip, IndexedDB persistence, import dialog, and the `adofai` service
@@ -181,14 +181,14 @@ Kanaderu is one inline classic script plus Three.js. The modloader injects anoth
 
 When the website changes, repair the hooking library first. Leave `src/coremods/adofai/` alone unless chart conversion or importer behavior itself is wrong. Leave `src/coremods/custom/` alone unless custom song-mode start or playback itself is wrong. Repair `src/ui/` if Kanaderu dialog, song-button, or switch markup changed.
 
-1. Fetch `https://sbcg.succi-brand.com/games/kanaderu/` and extract the largest inline script. The shell page `https://sbcg.succi-brand.com/kanaderu/` only hosts the iframe.
+1. Run `npm run bindings`. That fetches `https://sbcg.succi-brand.com/games/kanaderu/` from the game match in `src/meta.ts`, extracts the largest inline script, rebuilds [`src/hooking/catalog.ts`](src/hooking/catalog.ts), and regenerates the live accessors. The shell page `https://sbcg.succi-brand.com/kanaderu/` only hosts the iframe. Use `node scripts/generate-bindings.mjs --from-file <saved.html>` to refresh from a saved page.
 2. Confirm injection still works: no CSP that blocks inline script, same-origin iframe, `window.__k` present, and `typeof tick === "function"` in the game document.
-3. Diff the catalog below against the live script. For each name, record whether it is a `function` declaration, a `let`, or a `const`.
+3. Review the catalog diff printed by `npm run bindings`. For each changed name, record whether it is a `function` declaration, a `let`, or a `const`.
 4. Probe from the game page with bare identifiers, not `window.*`. `let` bindings such as `SONG`, `songH`, `mode`, `notes`, and `t0` are not `window` properties. `window.SONG` is the wrong lookup. Function declarations such as `tick` and `start` are assignable. `const latency` and `const beatOf` can be called, not replaced.
 5. Re-read every function the hooking library wraps. A signature or side-effect change matters even when the name stays the same. Song mode is the template: `songGo` sets `SONG` and calls `start(songH)`. While `SONG` is set, `plan`, `bpmOf`, `drum`, `endI`, `tick`, and `boardDone` follow the stock song. Custom charts keep `SONG` set for that song-mode path, then override playback hooks.
 6. Re-check DOM used by the UI library and controllers: `#sgl`, `#sgb`, `#sgs`, song button class `sg`, `#ask`, `#edl`, `#sgx`, `#calb`, `.foot`, body `data-m` and `song`, title heading `#ttl`, subtitle `#tts`, overlay `div.title`, parent iframe `#frame iframe, iframe[src*='kanaderu']`, parent language select `#lang`. Confirm the game still sets `self.LANG` from `?lang`, `sbcg-lang`, then `navigator.language`. Core mods re-apply their localized labels after `i18nDom()`.
 7. Re-measure clock assumptions if sync breaks: `now()` subtracts `latency()`, start lead is `LEAD` plus `LEADB` beats, `audioFresh()` recreates the AudioContext, and seek must set `t0 = ac.currentTime - ts - latency()`.
-8. Change `src/hooking/bindings.ts`, `src/hooking/dispatch.ts`, `src/hooking/dom.ts`, and `src/ui/` if those DOM ids changed. Rebuild with `npm run build`. That command must write both the minified and unminified userscripts.
+8. If `npm run bindings` changed the catalog, update typed helpers in `src/hooking/bindings.ts` and `src/hooking/types.ts` when a signature or side effect changed. Change `src/hooking/dom.ts` and `src/ui/` if those DOM ids changed. Rebuild with `npm run build`. That command must write both the minified and unminified userscripts.
 9. Run `npm test`, then browser-check Main mode with a chart loaded, a custom Song-mode start on Normal and Hard with no building visuals, a stock song, persistence across refresh, No Fail, Autoplay, the scrubber, and scroll speed only during the custom run, and manager toggles.
 10. Treat `window.__k.start` as the original unhooked start. Tests that need the mod must call the hooked global `start()`.
 
@@ -196,11 +196,9 @@ The default page bundle must stay an unminified classic IIFE. Module scope and r
 
 ### Binding catalog
 
-Hooked functions: `strikeAt`, `releaseAt`, `good`, `bad`, `shoot`, `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `songRk`, `rkNote`, `i18nDom`.
+The full live list is [`src/hooking/catalog.ts`](src/hooking/catalog.ts), written by `npm run bindings`. `HOOK_NAMES` is every Kanaderu `function` declaration and is hookable. `LET_BINDINGS` are readable and writable. `CONST_BINDINGS` are readable or callable. `PAGE_BINDINGS` is the union the build asserts against, plus `THREE` and `LANG`. Required boot hooks are `REQUIRED_HOOKS`. `scripts/build.mjs` imports `PAGE_BINDINGS` from the catalog and must not keep a second list.
 
-Mutated or read `let`s: `mode`, `cnt`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `streak`, `SONG`, `songH`, `songLast`, `fresh`, `lines`, `hams`, `busMus`, `cal`, `MED`.
-
-Read-only consts and helpers: `stopDrum`, `pic`, `gunOn`, `now`, `latency`, `bpmOf`, `beatOf`, `lineXof`, `freeRow`, `drive`, `pullOn`, `easy`, `poseHammer`, `heldOff`, `scBoard`, `picGo`, `picReset`, `setBack`, `placeSky`, `nsOf`, `rnd`, `dent`, `SPB`, `MD`, `BB`, `LASTP`, `TOP`, `THREE`, `nailG`, `NT`, `MN`, `MH`, `OLDN`, `OLD`, `FAT`, `dbg`, `LANG`. The HUD refresh is the page `ui` function. `window.__k` is the debug object. `self.LANG` is the live game language.
+The HUD refresh is the page `ui` function. `window.__k` is the debug object. `self.LANG` is the live game language.
 
 SFX keys: nail `t`/`k`/`g`, `tk`, `gu`, `pon`, `pf`, `gn`, `bl`, `cy`; hammer `dent`, `crack`, `bent`, `boom`, `wood`, `cb`; music bus `busMus`; calibration `cal`. Background includes the made-text chime. QOL stores independent 0–100% volumes for nail, hammer and background effects. Master mute disables the controls and preserves each switch and level.
 

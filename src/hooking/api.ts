@@ -6,6 +6,14 @@
  */
 
 export { GAME_DOM } from "./dom.ts";
+export {
+  CONST_BINDINGS,
+  EXTRA_BINDINGS,
+  HOOK_NAMES,
+  LET_BINDINGS,
+  PAGE_BINDINGS,
+  REQUIRED_HOOKS
+} from "./catalog.ts";
 export type {
   GameBoard,
   GameDebug,
@@ -24,6 +32,7 @@ export {
   calibrationActive,
   callAddRow,
   callAudioOn,
+  callBinding,
   callDent,
   callDrive,
   callGunOn,
@@ -54,6 +63,7 @@ export {
   gameReady,
   getAc,
   getBb,
+  getBinding,
   getBoards,
   getBusMus,
   getDebug,
@@ -89,6 +99,7 @@ export {
   readNsOf,
   readPlaceSky,
   readGameLang,
+  setBinding,
   setBoards,
   setClkA,
   setClkP,
@@ -112,15 +123,30 @@ export { current, hook, original, unhookOwner } from "./dispatch.ts";
 export type { HookFns, HookHandler, HookName } from "./dispatch.ts";
 
 import * as bindings from "./bindings.ts";
+import {
+  CONST_BINDINGS,
+  EXTRA_BINDINGS,
+  HOOK_NAMES,
+  LET_BINDINGS,
+  PAGE_BINDINGS,
+  REQUIRED_HOOKS
+} from "./catalog.ts";
 import { GAME_DOM } from "./dom.ts";
 import { current, hook, original, unhookOwner } from "./dispatch.ts";
 
 export const hookApi = {
   GAME_DOM,
+  HOOK_NAMES,
+  LET_BINDINGS,
+  CONST_BINDINGS,
+  EXTRA_BINDINGS,
+  PAGE_BINDINGS,
+  REQUIRED_HOOKS,
   SFX_KEYS: bindings.SFX_KEYS,
   calibrationActive: bindings.calibrationActive,
   callAddRow: bindings.callAddRow,
   callAudioOn: bindings.callAudioOn,
+  callBinding: bindings.callBinding,
   callDent: bindings.callDent,
   callDrive: bindings.callDrive,
   callGunOn: bindings.callGunOn,
@@ -151,6 +177,7 @@ export const hookApi = {
   gameReady: bindings.gameReady,
   getAc: bindings.getAc,
   getBb: bindings.getBb,
+  getBinding: bindings.getBinding,
   getBoards: bindings.getBoards,
   getBusMus: bindings.getBusMus,
   getDebug: bindings.getDebug,
@@ -188,6 +215,7 @@ export const hookApi = {
   readNsOf: bindings.readNsOf,
   readPlaceSky: bindings.readPlaceSky,
   readGameLang: bindings.readGameLang,
+  setBinding: bindings.setBinding,
   setBoards: bindings.setBoards,
   setClkA: bindings.setClkA,
   setClkP: bindings.setClkP,

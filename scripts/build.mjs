@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { PAGE_BINDINGS } from "../src/hooking/catalog.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const collected = spawnSync(process.execPath, [path.join(root, "scripts/collect-mods.mjs")], {
@@ -10,24 +11,12 @@ const collected = spawnSync(process.execPath, [path.join(root, "scripts/collect-
   stdio: "inherit"
 });
 if (collected.status !== 0) process.exit(collected.status ?? 1);
+const generated = spawnSync(process.execPath, [path.join(root, "scripts/generate-bindings.mjs")], {
+  cwd: root,
+  stdio: "inherit"
+});
+if (generated.status !== 0) process.exit(generated.status ?? 1);
 const metaSrc = readFileSync(path.join(root, "src/meta.ts"), "utf8");
-
-const PAGE_BINDINGS = [
-  "tick",
-  "start",
-  "good",
-  "bad",
-  "shoot",
-  "SONG",
-  "songH",
-  "fresh",
-  "songLast",
-  "plan",
-  "chart",
-  "mode",
-  "notes",
-  "t0"
-];
 
 function metaField(name) {
   const match = metaSrc.match(new RegExp(name + ":\\s*\"([^\"]+)\""));
@@ -68,8 +57,13 @@ function userscriptHeader(minify) {
   ].join("\n");
 }
 
+function bindingPattern(name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(?<![\\w$])" + escaped + "(?![\\w$])");
+}
+
 function assertPageBindings(pageSource) {
-  const missing = PAGE_BINDINGS.filter((name) => !new RegExp("\\b" + name + "\\b").test(pageSource));
+  const missing = PAGE_BINDINGS.filter((name) => !bindingPattern(name).test(pageSource));
   if (missing.length) {
     throw new Error("Page bundle lost required Kanaderu binding names: " + missing.join(", "));
   }

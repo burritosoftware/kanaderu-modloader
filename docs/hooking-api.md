@@ -1,10 +1,10 @@
 # Hooking API
 
-[Guide index](README.md) · [Dispatcher and signatures](../src/hooking/dispatch.ts) · [Public helpers](../src/hooking/api.ts) · [Game types](../src/hooking/types.ts)
+[Guide index](README.md) · [Binding catalog](../src/hooking/catalog.ts) · [Dispatcher and signatures](../src/hooking/dispatch.ts) · [Public helpers](../src/hooking/api.ts) · [Game types](../src/hooking/types.ts)
 
 ## Wrap a call
 
-Install hooks in `load(api)`. The dispatcher wraps each supported game function once. A handler receives `next` and the current arguments. Forward all arguments explicitly and return the result. Calling `next()` without arguments forwards zero arguments.
+Install hooks in `load(api)`. The dispatcher wraps every Kanaderu `function` declaration listed in [`HOOK_NAMES`](../src/hooking/catalog.ts). A handler receives `next` and the current arguments. Forward all arguments explicitly and return the result. Calling `next()` without arguments forwards zero arguments.
 
 ~~~ts
 import type { KanaderuMod } from "../../src/modloader/types.ts";
@@ -32,7 +32,7 @@ Keep handlers synchronous. The dispatcher propagates exceptions to its caller. C
 
 ## Hook reference
 
-Arguments below exclude `next`. A question mark indicates an optional argument. Preserve unknown return values. See `HookFns` for exact TypeScript definitions.
+`api.HOOK_NAMES` is the full hook list. Arguments below exclude `next`. A question mark indicates an optional argument. Preserve unknown return values. See `HookFns` for the typed signatures of the hooks with special contracts. Other game functions use `(...args) => result`.
 
 | Hook | Arguments | Purpose or result |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Arguments below exclude `next`. A question mark indicates an optional argument. 
 | `rkNote` | `on` | Show or dismiss the ranking prompt |
 | `i18nDom` | none | Refresh translated DOM |
 
-The last four hooks, the two hammer input hooks, and `good`, `bad`, and `shoot` depend on optional game functions. Guard with `api.original(name)`. Registering a handler for a missing optional function succeeds but it will never fire. An unknown hook name throws.
+Required hooks are `api.REQUIRED_HOOKS`. Every other name in `api.HOOK_NAMES` is optional. Guard optional hooks with `api.original(name)`. Registering a handler for a missing optional function succeeds but it will never fire. An unknown hook name throws.
 
 QOL's **Skip intro** and **Skip outro** switches enable manual footer actions for custom tracks only. Regular songs, Shuffle and Main mode never enable either action. Both default to on. Intro skips only the negative countdown. Outro waits for the final judgment and calls the hooked `songEnd`, leaving official rankings and custom score suppression in their normal paths. See [the skip controller](../src/coremods/qol/skip.ts).
 
@@ -82,6 +82,6 @@ QOL 2.0 exposes `api.use("qol")?.setSfxVolume("hammer", 60)` for effects. Channe
 
 For type 5 rows, `r` identifies the plate, `i` indexes a strike from zero and `e` gives the ending board offset, ending half-beat and strike count. The game groups the strikes in `note.run.L`. The bundled Autoplay uses `api.callGunOn(note, hammer)` once per plate. Type 6 uses the regular tap path. Importers should publish [chart notes](custom-song-loaders.md) and let the loader produce these rows.
 
-Use `api.getMode()`, `api.getSong()`, `api.getSongH()`, `api.readNow()`, `api.getAc()` and `api.readLatency()` for live values. `ts` is an absolute time in seconds while `dt` is a delta. `getNotes()`, `getBoards()` and `getHams()` return live structures. Copy the values you want to retain before forwarding a call that may rebuild them. The game may replace its audio context during a run.
+Use `api.getMode()`, `api.getSong()`, `api.getSongH()`, `api.readNow()`, `api.getAc()` and `api.readLatency()` for the common live values. `api.getBinding(name)` reads any name in `api.PAGE_BINDINGS`. `api.setBinding(name, value)` writes a `let` from `api.LET_BINDINGS`. `api.callBinding(name, ...args)` calls a live function or const helper. `ts` is an absolute time in seconds while `dt` is a delta. `getNotes()`, `getBoards()` and `getHams()` return live structures. Copy the values you want to retain before forwarding a call that may rebuild them. The game may replace its audio context during a run.
 
-Several page bindings are classic-script lexical variables. Reading `window.SONG` or assigning `window.tick` can miss them or break other mods. Use the helpers in [bindings.ts](../src/hooking/bindings.ts). If a game update requires another hook, add typed readers and replacements there, extend `HOOK_NAMES`, `HookFns`, the handler table, installation and live lookup in the dispatcher, then typecheck and rebuild both userscripts. Test passthrough with the mod enabled, disabled and enabled again.
+Several page bindings are classic-script lexical variables. Reading `window.SONG` or assigning `window.tick` can miss them or break other mods. Use the helpers in [bindings.ts](../src/hooking/bindings.ts). The canonical name lists live in [catalog.ts](../src/hooking/catalog.ts). After a Kanaderu update, run `npm run bindings`, then typecheck and rebuild both userscripts. Test passthrough with the mod enabled, disabled and enabled again.
