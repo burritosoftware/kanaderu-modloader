@@ -62,7 +62,7 @@ function bindService(api: KanaderuApi): void {
 export const qolMod: KanaderuMod = {
   id: "qol",
   name: "QOL",
-  version: "2.0.2",
+  version: "2.0.3",
   load(api) {
     apiRef = api;
     const settings = loadQolSettings();

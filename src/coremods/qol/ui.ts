@@ -68,11 +68,11 @@ export function updateScrubber(service: CustomService | null, ts?: number): void
 
 export function updateScrollControls(service: CustomService | null): void {
   if (!scroll || !scrollPct) return;
-  const enabled = !!(service && service.isCustomTrack());
+  const enabled = !!service;
   scroll.disabled = !enabled;
   scrollPct.disabled = !enabled;
   if (document.activeElement === scroll || document.activeElement === scrollPct) return;
-  const pct = service ? service.scrollPct() : 100;
+  const pct = service ? service.scrollPct() : qolSettings().scrollPct;
   const slider = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, pct)));
   if (scroll.value !== slider) scroll.value = slider;
   if (scrollPct.value !== String(pct)) scrollPct.value = String(pct);
@@ -250,13 +250,13 @@ export function mountQolUi(
   scroll.setAttribute("aria-labelledby", scrollTitle.id);
   scrollPct.setAttribute("aria-labelledby", scrollTitle.id);
   scroll.addEventListener("input", () => {
-    if (!scroll || scroll.disabled || !serviceRef?.isCustomTrack()) return;
+    if (!scroll || scroll.disabled || !serviceRef) return;
     const next = serviceRef.setScrollPct(scroll.value);
     if (scrollPct) scrollPct.value = String(next);
     saveQolSettings({ scrollPct: next });
   });
   scrollPct.addEventListener("change", () => {
-    if (!scrollPct || scrollPct.disabled || !serviceRef?.isCustomTrack()) return;
+    if (!scrollPct || scrollPct.disabled || !serviceRef) return;
     const next = serviceRef.setScrollPct(scrollPct.value);
     if (scroll) scroll.value = String(Math.max(SCROLL_SLIDER_MIN, Math.min(SCROLL_SLIDER_MAX, next)));
     scrollPct.value = String(next);
