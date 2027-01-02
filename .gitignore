@@ -160,4 +160,5 @@ vite.config.ts.timestamp-*
 charts/
 mods/
 src/modloader/external-mods.ts
+src/hooking/drift-report.json
 .DS_Store

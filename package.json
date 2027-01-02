@@ -9,7 +9,7 @@
     "build": "node scripts/build.mjs",
     "build:min": "node scripts/build.mjs",
     "typecheck": "node scripts/collect-mods.mjs && node scripts/generate-bindings.mjs && tsc --noEmit",
-    "test": "node scripts/generate-bindings.mjs && node test/timeline.test.mjs && node test/i18n.test.mjs && node test/custom.test.mjs && node test/autoplay.test.mjs && node test/editor.test.mjs && node test/my-songs.test.mjs && node test/hooking.test.mjs"
+    "test": "node scripts/generate-bindings.mjs && node test/timeline.test.mjs && node test/i18n.test.mjs && node test/custom.test.mjs && node test/autoplay.test.mjs && node test/editor.test.mjs && node test/my-songs.test.mjs && node test/hooking.test.mjs && node test/bindings-drift.test.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

@@ -1,0 +1,2896 @@
+{
+  "source": "https://sbcg.succi-brand.com/games/kanaderu/",
+  "signatures": {
+    "JA": {
+      "kind": "const",
+      "params": []
+    },
+    "tr": {
+      "kind": "const",
+      "params": [
+        "s"
+      ]
+    },
+    "madeT": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "levT": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "lapT": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "runT": {
+      "kind": "const",
+      "params": [
+        "n",
+        "s"
+      ]
+    },
+    "fitT": {
+      "kind": "const",
+      "params": [
+        "e",
+        "mx",
+        "av",
+        "pad"
+      ]
+    },
+    "i18nDom": {
+      "kind": "function",
+      "params": []
+    },
+    "$": {
+      "kind": "const",
+      "params": [
+        "i"
+      ]
+    },
+    "clamp": {
+      "kind": "const",
+      "params": [
+        "v",
+        "a",
+        "b"
+      ]
+    },
+    "mix": {
+      "kind": "const",
+      "params": [
+        "a",
+        "b",
+        "t"
+      ]
+    },
+    "sm": {
+      "kind": "const",
+      "params": [
+        "a",
+        "b",
+        "x"
+      ]
+    },
+    "rnd": {
+      "kind": "const",
+      "params": []
+    },
+    "V": {
+      "kind": "const",
+      "params": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    "setSun": {
+      "kind": "function",
+      "params": [
+        "c",
+        "r"
+      ]
+    },
+    "shadeBy": {
+      "kind": "function",
+      "params": [
+        "s",
+        "r",
+        "cap"
+      ]
+    },
+    "byHammer": {
+      "kind": "const",
+      "params": [
+        "m",
+        "cap"
+      ]
+    },
+    "loadT": {
+      "kind": "const",
+      "params": [
+        "f",
+        "enc"
+      ]
+    },
+    "woodShader": {
+      "kind": "function",
+      "params": [
+        "m",
+        "mk",
+        "len"
+      ]
+    },
+    "mkWood": {
+      "kind": "const",
+      "params": [
+        "mk",
+        "c",
+        "len"
+      ]
+    },
+    "plankGeo": {
+      "kind": "function",
+      "params": [
+        "l",
+        "w",
+        "t",
+        "taper"
+      ]
+    },
+    "halfGeo": {
+      "kind": "function",
+      "params": [
+        "q",
+        "l",
+        "t",
+        "J",
+        "side"
+      ]
+    },
+    "touch": {
+      "kind": "const",
+      "params": [
+        "M",
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ]
+    },
+    "wipe": {
+      "kind": "const",
+      "params": [
+        "M"
+      ]
+    },
+    "newMarks": {
+      "kind": "function",
+      "params": [
+        "len"
+      ]
+    },
+    "flushMarks": {
+      "kind": "function",
+      "params": []
+    },
+    "mkXY": {
+      "kind": "const",
+      "params": [
+        "M",
+        "x",
+        "z"
+      ]
+    },
+    "ramp": {
+      "kind": "const",
+      "params": [
+        "S",
+        "t"
+      ]
+    },
+    "put": {
+      "kind": "const",
+      "params": [
+        "a",
+        "o",
+        "r",
+        "g",
+        "b",
+        "k"
+      ]
+    },
+    "dent": {
+      "kind": "function",
+      "params": [
+        "M",
+        "x",
+        "z",
+        "r",
+        "deep"
+      ]
+    },
+    "crack": {
+      "kind": "function",
+      "params": [
+        "M",
+        "x",
+        "z",
+        "len",
+        "w"
+      ]
+    },
+    "headTex": {
+      "kind": "function",
+      "params": []
+    },
+    "scratchTex": {
+      "kind": "function",
+      "params": []
+    },
+    "metal": {
+      "kind": "const",
+      "params": [
+        "c",
+        "r",
+        "x"
+      ]
+    },
+    "nailGeos": {
+      "kind": "function",
+      "params": [
+        "k"
+      ]
+    },
+    "bendGeo": {
+      "kind": "function",
+      "params": [
+        "g",
+        "surf",
+        "len",
+        "ang",
+        "dx",
+        "dz"
+      ]
+    },
+    "steel": {
+      "kind": "const",
+      "params": [
+        "c",
+        "r",
+        "n"
+      ]
+    },
+    "mkHammer": {
+      "kind": "function",
+      "params": []
+    },
+    "plateGeo": {
+      "kind": "function",
+      "params": [
+        "x0",
+        "x1"
+      ]
+    },
+    "wordDraw": {
+      "kind": "function",
+      "params": [
+        "q"
+      ]
+    },
+    "wordOf": {
+      "kind": "function",
+      "params": [
+        "s"
+      ]
+    },
+    "wordsNew": {
+      "kind": "function",
+      "params": []
+    },
+    "wordGeo": {
+      "kind": "function",
+      "params": [
+        "x",
+        "z",
+        "a",
+        "b"
+      ]
+    },
+    "word": {
+      "kind": "function",
+      "params": [
+        "b",
+        "l",
+        "x",
+        "s",
+        "z?"
+      ]
+    },
+    "exSnap": {
+      "kind": "function",
+      "params": [
+        "b",
+        "l",
+        "X",
+        "H"
+      ]
+    },
+    "wordP": {
+      "kind": "const",
+      "params": [
+        "z"
+      ]
+    },
+    "wordN": {
+      "kind": "const",
+      "params": [
+        "z"
+      ]
+    },
+    "wordGap": {
+      "kind": "function",
+      "params": [
+        "i",
+        "k"
+      ]
+    },
+    "wordNail": {
+      "kind": "function",
+      "params": [
+        "b",
+        "i",
+        "k",
+        "l",
+        "x"
+      ]
+    },
+    "relOf": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "fillOf": {
+      "kind": "const",
+      "params": [
+        "n",
+        "ts"
+      ]
+    },
+    "fillStep": {
+      "kind": "function",
+      "params": [
+        "ts"
+      ]
+    },
+    "mkGround": {
+      "kind": "function",
+      "params": []
+    },
+    "strike": {
+      "kind": "function",
+      "params": [
+        "sr",
+        "o"
+      ]
+    },
+    "hitSpecs": {
+      "kind": "function",
+      "params": [
+        "root"
+      ]
+    },
+    "pcmOf": {
+      "kind": "const",
+      "params": [
+        "k",
+        "S"
+      ]
+    },
+    "pcmWarm": {
+      "kind": "function",
+      "params": []
+    },
+    "loud": {
+      "kind": "function",
+      "params": [
+        "on"
+      ]
+    },
+    "audioOn": {
+      "kind": "function",
+      "params": []
+    },
+    "audioDrop": {
+      "kind": "function",
+      "params": []
+    },
+    "audioFresh": {
+      "kind": "function",
+      "params": []
+    },
+    "setRoot": {
+      "kind": "function",
+      "params": [
+        "r"
+      ]
+    },
+    "hit": {
+      "kind": "function",
+      "params": [
+        "k",
+        "vol",
+        "rate",
+        "when",
+        "bus"
+      ]
+    },
+    "bundleMat": {
+      "kind": "const",
+      "params": []
+    },
+    "_box": {
+      "kind": "const",
+      "params": []
+    },
+    "_cy": {
+      "kind": "const",
+      "params": [
+        "k",
+        "n"
+      ]
+    },
+    "_sp": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "_pr": {
+      "kind": "const",
+      "params": []
+    },
+    "signTex": {
+      "kind": "function",
+      "params": [
+        "t",
+        "o"
+      ]
+    },
+    "polyMask": {
+      "kind": "const",
+      "params": [
+        "polys",
+        "N",
+        "f"
+      ]
+    },
+    "vnoise": {
+      "kind": "function",
+      "params": [
+        "sd"
+      ]
+    },
+    "relief": {
+      "kind": "function",
+      "params": [
+        "R",
+        "hf",
+        "o"
+      ]
+    },
+    "D0": {
+      "kind": "const",
+      "params": [
+        "a"
+      ]
+    },
+    "tint": {
+      "kind": "const",
+      "params": [
+        "c"
+      ]
+    },
+    "buildStage": {
+      "kind": "function",
+      "params": [
+        "id",
+        "at",
+        "v"
+      ]
+    },
+    "solid": {
+      "kind": "function",
+      "params": [
+        "g",
+        "v"
+      ]
+    },
+    "tint2": {
+      "kind": "const",
+      "params": [
+        "c"
+      ]
+    },
+    "puffT": {
+      "kind": "function",
+      "params": []
+    },
+    "leafG": {
+      "kind": "function",
+      "params": []
+    },
+    "leafM": {
+      "kind": "const",
+      "params": []
+    },
+    "limbs": {
+      "kind": "function",
+      "params": [
+        "a",
+        "segs",
+        "c"
+      ]
+    },
+    "leaves": {
+      "kind": "function",
+      "params": [
+        "a",
+        "L"
+      ]
+    },
+    "arbor": {
+      "kind": "function",
+      "params": [
+        "a",
+        "v"
+      ]
+    },
+    "carB": {
+      "kind": "function",
+      "params": [
+        "b"
+      ]
+    },
+    "pictSet": {
+      "kind": "function",
+      "params": [
+        "U",
+        "s"
+      ]
+    },
+    "pictMat": {
+      "kind": "function",
+      "params": [
+        "flat"
+      ]
+    },
+    "pictStand": {
+      "kind": "function",
+      "params": [
+        "s",
+        "H",
+        "rim",
+        "white"
+      ]
+    },
+    "H_": {
+      "kind": "const",
+      "params": []
+    },
+    "tray": {
+      "kind": "function",
+      "params": [
+        "a",
+        "r",
+        "c"
+      ]
+    },
+    "room": {
+      "kind": "function",
+      "params": [
+        "a",
+        "wc"
+      ]
+    },
+    "winAt": {
+      "kind": "const",
+      "params": [
+        "b",
+        "x",
+        "y",
+        "z",
+        "w",
+        "h",
+        "ry"
+      ]
+    },
+    "skyDawn": {
+      "kind": "function",
+      "params": [
+        "G"
+      ]
+    },
+    "skyAll": {
+      "kind": "function",
+      "params": [
+        "G",
+        "cols",
+        "o0",
+        "dawn"
+      ]
+    },
+    "ball": {
+      "kind": "function",
+      "params": [
+        "a",
+        "R",
+        "f"
+      ]
+    },
+    "craters": {
+      "kind": "function",
+      "params": [
+        "n",
+        "lo",
+        "hi",
+        "pw"
+      ]
+    },
+    "dig": {
+      "kind": "function",
+      "params": [
+        "cr",
+        "v"
+      ]
+    },
+    "swarm": {
+      "kind": "function",
+      "params": [
+        "a",
+        "n",
+        "f",
+        "em"
+      ]
+    },
+    "glow": {
+      "kind": "function",
+      "params": [
+        "a",
+        "k",
+        "c",
+        "o",
+        "z"
+      ]
+    },
+    "landH": {
+      "kind": "function",
+      "params": [
+        "M",
+        "S",
+        "R",
+        "N",
+        "top",
+        "ridge"
+      ]
+    },
+    "cityOf": {
+      "kind": "function",
+      "params": [
+        "a",
+        "o"
+      ]
+    },
+    "teLand": {
+      "kind": "function",
+      "params": []
+    },
+    "teMaterial": {
+      "kind": "function",
+      "params": []
+    },
+    "teH": {
+      "kind": "const",
+      "params": [
+        "M",
+        "lo",
+        "la"
+      ]
+    },
+    "teGeo": {
+      "kind": "function",
+      "params": []
+    },
+    "tinyEarth": {
+      "kind": "function",
+      "params": []
+    },
+    "tinyClouds": {
+      "kind": "function",
+      "params": [
+        "a",
+        "w",
+        "roll"
+      ]
+    },
+    "lookQ": {
+      "kind": "const",
+      "params": [
+        "az",
+        "el"
+      ]
+    },
+    "earthTurn": {
+      "kind": "function",
+      "params": [
+        "k"
+      ]
+    },
+    "boardsRound": {
+      "kind": "function",
+      "params": [
+        "b",
+        "r",
+        "t",
+        "n",
+        "y",
+        "cs",
+        "x",
+        "z"
+      ]
+    },
+    "staves": {
+      "kind": "function",
+      "params": [
+        "n",
+        "h",
+        "f",
+        "cs",
+        "smooth"
+      ]
+    },
+    "carve": {
+      "kind": "function",
+      "params": [
+        "d",
+        "B",
+        "h",
+        "col"
+      ]
+    },
+    "smin": {
+      "kind": "const",
+      "params": [
+        "a",
+        "b",
+        "k"
+      ]
+    },
+    "cap": {
+      "kind": "const",
+      "params": [
+        "x",
+        "y",
+        "z",
+        "a",
+        "b",
+        "r0",
+        "r1"
+      ]
+    },
+    "ell": {
+      "kind": "const",
+      "params": [
+        "x",
+        "y",
+        "z",
+        "c",
+        "r"
+      ]
+    },
+    "lin": {
+      "kind": "const",
+      "params": [
+        "c"
+      ]
+    },
+    "cloth": {
+      "kind": "const",
+      "params": [
+        "c"
+      ]
+    },
+    "glaze": {
+      "kind": "const",
+      "params": [
+        "c"
+      ]
+    },
+    "lathe": {
+      "kind": "const",
+      "params": [
+        "P",
+        "m",
+        "n"
+      ]
+    },
+    "mikan": {
+      "kind": "function",
+      "params": [
+        "a",
+        "p",
+        "r"
+      ]
+    },
+    "sub": {
+      "kind": "const",
+      "params": [
+        "a",
+        "s",
+        "x",
+        "z",
+        "cx",
+        "cz",
+        "f",
+        "y"
+      ]
+    },
+    "roomShell": {
+      "kind": "function",
+      "params": [
+        "a",
+        "x0",
+        "x1",
+        "z0",
+        "z1",
+        "h",
+        "wc",
+        "o"
+      ]
+    },
+    "pictoTex": {
+      "kind": "function",
+      "params": []
+    },
+    "act": {
+      "kind": "function",
+      "params": [
+        "L",
+        "t"
+      ]
+    },
+    "picInit": {
+      "kind": "function",
+      "params": []
+    },
+    "picReset": {
+      "kind": "function",
+      "params": [
+        "n"
+      ]
+    },
+    "picGo": {
+      "kind": "function",
+      "params": [
+        "n",
+        "dur",
+        "p"
+      ]
+    },
+    "picBox": {
+      "kind": "function",
+      "params": []
+    },
+    "folk": {
+      "kind": "function",
+      "params": [
+        "i",
+        "j",
+        "x",
+        "y",
+        "S0",
+        "vis",
+        "ro",
+        "na"
+      ]
+    },
+    "picStep": {
+      "kind": "function",
+      "params": [
+        "dt",
+        "show",
+        "beat"
+      ]
+    },
+    "picFolk": {
+      "kind": "function",
+      "params": [
+        "dt",
+        "i",
+        "x",
+        "y",
+        "S0",
+        "vis",
+        "beat"
+      ]
+    },
+    "SI": {
+      "kind": "const",
+      "params": [
+        "id"
+      ]
+    },
+    "VN": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "THT": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "ringP": {
+      "kind": "const",
+      "params": [
+        "deg",
+        "d"
+      ]
+    },
+    "viewInit": {
+      "kind": "function",
+      "params": []
+    },
+    "TGROW": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "outBack": {
+      "kind": "const",
+      "params": [
+        "k"
+      ]
+    },
+    "io": {
+      "kind": "const",
+      "params": [
+        "k"
+      ]
+    },
+    "roAt": {
+      "kind": "const",
+      "params": [
+        "d"
+      ]
+    },
+    "placeInit": {
+      "kind": "function",
+      "params": []
+    },
+    "since": {
+      "kind": "const",
+      "params": [
+        "q"
+      ]
+    },
+    "k14": {
+      "kind": "const",
+      "params": [
+        "i",
+        "y"
+      ]
+    },
+    "placeSky": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "placeReset": {
+      "kind": "function",
+      "params": [
+        "n"
+      ]
+    },
+    "placeBack": {
+      "kind": "function",
+      "params": []
+    },
+    "placeGo": {
+      "kind": "function",
+      "params": [
+        "n"
+      ]
+    },
+    "placeHide": {
+      "kind": "function",
+      "params": []
+    },
+    "placeBox": {
+      "kind": "function",
+      "params": []
+    },
+    "camTo": {
+      "kind": "const",
+      "params": [
+        "a",
+        "b",
+        "e"
+      ]
+    },
+    "flipTo": {
+      "kind": "function",
+      "params": [
+        "i",
+        "m",
+        "t",
+        "z",
+        "ox",
+        "oy",
+        "X",
+        "Y"
+      ]
+    },
+    "doorAt": {
+      "kind": "const",
+      "params": [
+        "n",
+        "t"
+      ]
+    },
+    "hingeTo": {
+      "kind": "function",
+      "params": [
+        "i",
+        "m",
+        "z",
+        "ox",
+        "oy",
+        "X",
+        "Y",
+        "w",
+        "h"
+      ]
+    },
+    "carAt": {
+      "kind": "function",
+      "params": [
+        "n",
+        "t"
+      ]
+    },
+    "placeStep": {
+      "kind": "function",
+      "params": [
+        "db",
+        "vis"
+      ]
+    },
+    "nightLine": {
+      "kind": "function",
+      "params": []
+    },
+    "flyDraw": {
+      "kind": "function",
+      "params": [
+        "dt",
+        "k",
+        "al"
+      ]
+    },
+    "BODY": {
+      "kind": "const",
+      "params": [
+        "w"
+      ]
+    },
+    "sn": {
+      "kind": "const",
+      "params": [
+        "t",
+        "o"
+      ]
+    },
+    "pv": {
+      "kind": "const",
+      "params": [
+        "o"
+      ]
+    },
+    "bones": {
+      "kind": "function",
+      "params": [
+        "w",
+        "P",
+        "sy",
+        "prop",
+        "t",
+        "out"
+      ]
+    },
+    "dogBones": {
+      "kind": "function",
+      "params": [
+        "pose",
+        "t",
+        "out",
+        "ph"
+      ]
+    },
+    "F": {
+      "kind": "const",
+      "params": [
+        "w",
+        "x",
+        "z",
+        "y"
+      ]
+    },
+    "folkInit": {
+      "kind": "function",
+      "params": []
+    },
+    "folkHide": {
+      "kind": "function",
+      "params": []
+    },
+    "angMix": {
+      "kind": "const",
+      "params": [
+        "a",
+        "b",
+        "k"
+      ]
+    },
+    "actAt": {
+      "kind": "function",
+      "params": [
+        "A",
+        "t"
+      ]
+    },
+    "hatOn": {
+      "kind": "const",
+      "params": [
+        "n",
+        "A",
+        "Q"
+      ]
+    },
+    "putFig": {
+      "kind": "function",
+      "params": [
+        "m",
+        "w",
+        "o",
+        "seat",
+        "t",
+        "px",
+        "py",
+        "hz",
+        "rot",
+        "flat",
+        "al",
+        "helm"
+      ]
+    },
+    "endFolk": {
+      "kind": "function",
+      "params": [
+        "x",
+        "o",
+        "z"
+      ]
+    },
+    "joinOf": {
+      "kind": "const",
+      "params": [
+        "n",
+        "w",
+        "x",
+        "zz"
+      ]
+    },
+    "folkDraw": {
+      "kind": "function",
+      "params": [
+        "n",
+        "t",
+        "vis",
+        "na",
+        "ox",
+        "oy",
+        "z",
+        "X",
+        "Y",
+        "B"
+      ]
+    },
+    "depthOf": {
+      "kind": "function",
+      "params": [
+        "x",
+        "z",
+        "px",
+        "py",
+        "h",
+        "n",
+        "A"
+      ]
+    },
+    "offBy": {
+      "kind": "const",
+      "params": [
+        "d"
+      ]
+    },
+    "easy": {
+      "kind": "const",
+      "params": [
+        "i"
+      ]
+    },
+    "picN": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "lapOf": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "endI": {
+      "kind": "const",
+      "params": []
+    },
+    "endOf": {
+      "kind": "const",
+      "params": []
+    },
+    "EX": {
+      "kind": "const",
+      "params": [
+        "s"
+      ]
+    },
+    "hintShow": {
+      "kind": "function",
+      "params": []
+    },
+    "restNow": {
+      "kind": "const",
+      "params": []
+    },
+    "rkNote": {
+      "kind": "function",
+      "params": [
+        "on"
+      ]
+    },
+    "modeBtn": {
+      "kind": "function",
+      "params": []
+    },
+    "nsOf": {
+      "kind": "const",
+      "params": [
+        "i"
+      ]
+    },
+    "save": {
+      "kind": "const",
+      "params": []
+    },
+    "lvNow": {
+      "kind": "const",
+      "params": []
+    },
+    "lvSet": {
+      "kind": "const",
+      "params": [
+        "v"
+      ]
+    },
+    "hardOpen": {
+      "kind": "const",
+      "params": []
+    },
+    "bpmOf": {
+      "kind": "const",
+      "params": [
+        "i"
+      ]
+    },
+    "levOf": {
+      "kind": "const",
+      "params": [
+        "i"
+      ]
+    },
+    "pick": {
+      "kind": "const",
+      "params": [
+        "A",
+        "no"
+      ]
+    },
+    "nailsIn": {
+      "kind": "const",
+      "params": [
+        "c"
+      ]
+    },
+    "fewOf": {
+      "kind": "const",
+      "params": [
+        "j",
+        "A",
+        "B"
+      ]
+    },
+    "draw": {
+      "kind": "const",
+      "params": [
+        "j",
+        "A"
+      ]
+    },
+    "phLv": {
+      "kind": "const",
+      "params": [
+        "g"
+      ]
+    },
+    "phSong": {
+      "kind": "const",
+      "params": [
+        "j"
+      ]
+    },
+    "NEED": {
+      "kind": "const",
+      "params": [
+        "m"
+      ]
+    },
+    "storyRate": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "plan": {
+      "kind": "function",
+      "params": [
+        "i"
+      ]
+    },
+    "chart": {
+      "kind": "function",
+      "params": [
+        "i"
+      ]
+    },
+    "P0": {
+      "kind": "const",
+      "params": []
+    },
+    "tOf": {
+      "kind": "const",
+      "params": [
+        "i"
+      ]
+    },
+    "tAt": {
+      "kind": "const",
+      "params": [
+        "i",
+        "b"
+      ]
+    },
+    "beatOf": {
+      "kind": "const",
+      "params": [
+        "ts"
+      ]
+    },
+    "boardAt": {
+      "kind": "const",
+      "params": [
+        "ts"
+      ]
+    },
+    "latAsk": {
+      "kind": "const",
+      "params": []
+    },
+    "latRaw": {
+      "kind": "const",
+      "params": []
+    },
+    "latency": {
+      "kind": "const",
+      "params": []
+    },
+    "heldOff": {
+      "kind": "const",
+      "params": []
+    },
+    "pauseRun": {
+      "kind": "function",
+      "params": []
+    },
+    "resumeRun": {
+      "kind": "function",
+      "params": []
+    },
+    "now": {
+      "kind": "function",
+      "params": []
+    },
+    "kind": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "held": {
+      "kind": "function",
+      "params": [
+        "p"
+      ]
+    },
+    "getSlab": {
+      "kind": "function",
+      "params": []
+    },
+    "freeRow": {
+      "kind": "function",
+      "params": [
+        "b"
+      ]
+    },
+    "clearRun": {
+      "kind": "function",
+      "params": []
+    },
+    "addRow": {
+      "kind": "function",
+      "params": [
+        "i"
+      ]
+    },
+    "grow": {
+      "kind": "function",
+      "params": [
+        "ts"
+      ]
+    },
+    "buildRun": {
+      "kind": "function",
+      "params": []
+    },
+    "scShow": {
+      "kind": "function",
+      "params": [
+        "b"
+      ]
+    },
+    "scX": {
+      "kind": "const",
+      "params": [
+        "v"
+      ]
+    },
+    "scNail": {
+      "kind": "const",
+      "params": [
+        "pf"
+      ]
+    },
+    "scBoard": {
+      "kind": "function",
+      "params": [
+        "i"
+      ]
+    },
+    "mkDust": {
+      "kind": "function",
+      "params": []
+    },
+    "chips": {
+      "kind": "function",
+      "params": [
+        "l",
+        "n",
+        "pw"
+      ]
+    },
+    "mkFx": {
+      "kind": "function",
+      "params": []
+    },
+    "ring": {
+      "kind": "function",
+      "params": [
+        "l",
+        "s",
+        "c"
+      ]
+    },
+    "spark": {
+      "kind": "function",
+      "params": [
+        "l",
+        "n",
+        "pw"
+      ]
+    },
+    "fxStep": {
+      "kind": "function",
+      "params": [
+        "dt"
+      ]
+    },
+    "mkMarks": {
+      "kind": "function",
+      "params": []
+    },
+    "POP": {
+      "kind": "const",
+      "params": [
+        "e",
+        "k",
+        "o"
+      ]
+    },
+    "say": {
+      "kind": "function",
+      "params": [
+        "w",
+        "c"
+      ]
+    },
+    "slot": {
+      "kind": "function",
+      "params": []
+    },
+    "ringOf": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "good": {
+      "kind": "function",
+      "params": [
+        "pf",
+        "n"
+      ]
+    },
+    "bad": {
+      "kind": "function",
+      "params": [
+        "w"
+      ]
+    },
+    "missShow": {
+      "kind": "function",
+      "params": []
+    },
+    "hurt": {
+      "kind": "function",
+      "params": [
+        "p",
+        "x"
+      ]
+    },
+    "snap": {
+      "kind": "function",
+      "params": [
+        "q",
+        "x"
+      ]
+    },
+    "nmStep": {
+      "kind": "function",
+      "params": [
+        "ts"
+      ]
+    },
+    "lineXof": {
+      "kind": "const",
+      "params": [
+        "ts"
+      ]
+    },
+    "drive": {
+      "kind": "function",
+      "params": [
+        "n",
+        "ts",
+        "H",
+        "ez"
+      ]
+    },
+    "addNew": {
+      "kind": "function",
+      "params": [
+        "b",
+        "i",
+        "k",
+        "ty",
+        "l",
+        "ex",
+        "S"
+      ]
+    },
+    "shoot": {
+      "kind": "function",
+      "params": [
+        "q",
+        "pf",
+        "H"
+      ]
+    },
+    "gunOn": {
+      "kind": "function",
+      "params": [
+        "n",
+        "ts",
+        "H",
+        "pid"
+      ]
+    },
+    "gunStop": {
+      "kind": "function",
+      "params": [
+        "H"
+      ]
+    },
+    "gunHalt": {
+      "kind": "const",
+      "params": [
+        "H"
+      ]
+    },
+    "gunDrop": {
+      "kind": "const",
+      "params": [
+        "b"
+      ]
+    },
+    "gunEnd": {
+      "kind": "function",
+      "params": [
+        "H"
+      ]
+    },
+    "holdT": {
+      "kind": "const",
+      "params": [
+        "R"
+      ]
+    },
+    "gunOff": {
+      "kind": "function",
+      "params": [
+        "ts",
+        "H"
+      ]
+    },
+    "gunFree": {
+      "kind": "function",
+      "params": [
+        "H"
+      ]
+    },
+    "gunAt": {
+      "kind": "function",
+      "params": [
+        "n",
+        "ts"
+      ]
+    },
+    "gold": {
+      "kind": "function",
+      "params": [
+        "n",
+        "pf"
+      ]
+    },
+    "plates": {
+      "kind": "function",
+      "params": [
+        "dt",
+        "ts"
+      ]
+    },
+    "bellKey": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "mdUp": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "mdMore": {
+      "kind": "function",
+      "params": []
+    },
+    "sAt": {
+      "kind": "function",
+      "params": [
+        "i"
+      ]
+    },
+    "mdStart": {
+      "kind": "function",
+      "params": [
+        "h"
+      ]
+    },
+    "mdWarm": {
+      "kind": "function",
+      "params": []
+    },
+    "mdSay": {
+      "kind": "function",
+      "params": [
+        "i"
+      ]
+    },
+    "mdNo": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "nmRun": {
+      "kind": "function",
+      "params": [
+        "R",
+        "y"
+      ]
+    },
+    "nmWord": {
+      "kind": "function",
+      "params": [
+        "n",
+        "on"
+      ]
+    },
+    "strikeAt": {
+      "kind": "function",
+      "params": [
+        "ts",
+        "l",
+        "pid"
+      ]
+    },
+    "pop": {
+      "kind": "function",
+      "params": [
+        "n",
+        "ts",
+        "pf"
+      ]
+    },
+    "pjOf": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "pullK0": {
+      "kind": "const",
+      "params": [
+        "n",
+        "ts"
+      ]
+    },
+    "pullAt": {
+      "kind": "const",
+      "params": [
+        "n",
+        "ts"
+      ]
+    },
+    "guK": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "pullOn": {
+      "kind": "function",
+      "params": [
+        "n",
+        "ts"
+      ]
+    },
+    "releaseAt": {
+      "kind": "function",
+      "params": [
+        "ts",
+        "l",
+        "pid"
+      ]
+    },
+    "goOn": {
+      "kind": "function",
+      "params": [
+        "b",
+        "ts"
+      ]
+    },
+    "miss": {
+      "kind": "function",
+      "params": [
+        "n"
+      ]
+    },
+    "bez": {
+      "kind": "const",
+      "params": [
+        "P",
+        "t"
+      ]
+    },
+    "clawAt": {
+      "kind": "const",
+      "params": [
+        "t"
+      ]
+    },
+    "backLow": {
+      "kind": "const",
+      "params": [
+        "a"
+      ]
+    },
+    "clawAngle": {
+      "kind": "const",
+      "params": [
+        "q",
+        "y"
+      ]
+    },
+    "poseHammer": {
+      "kind": "function",
+      "params": [
+        "dt",
+        "ts"
+      ]
+    },
+    "pullK": {
+      "kind": "const",
+      "params": [
+        "k",
+        "n"
+      ]
+    },
+    "lieAt": {
+      "kind": "const",
+      "params": [
+        "r"
+      ]
+    },
+    "vertAt": {
+      "kind": "const",
+      "params": [
+        "R"
+      ]
+    },
+    "playCam": {
+      "kind": "function",
+      "params": []
+    },
+    "slope": {
+      "kind": "const",
+      "params": []
+    },
+    "pose": {
+      "kind": "function",
+      "params": [
+        "x"
+      ]
+    },
+    "closeCam": {
+      "kind": "function",
+      "params": [
+        "S",
+        "o",
+        "et"
+      ]
+    },
+    "stageCam": {
+      "kind": "function",
+      "params": [
+        "S",
+        "o",
+        "k"
+      ]
+    },
+    "bgOf": {
+      "kind": "const",
+      "params": [
+        "s"
+      ]
+    },
+    "setBack": {
+      "kind": "function",
+      "params": [
+        "s",
+        "now"
+      ]
+    },
+    "backStep": {
+      "kind": "function",
+      "params": [
+        "dt"
+      ]
+    },
+    "mkStars": {
+      "kind": "function",
+      "params": []
+    },
+    "stopDrum": {
+      "kind": "function",
+      "params": []
+    },
+    "stepT": {
+      "kind": "const",
+      "params": [
+        "b",
+        "s"
+      ]
+    },
+    "stepsOf": {
+      "kind": "const",
+      "params": [
+        "b"
+      ]
+    },
+    "drum": {
+      "kind": "function",
+      "params": [
+        "ts"
+      ]
+    },
+    "ST": {
+      "kind": "const",
+      "params": [
+        "f",
+        "...a"
+      ]
+    },
+    "stN": {
+      "kind": "const",
+      "params": [
+        "k",
+        "n"
+      ]
+    },
+    "mid": {
+      "kind": "const",
+      "params": [
+        "a",
+        "q"
+      ]
+    },
+    "tapNote": {
+      "kind": "const",
+      "params": [
+        "d"
+      ]
+    },
+    "stTap": {
+      "kind": "function",
+      "params": []
+    },
+    "stRun": {
+      "kind": "function",
+      "params": [
+        "how"
+      ]
+    },
+    "resize": {
+      "kind": "function",
+      "params": []
+    },
+    "ui": {
+      "kind": "function",
+      "params": []
+    },
+    "label": {
+      "kind": "function",
+      "params": []
+    },
+    "T_IDLE": {
+      "kind": "const",
+      "params": []
+    },
+    "liftOf": {
+      "kind": "function",
+      "params": []
+    },
+    "toTitle": {
+      "kind": "function",
+      "params": []
+    },
+    "S_NOTE": {
+      "kind": "const",
+      "params": [
+        "s"
+      ]
+    },
+    "S_LH": {
+      "kind": "const",
+      "params": [
+        "c",
+        "st"
+      ]
+    },
+    "S_PT": {
+      "kind": "const",
+      "params": [
+        "m",
+        "ch",
+        "st"
+      ]
+    },
+    "sq4": {
+      "kind": "const",
+      "params": [
+        "s"
+      ]
+    },
+    "sq2": {
+      "kind": "const",
+      "params": [
+        "s"
+      ]
+    },
+    "S_DB": {
+      "kind": "const",
+      "params": [
+        "m"
+      ]
+    },
+    "nwShow": {
+      "kind": "function",
+      "params": []
+    },
+    "nwDone": {
+      "kind": "const",
+      "params": [
+        "id"
+      ]
+    },
+    "songMake": {
+      "kind": "function",
+      "params": [
+        "S"
+      ]
+    },
+    "songLv": {
+      "kind": "const",
+      "params": [
+        "S",
+        "h"
+      ]
+    },
+    "songBpm": {
+      "kind": "const",
+      "params": [
+        "i"
+      ]
+    },
+    "toneMake": {
+      "kind": "function",
+      "params": [
+        "m",
+        "low"
+      ]
+    },
+    "tone": {
+      "kind": "function",
+      "params": [
+        "m",
+        "low",
+        "vol",
+        "when"
+      ]
+    },
+    "toneWarm": {
+      "kind": "function",
+      "params": [
+        "S",
+        "slow"
+      ]
+    },
+    "songHit": {
+      "kind": "function",
+      "params": [
+        "n",
+        "pf",
+        "big"
+      ]
+    },
+    "songStep": {
+      "kind": "function",
+      "params": [
+        "q",
+        "w",
+        "b"
+      ]
+    },
+    "songHs": {
+      "kind": "function",
+      "params": [
+        "h"
+      ]
+    },
+    "tagT": {
+      "kind": "const",
+      "params": [
+        "t"
+      ]
+    },
+    "songRk": {
+      "kind": "function",
+      "params": [
+        "on"
+      ]
+    },
+    "songList": {
+      "kind": "function",
+      "params": [
+        "h"
+      ]
+    },
+    "songGo": {
+      "kind": "function",
+      "params": [
+        "S"
+      ]
+    },
+    "sgCount": {
+      "kind": "function",
+      "params": [
+        "k"
+      ]
+    },
+    "songTz": {
+      "kind": "const",
+      "params": []
+    },
+    "songTs": {
+      "kind": "const",
+      "params": []
+    },
+    "songLift": {
+      "kind": "const",
+      "params": []
+    },
+    "songFit": {
+      "kind": "const",
+      "params": [
+        "e",
+        "mx",
+        "av"
+      ]
+    },
+    "songEnd": {
+      "kind": "function",
+      "params": []
+    },
+    "tip": {
+      "kind": "function",
+      "params": [
+        "a",
+        "b"
+      ]
+    },
+    "start": {
+      "kind": "function",
+      "params": [
+        "h"
+      ]
+    },
+    "dropSites": {
+      "kind": "function",
+      "params": []
+    },
+    "stageOf": {
+      "kind": "const",
+      "params": [
+        "n"
+      ]
+    },
+    "sproutStep": {
+      "kind": "function",
+      "params": []
+    },
+    "siteX": {
+      "kind": "const",
+      "params": []
+    },
+    "frame": {
+      "kind": "const",
+      "params": [
+        "S"
+      ]
+    },
+    "placeStage": {
+      "kind": "function",
+      "params": []
+    },
+    "finish": {
+      "kind": "function",
+      "params": [
+        "c"
+      ]
+    },
+    "lvName": {
+      "kind": "const",
+      "params": [
+        "l",
+        "e"
+      ]
+    },
+    "rkSet": {
+      "kind": "const",
+      "params": []
+    },
+    "endlessSet": {
+      "kind": "function",
+      "params": [
+        "on"
+      ]
+    },
+    "restOpen": {
+      "kind": "const",
+      "params": []
+    },
+    "showResult": {
+      "kind": "function",
+      "params": []
+    },
+    "t0T": {
+      "kind": "const",
+      "params": []
+    },
+    "lastWord": {
+      "kind": "function",
+      "params": [
+        "x"
+      ]
+    },
+    "FLT": {
+      "kind": "const",
+      "params": []
+    },
+    "ownSeed": {
+      "kind": "const",
+      "params": []
+    },
+    "epShow": {
+      "kind": "function",
+      "params": [
+        "id",
+        "E",
+        "sd",
+        "v"
+      ]
+    },
+    "epEt": {
+      "kind": "const",
+      "params": []
+    },
+    "epNext": {
+      "kind": "function",
+      "params": []
+    },
+    "flyStart": {
+      "kind": "function",
+      "params": []
+    },
+    "flyStep": {
+      "kind": "function",
+      "params": [
+        "dt"
+      ]
+    },
+    "epGo": {
+      "kind": "function",
+      "params": [
+        "n"
+      ]
+    },
+    "popSnd": {
+      "kind": "function",
+      "params": [
+        "t"
+      ]
+    },
+    "boardDone": {
+      "kind": "function",
+      "params": [
+        "i"
+      ]
+    },
+    "tick": {
+      "kind": "function",
+      "params": [
+        "dt"
+      ]
+    },
+    "endView": {
+      "kind": "function",
+      "params": [
+        "k"
+      ]
+    },
+    "demoNext": {
+      "kind": "function",
+      "params": []
+    },
+    "demoGo": {
+      "kind": "function",
+      "params": []
+    },
+    "startAt": {
+      "kind": "function",
+      "params": [
+        "h",
+        "i"
+      ]
+    },
+    "render": {
+      "kind": "function",
+      "params": []
+    },
+    "tLate": {
+      "kind": "const",
+      "params": [
+        "e"
+      ]
+    },
+    "laneAt": {
+      "kind": "const",
+      "params": [
+        "x"
+      ]
+    },
+    "fst": {
+      "kind": "const",
+      "params": []
+    },
+    "calNew": {
+      "kind": "function",
+      "params": [
+        "on"
+      ]
+    },
+    "calSay": {
+      "kind": "function",
+      "params": [
+        "s"
+      ]
+    },
+    "calOpen": {
+      "kind": "function",
+      "params": []
+    },
+    "calBeat": {
+      "kind": "function",
+      "params": []
+    },
+    "calTap": {
+      "kind": "function",
+      "params": [
+        "e"
+      ]
+    },
+    "calEnd": {
+      "kind": "function",
+      "params": []
+    },
+    "calClose": {
+      "kind": "function",
+      "params": []
+    },
+    "tap": {
+      "kind": "function",
+      "params": [
+        "e",
+        "l",
+        "id"
+      ]
+    },
+    "lift": {
+      "kind": "function",
+      "params": [
+        "e",
+        "id"
+      ]
+    },
+    "inBtn": {
+      "kind": "const",
+      "params": [
+        "e"
+      ]
+    },
+    "boxOn": {
+      "kind": "const",
+      "params": []
+    },
+    "gameSeen": {
+      "kind": "const",
+      "params": []
+    },
+    "keyAct": {
+      "kind": "function",
+      "params": [
+        "e"
+      ]
+    },
+    "warm": {
+      "kind": "function",
+      "params": []
+    },
+    "opener": {
+      "kind": "const",
+      "params": []
+    },
+    "pageLoad": {
+      "kind": "const",
+      "params": []
+    },
+    "jamWatch": {
+      "kind": "function",
+      "params": []
+    },
+    "jamNote": {
+      "kind": "function",
+      "params": [
+        "g"
+      ]
+    },
+    "jamShow": {
+      "kind": "function",
+      "params": []
+    },
+    "pageStep": {
+      "kind": "function",
+      "params": []
+    },
+    "pagesReady": {
+      "kind": "const",
+      "params": []
+    }
+  },
+  "bodies": {
+    "JA": "23a6820cf36be813dc26f2842c62a99df50c281bebbb6d8c37617c196a7ee248",
+    "tr": "584ee0712977101b5687aa0e7c81c11f93ac7d35ec9fcc1ea9a5e36cfee87628",
+    "madeT": "368a6428cca1d5cf0914cc4c60fd867070ab0fa4c8d7ab875ed200e677378d29",
+    "levT": "0df00b847aca36ddb75e386d642f30b38dc1711a1f892cc1261e10fc48474273",
+    "lapT": "937174b4cae72fa3e3a1b86320f6326c3c99f9407eae9c170855013f8a7828dc",
+    "runT": "85620dc806c62bcc5d4e88e4f131a7cabd371409d9d1f8e789bc89206a5396aa",
+    "fitT": "6575c982ec46fe0b1eaeaa889e039a011b7292e8cacb2a5f7654638dc2466cf6",
+    "i18nDom": "543f5a1fb3dd1fb498ed85bf8c3980c31043ff3b2e81e8c200d9e66e44d70fd4",
+    "$": "330e48429d1aa28c70c3ba2561c99089ce120c790ae04ee869900008c67d8907",
+    "clamp": "85bf4be55bb3f34311b36ca299681f787a7c94d24498bd4b86ce5dd09c0d1d57",
+    "mix": "ac7f1d79c78de98968795253433ab81e9560f221a89e95ec5a3005f18f6906b5",
+    "sm": "24f25c32f04bc3a6cab26c9c2cf21a076cb32f241b3203bcec25b53aa0278f1a",
+    "rnd": "2234dd4d1dbb7b322c3e2c6633e77a6ac0859b72871a877d04aadac299c1e94e",
+    "V": "26e2e27b01d34b3a5c2c563ffb556014d5a2f354ed8c83578ea46590e571053c",
+    "setSun": "63d8918de5728b78b249ff4e44c61b50bb54b64418e1f28b7bce88c0a5085762",
+    "shadeBy": "f0a1cdfb3baaa443f7cfc04d094c077ea582c739bccbcbb140a67677931f2290",
+    "byHammer": "8f21877b88bcca13b8075c6b9ab44626eeb5cd0737d6f32c33d13ece87a61ee4",
+    "loadT": "4af8d924836fd26643a9aaa19c163c29d0cd674735201cf85ffb8a51227424e4",
+    "woodShader": "10bffe7253eaf1cc3b3928dc1924e3109c861fc1b3d40132e5bf9b907178337a",
+    "mkWood": "142e53302ebfbd45e3f7431f46e19f898792ab79345271752af777c18e91bcf5",
+    "plankGeo": "446aaf32a4a66a8dac3789dd2d632998629eb5692f17e007372c6ca0d80889a7",
+    "halfGeo": "3297838e15bb1559197ea4becf36dc121cc9602feafc46081966b272ac058978",
+    "touch": "821b1a8f7073d7cf36ef57c2575df302ea860804ff733a239cf6e6e9a5f3d2af",
+    "wipe": "53f70bcc277249008440cc821893b37fe3daed85e17c8e3018322e4ba61e764a",
+    "newMarks": "030f1b83337053bf1a86586ff2ad2814204a585fea67f4fcd6e1d807da7d9f29",
+    "flushMarks": "95f64513e50f2c7470ff6c136b965d837fea2e42cd61ee42b56725d18ce31447",
+    "mkXY": "259789dfac40c7df4b6b00f27d9ffa326a8bbc61a729c3c99046b507e3158fd6",
+    "ramp": "5f98805a4f1fcb678dfa59384af65c58520f3663ae5218c8356aefc5c878819f",
+    "put": "e451fa81fa1ec37fca7a478a5f08c68be02280d4bccce4d341d1e507c17c9033",
+    "dent": "f30bf5bb74cbe97e1985150d79a91aab45e43a3772b7bff29489f35e2de8267f",
+    "crack": "634f37ae711d42277c91e6efda119f8db159b25e3450e0bb54ae6681337f574b",
+    "headTex": "8953f1653b15daa2ef95eb0cacf07157e3ef1db528e2e527dd96d81664fc743f",
+    "scratchTex": "bd58e0e6c7ccc5a27509ec737434fa45e18779ebe132d119b48c41f1ed74981e",
+    "metal": "4f2cb3eb3af55d103a942c927ba90f755525f06a6696123a9a65cb7731e6cca4",
+    "nailGeos": "851f4611901bce3ef9ebbcf8797bab20c72cbb3e4ded2a70766598ee13c04a0f",
+    "bendGeo": "d0e726e078891a1bf786f052e0dc5974437a319da0b64da0e9bbe846465a3805",
+    "steel": "63bfa14b9dc3f393ee16a809afe352dfa7ab14e304eb710aede44791408817d1",
+    "mkHammer": "dbc4937f6fed5f22f21e16e20136009e48456a34f79c7fc0dc491ead1c34c982",
+    "plateGeo": "defdac1b7fe77c07eaaca00fd3cd4e45c398367f8cde797d604923697a241a71",
+    "wordDraw": "a7efdfb8c809e26b31a91ba79da4e31353852bb5645b85e2b12f3171070c7c32",
+    "wordOf": "6bb093931e65e14c0930ce34e3db920e617551efcf26d46e1a49924ccf2da52f",
+    "wordsNew": "68e14bcc90f513625542bba03432f47227e90aa65a967fef63fb5e7dbbb1ef6c",
+    "wordGeo": "7a2e9e60c0c02d76d7b267f59b0a94b7a1cc10a90c93a26a4cf134f5f75ea0e7",
+    "word": "099e449ded5a9ea30a5007c23daeb4aad516051e7486a0f4b07bcb9235fb2d00",
+    "exSnap": "c7071739c820bc73691449910fb321039c736b1a4aaa1e0d3c88ba1474657cf3",
+    "wordP": "f6d1b2140158a7c14188482ec124ce45f30489b2c618abf1b3544c251d5babed",
+    "wordN": "7f3a939f4479599c6a51bf8363291ca130ea70d10c66bb7f5d23dd8a5a053ad3",
+    "wordGap": "a42847b979d95e815eecd0c83ee7b175512c093d7d902834132526b210d6d13e",
+    "wordNail": "d0215690f780e0a0b8e173a63832c8847ece8abc0f494ca74665891d06b8ffbc",
+    "relOf": "be40a50626709b3b1c7cb672e298cfef7f65d67f6c5ef6a0233dc18a3bfbf5aa",
+    "fillOf": "c4b34c9dc23aa81a1da3212d5123b32d3ed5e97b246ee87924e1883d8ea39540",
+    "fillStep": "b6215b3628c9101ad4ac5d3b9686a081bb87cd8c6cd3896b1f24ffa040455562",
+    "mkGround": "bc2fd12f5ab6b5aecc4b80f97356ef6af3a1644ded85eb3ea32540c4354122d1",
+    "strike": "44d5a2caa33a08c3d65565e2c02ace9f9ba446c8ce46ff86a8b877098b97e509",
+    "hitSpecs": "602f15c7f61dd4d162e3e59c6076748112bda6b65efb56e9cc1649ccbe91773d",
+    "pcmOf": "cd1b257fe6de2e01dd699f1a0dbbcfe5aa133b78162cc5fbee304c78bb533dcd",
+    "pcmWarm": "30fb055361475924aa032698db0b2fb6a1035cdac8dab849e58446b52aad8f3c",
+    "loud": "310d2dff2d29ac5013fa6c2e1b515eeed3f0bef213017e578ee5ecec9a88b6f0",
+    "audioOn": "e5dc44525793ee6b2c402dbe8382c9c0030b41b8b0e626764508f4f5e7fc6a91",
+    "audioDrop": "d8ce780a7178f47d43df4e472473c83fba2eecbb81f86855e2ecfcc99b346a84",
+    "audioFresh": "3c39295950b1e7965aec5052c6ea449f209d663c4cf57ed776f7e34ead1cb491",
+    "setRoot": "fb17e223c11dbb878cd9519557c345023d401c210dcf814f1b13b198436d1476",
+    "hit": "67e0da064ca28709b2ab988c920ee3f770ed138ae2ae8000d13f7765970109ae",
+    "bundleMat": "024ecb780aefb398ce7eaa437a5df7c0dcf5aa0ed4226d3aea4d1b54542a951a",
+    "_box": "1d70abb9de33e25421398c0aed85d219eb49db63a0fa25584a28efbe58075fb0",
+    "_cy": "c0033c245bb61115e0c6500656cf799f74747984147d8c138aa87c0c099cf170",
+    "_sp": "23137fcd5944b154d9278a37db41a94c166cc2b45740abf2a5cc69830617c7bf",
+    "_pr": "d5a3a85596e21b8673c8a433a8737469e788f45736fd778856e964c2e0372293",
+    "signTex": "138321587a8616fd2ef607e51dc21c8ac76899175554b9c8b7d82f713fe63537",
+    "polyMask": "91bb1c7e5eb7bef346153da37b6ef8d401742b361d8216f22c8ab841534dfea2",
+    "vnoise": "92e18b4cebd7f14959f2e50ebc2b27ec4883e78afa8a39f1f4328b7566f2fef1",
+    "relief": "a82a752fc89ecde9cdb976413dc73044a3b43d1f3452054eed5e137fe2668ac7",
+    "D0": "cc0e6bd751f01b51bf034ef0d634e3cec826410534e0f549885cdd3291e53f8c",
+    "tint": "9d996cd210b190e6693a30d6ce011f669eb34f660a8c1fc3fb7f570b2953a44e",
+    "buildStage": "f5cd112cf89c5dd903deef0a0ee0c32e96db0575f3f3977305bbc3b2d0ac6b7f",
+    "solid": "7e6acb9c74ed5aa5122425427872732748fd8b80c1a9510568e191e62056b271",
+    "tint2": "07060bec4297b1bd95862dce850358121d1e4b55074e06aaecd49ad07663c2d4",
+    "puffT": "08e64196ead122fdb4e935394226b2c565530aaab1575d810decf8af22e2888a",
+    "leafG": "3eac54aa30db488dbbcdf39ab5ebb55fd5326ec670a4aa732a2dcb9939f341d0",
+    "leafM": "b9c3f86a78b6881c4670ba1e647b4336b28e0f705e5a32d2d668ef3a1c268415",
+    "limbs": "a196ba00c7d97c8fa787eb765140794ab4bd8f0644a6f18388c1d488b856df1e",
+    "leaves": "f1018a9bad76638350712d6e07a92eb1e2c1ef9412e0773da0a0ba6b9124cce7",
+    "arbor": "cbb6e32a7c36c8d8f492ec7ffcc1b6174fcdea8d3d489d1aefa17453bd6c34dc",
+    "carB": "00bb2f0400bfc68e5a8919291f336e7540f4298a57d6ff2f6de3c3f2c62ed0a8",
+    "pictSet": "10493c9a040df48e9617bb8477c9d7ecc4fd80ba739d539d119335265b443a49",
+    "pictMat": "fb23d90143202c3898348f29f175c9b286f1b3c988f8127cd1c37913c5d0c40d",
+    "pictStand": "0f6d6c22569a01d63e2440f6c00f6ab8cbde94fbcae0d372fbd3734e8083e470",
+    "H_": "303f99eb63facebc651991ca5806d7503863659728576d3b346d37f813f25073",
+    "tray": "8641befa0a5e04b494a764d9684f852e9081e50aeff872c1075e6e56b5e8eae2",
+    "room": "f39e3a62fe9b6644e2701bad216ceef40ef81777c2e69afae463ac6e1f77891c",
+    "winAt": "7b1bb19fba3857fed0f2c3e7c0a8e1a9d423bb6725586c33f5a08947a25e0681",
+    "skyDawn": "b06e2828d2b95da03d7e9e9640412443a0d17f46835951c74f032ef3de80934d",
+    "skyAll": "2238ee0d36deb44940ec9e2cec80486a85adbebb5a8cfb3835022d217893995e",
+    "ball": "89f5cd8c661a9176094ada1891d6fef88b6a642d870185f749f5fdb120637547",
+    "craters": "a2a59183d0434309f49fce019aff4baf936987315e3fe4bc4aeb6403923264d3",
+    "dig": "a043bfdf1093386175f433f007bbc2a364ecb00f6ac0be4a49888236a1426f8f",
+    "swarm": "fb23256a6eca312b67a04c1ff36a5c5ceb8e88f0233b795d53988da447a953cb",
+    "glow": "0a5f7c5c232c80be0cf52b3cbced03d3edf03c79dd9961382917727e58fcb82a",
+    "landH": "4ae61c56711a6b31902eb6f24155642b2566aaea28e309444f47d6ce9704683a",
+    "cityOf": "832421fbfdf12de9e37cfdc61c056853f5cc0925e85bc440d846d2f6a20bb2f8",
+    "teLand": "b7b096cdfe3bb5db56024651fecf4ecb8387132fdd99226112c1d313b10c85a9",
+    "teMaterial": "c7bf23b2c0b2198fcb0ac773bea876a4e4c3bc2f1f4b09d2426da2647725df5f",
+    "teH": "0c3317cc9bb4b2219e9f4ba477d5724bfa4632c4f13c120f8875dfc7c3495354",
+    "teGeo": "f741bb00083f8d5b246e68594e7306f8c71802f26e515e58f1baa385ebe61228",
+    "tinyEarth": "20d1272e75f50eab5d980256a2412dfae4332942695a397c4bb852b8821f649e",
+    "tinyClouds": "3d91b20ad19a459126037bc60b227dcb6403c0a6b9eaf8b41030699b881b28d8",
+    "lookQ": "c80760953d2e63dad4797ef70db44e49b6ee9a72290269ce7c17e503e1f159cd",
+    "earthTurn": "558eacab8481a0cb17396066756170b8d3c8852056a8865b7d355b996dd2e72b",
+    "boardsRound": "84aad137c1534f5cecf0a414aeb985c859b7f7a72e18fe2d098aba3339454ce7",
+    "staves": "46f23225a0db993b6c852d14aa070a2a8bee57104d2fee1cf3c499cd287f8aeb",
+    "carve": "009bcc80ba1858e9f25e4ecfe45b5b97944f6a6c8f52e5f09a5e6d92fd3d6a2e",
+    "smin": "7324155e1c32f96c1078b0c1a585c4955c3fa8635e17e20f752fb3a58f7840d8",
+    "cap": "f336a8c4f1bfac1264e56731a831203e0ab7cb5a7eb8d632f0c8c50052f2c419",
+    "ell": "e0a5190864999dd9eef5d62c5b85a168d67b94c21bc9e95f4b4aba58a812a0ab",
+    "lin": "9757658cc6808f2034c664b6e72f9e2025eb44acb360bbc532d507f4a62753dd",
+    "cloth": "3ea50a7d13653d9af609bb4d38919edfa038dcbec1058ddf540ebdc9de0636f6",
+    "glaze": "79f5771a975ce5a1fc5cbc4135e8f62135a972d84744a5961bd1f8a43d10526a",
+    "lathe": "8e710d787c44570f30c1a5c04e7da38fa5b0d68915a44fde4dbaeb9ba20fb044",
+    "mikan": "be2d16ed98372b53dfa9a300d3c3f71cf0ae82eac5369faaeb7fd2e1b450c7a2",
+    "sub": "a1fc673a2161014dee2aa22339113dc70384a20b87d9c63b9b44e324ca40c152",
+    "roomShell": "c226c47db9cb65b0ac58f1eb30e93a7e9aaffc364e2854227ff5611c053a7b3e",
+    "pictoTex": "71fe9db32206116cc27c44f3e171e54e72f0acd14b7589c2481d8933b926badf",
+    "act": "0d4e98ca1cb723e146895ed49d236709bf787c4d72f654f67ea509beedf8d182",
+    "picInit": "79f0e7a262e979328541eedce90d89081132fb6e5253874749975dad5eeda1b5",
+    "picReset": "e190a80a7f72d9f7347f6d0509241ab218252a7a571cac36512fcb4d3eeb08f9",
+    "picGo": "85b0a1bd92cf1054ca11d2b3ed6f202886656a39122ff312ca8831d15e3d63ba",
+    "picBox": "ef3d86305c21e34adb23fc79a040683099abfd942c718120c74d02630cbcdc37",
+    "folk": "8c04ed9e951dc191038d9d4f408be8ee0350c43bce340d7a457b3472e6bdcb36",
+    "picStep": "257746798ff3c8ce328f445a13e7d329b7d24ae39058d736299421164709c31a",
+    "picFolk": "d56c7323e17513b065b66161a46d066ca36f4bd651fd8ff3e9d8c685faca374f",
+    "SI": "fc425fdf9a7ab2045b5f01e7b8a3fb7e1b52d4be080c3b6af0bfe00c993987bd",
+    "VN": "b343f2192cd6421d17e0714be9707e9a2f3ec43fbf496578e85c0f9cb9cb983c",
+    "THT": "eac79f35e283e4cbb26759aed2c4ef0d5eb97b2fb268d01d871860bcaae833d6",
+    "ringP": "e6f3b3b20d566c84d274110427d3e77af20ecf1c95356c697715f6b39a43c860",
+    "viewInit": "17fc950124dacee3677ed7add79360dbd48aa13c41e7fd7100a7df5e7439169b",
+    "TGROW": "2fd6fa009a3816d4bc5382b605aa013c4b47992291a84afc6a4f4e0466e864fe",
+    "outBack": "544d68984afb7687b5e25a5861f4d9b42e15408f036c8aeffabb694040445b0a",
+    "io": "326075ee5d69263ade0211612e4d518cfd71cbda10e802b28ec7ab73ab7f7458",
+    "roAt": "a278ef56b4e3fbed49a422555b002ee4e05f321cd47e8fe5c2b288d939f73862",
+    "placeInit": "18aa98d5859570e10787b449f894309ecb972087045dc26e5560b45b4939f199",
+    "since": "0a0b24bc6f818a694367d6d1bd0c940a3a30b38be686d0139040799f9cc2eb2d",
+    "k14": "00796871ef24994df73a93ce467f216404653a55b3e2d9757ad042e5c2b40084",
+    "placeSky": "358da0442aa3f805b317ead61486f979df0ababaebfad244bef16517d6335bd1",
+    "placeReset": "f6f1c7d73fa8b6e3fd871e5087fea98b7f551105502c0f5edf261e8bc8a669d5",
+    "placeBack": "ff404f51fda2da756158adc3a265960ca67b824732a4cc01453ae811ba1ee163",
+    "placeGo": "582eb64e2033a7e4ed393a66af1d7536e0cf0fc686d454b51d5786ea105a88d3",
+    "placeHide": "199b96788f2ee73269442c7952d0bf0ac10a11ffe20ccbe99218bfdf3141241e",
+    "placeBox": "9a03f188e8367b67f1d4fb86c4452dced3c6015b8ffd95dbc9aa51a69f1bdb56",
+    "camTo": "31012e1265b18954471a46287fb2359168d3eb07023b8e3d61fcacdf2082d8b2",
+    "flipTo": "201f46d97ed67e0f2cecd8ace38a67b8872d0b5d3a3bb1b949b69e53eef408c9",
+    "doorAt": "2825d9e7c7f69245784a3c6e9d32a258a2268cd3cad52d9c63ebd3e525d1cdbf",
+    "hingeTo": "201bf117fb2afe7db90f7a02d2bc1d35176f2a7c137c406a365f95d2f5928218",
+    "carAt": "c833ccbb0cc3eb157efef1b6985958643b5004daf410291e858976620208a764",
+    "placeStep": "0fa606a5c6135bcc73cc5e8de7432f78139c21fcb8ad9f74d1b3afde4078f785",
+    "nightLine": "755dbfa8b66974382bb40c1bf7a0c3452a120aa58d08b2671f68de508326dbb6",
+    "flyDraw": "c2dc2be2a23b7bef746235a31e645a481863ab5b7b6468339beaa8e0cb146584",
+    "BODY": "969c874ed905b15c7a89c0f2d05e92197517154cdffbdbb54d2dc61020b2035b",
+    "sn": "47a5c245dd346a16f44cdc656705b0d9aa857c791720e8082b2402a7b0def993",
+    "pv": "bffc792daedd9ce0bdcc62f3fa7b30810f87a87a3eca761ce8bcd31d8652520c",
+    "bones": "db17daa1cac02c00bd211caa123d25f52aaae8c553c44e2d6768a18e901cae39",
+    "dogBones": "780cb120fdc3ca420a769c06b907e594b0a83d73c932d85b865904d02068102a",
+    "F": "3c04b349f8dd69fb65b1c8cb69410b09d35ceeff62514189003338c4436fac75",
+    "folkInit": "27a9b9e7cac651d134fcc152ddaaec138c230cbe0b766ffdc1ff4f9fd0538355",
+    "folkHide": "19f42c0df2ca6b98615ff2eedfeee47fe6f86cc207000d99dcb8de56f3b7cd6d",
+    "angMix": "50fdc90f356f41dd7608f500a9787ac87d66aa02e0edae57162d0341b783f0ec",
+    "actAt": "58ead07ce16f1046f850df06ab7d03076f1382234451d8f7e9ef56bfb2e312d4",
+    "hatOn": "0d66a3ff4d980857fcf727450143365117ca9a8f2b35e6a5281b73372e97d3ce",
+    "putFig": "a8a52f0b7dbdba823cb219305e8aad7a30e02b932633f5c990752351b61e67c4",
+    "endFolk": "3b705ecd2072e583352d9d4d55f1e658f3a8284a70ff3d0d5154acaa77a2403a",
+    "joinOf": "6cddafc967b00e44e974883ad8e8a44567d6000c6e75558a6b7afff96550c7a7",
+    "folkDraw": "65caefe08a9a4993716464f8ba5218c8aa75425db16925dc83f7235e9414c92c",
+    "depthOf": "237ac31308d95843cb4fecf3b68f840be3d26ee35c44fb0d94a29be0eb54877e",
+    "offBy": "5c0ee65a20576a522585bd90b20db9afd9bcc0dffc035b0c277b0dcd58bb1216",
+    "easy": "949fd7b9362aff5efdc752d4327b9896d342dc6e6b14d7514b656aebffbfeb3f",
+    "picN": "7364927fb902f0e615b64f51d205f45ec713ee5b60410b51ad89f5991ee25dee",
+    "lapOf": "f175250ff5d233081478e3a4db4ee6a4fc107f1fcf1e92d6d9a4cb6853f2d076",
+    "endI": "2e77b8c09a537cb48ce28590c448a91fa7870cfcad0bd99134bd361e61977616",
+    "endOf": "43e4381fb415f627ac6ed6a1628dd80676f56e4aa85b63711bad0def9a1ac49a",
+    "EX": "3a1f2c44b49041921d820d1e1558b5726433db5a1f4d548ac493359aa85f6070",
+    "hintShow": "7ab3187e4af2f94793e9d137f672ac0e343c9028e1d9409f2759b17a703c8fe3",
+    "restNow": "0a09f61e85433be9ce2c47599797440cf17f7b9a254307025a6ab5a75d2b2e32",
+    "rkNote": "175051275a2d9e8dae13c3a44140c50d695bfe6ba2de74bc1711afc672e843aa",
+    "modeBtn": "6efa6c37115061ec81f3d770168c8545220c4c48ab0ca82f058cd8f0dde5539a",
+    "nsOf": "099e896137f30f1181ab09a217462fe955a35f8c1217f72e27b6324f8b2406c9",
+    "save": "fa5f551eb845415127d710438b33d750ded5786644a659945b774444c8aecf21",
+    "lvNow": "880ebbfe13fc35c2bfb1913781997ed41a104fd5100a234ab73d076921486915",
+    "lvSet": "f8acbfcf0cd72cfae8904bc5063369aba28d684f6b1c131b2503f54dbec50254",
+    "hardOpen": "64c37441ed55431e5351c58182316b0fbb80be28e3ad98abb5bcce405d8a3513",
+    "bpmOf": "a7bf388663b86793d70ab179372a6fbce7e11d4a7d57ac82d334c10d3d9ec04f",
+    "levOf": "a603f669cbca650a61008136d55b759d117060a10e1a926b2188e5e9acbb0bb1",
+    "pick": "ee7696bd332722485ddaf7f91145a6b9e04372b9cadfa17687682cdff97b6a85",
+    "nailsIn": "6176799f2f124df0e643a19f7683bb872f6c3af7b07d82cb05061fd92f0129f9",
+    "fewOf": "c544e5e8f960f7c51239d6f35701fb06c212df76b6c7638856b941e82eedea98",
+    "draw": "617cb765423d2e23a2cb7d1be2d067e3c8aeecaf1285d69b2788972ecacd3f3a",
+    "phLv": "7df82e79195995e9ad10ff431e07985b9a02aecf956db3b847f43ce8ceaeed26",
+    "phSong": "9e69d8ca828d38e8ec0d6f4d7d93f108fd70403f80cb740b577a42875e1ce8c7",
+    "NEED": "1f7657bf755125bed9412189b10d7f22d6d042565f458529ba3e8e8f9a90296a",
+    "storyRate": "af8fd719f62fdae024993097e57ba42acdd323a2bbe6cb316677f15256cd0d69",
+    "plan": "8355e4758e51e6cffaa94903d1c09aa9f6623a8c0c1d87587b19793dedb9909f",
+    "chart": "d7d8a1f4dc911056099eccd8d45eb43895624c55e65a72e0b25165a8d428e5a8",
+    "P0": "2795331b173cf1a41f97fb93871907f58aa19368486c1beb1842f85eda26143d",
+    "tOf": "f7dc6c266083847e599d0e5bf7d5cc8400d4beac15810fa12d8999265d3dd61c",
+    "tAt": "058d2fe7e2be90e0e2004de5feb0749063469e97e678bc23588bbf816aa646ed",
+    "beatOf": "194b52b816844fe13415cfb70b704205648bee62561799cce6b0c475704a93d2",
+    "boardAt": "96647258ad31c1c4e1f1543f9ece86ca0a03e689370247eef2f79fa71f1c39b1",
+    "latAsk": "0615dc93136544753be28f78a9cafa829e1787afa3cd7e99da5ced85694cdb5f",
+    "latRaw": "e271478efdd4772c9b7a43030da083cb8770d5c7ab4278f61c548aa47077e159",
+    "latency": "ecf2653fc020fd1e85c641738e0fece8961e9489738d2e7dd553ddfe8fbbe5e3",
+    "heldOff": "33007e985efa1769c0d617b768c612e1d665c3940ecb36e5e287418e491b94f1",
+    "pauseRun": "68b12faea2020e06b9b05cb492d208e236f7a0c8b2e5e7a15e39f4833e6629a8",
+    "resumeRun": "db65363423d8e045a711a4009281e7dfb9f9fd62b0ddc05f552c360a5e026ac3",
+    "now": "6f688c2a2a0bbde57f4ab48c48ddf2bec48997a6cda5a57cf02465478da20783",
+    "kind": "effa5ac6b234bf6527145fed6a4e0c4bd5f850bfbbc7a53dfe158419e515238b",
+    "held": "e5838ed123dc101ea3c0967ec7d0de8ae007de043ea55fd069e97fee3d71b638",
+    "getSlab": "a406bcba8da5e1bbfa91b333717716eb59550a3efde5a36c990151c58adb487a",
+    "freeRow": "b1b9597a89240fcc461f40bbcea9b949d024ba950f8b9de633d7dd5bb6803825",
+    "clearRun": "27f28518e5a339fa99211d79d4f361dc9c65b144306a72dd128e4dcf600489b0",
+    "addRow": "2423eae88fbf9ee63ad2489ff027f83ec5ba9e2433207af38b8c1307d880c9d0",
+    "grow": "9ce10a1cb52201fe996493c561967fbf13086966f61cc80c3a3fe106bd3cb6e7",
+    "buildRun": "a0e0f4d2258bcca0ba12963ca15475000106d107e914a8267c58607485d9bdd6",
+    "scShow": "dc6173f7f3793ffc994d1f3d4852404b91c30f9e4388b11a71a594353d403ef0",
+    "scX": "c06a043c9e368d88bb1b4bc9c04e7f1a488af68e27983d085cad7e9b183469d6",
+    "scNail": "8c524ec1574d25550ea9307ea8f3a51f1709b8dcae377afa2a34b49a707bb13e",
+    "scBoard": "8e053ecb6773d8dce38296b77722b6a14feef0c54fd875fca2f642934a8d615c",
+    "mkDust": "531e00524b4dab1590d997586adb3c5926def782575b929812c593b8863d62e2",
+    "chips": "680c184a30aa36eb507f4adc31bf25c5cc8987872e892e9a7a15608d573fd37c",
+    "mkFx": "72e1e053225eee09f5687320a12c7bbcbf97f85258ba483aefa92bf9dbdbe9b8",
+    "ring": "a2e0e86c3a6bbb29c9d9cd2249f55ab3462a00a6b2d536e20c6ea4daf4515dc1",
+    "spark": "806d6f21fb88ccea454f1e912ac00752c07d86c5119560b657d7085cc5b6b872",
+    "fxStep": "be1356b26f26e11ca35547b6eff2de7ecfc791ef2574736d02da99080db578cf",
+    "mkMarks": "b5d87fa9197cc6cdc82600c6d60a5fd0ea849ca697b36cf8de83f09aee987b0b",
+    "POP": "bfa4f522fc0a515dab7e9898b226bb94860bd37ec18acae19526e3b476a677ef",
+    "say": "908565ca98f66276c02aebf249f1d02b99fb38b1eb91c570d95087f2e21ba0f0",
+    "slot": "5a68019568990f5f7a4626897a9fb45f84505bf7571a68eb230897105e9f8f9c",
+    "ringOf": "e30a3f8b3d14a0a68026c1b80c2a093b517c70445f08b134d2251f90626a4ce7",
+    "good": "845bc44b2538fbc38f8f50c8dc8271725e819a7c80cb5f5fbff8dc239fb15dbc",
+    "bad": "f774783d92ade2a70e511df7c7c90302930c7baa2329ffde8d854d2688759cca",
+    "missShow": "08bda8d1a3159c0c54aac0b76cd5dc9a8db7fa3daa96be73f4a1408633f5d0e9",
+    "hurt": "07dc5c6266761cc61a9a5b49e9482fbac000fd44b824dd8e0198765f2d081457",
+    "snap": "c921b0bf698570fb1e2ba83e5dd051ca241e62f6108535ddf67807f1d40b1111",
+    "nmStep": "d2076f1cf6eff10051078fb55f9092c7c09c805991a04cf733e2b8768ef07e67",
+    "lineXof": "1e92919e1033596e49318cb91427e1b0ac26fcbef478a3e5bac0a5ae128e44e9",
+    "drive": "1ecccd6cced538285c6982d5d2b04943b68a04b1d72c4e30236c2dd2c6d9c2e5",
+    "addNew": "210f1d412b39710325123f206529e435befa2575e12b6210ffc9e1f2bcc80ac1",
+    "shoot": "b42ba7e6976bd8ce653a329c6018edc9cdde7fd7fcce773f1b7e35b3ab36ad5b",
+    "gunOn": "285d9dbdc2425c9e60c6dc3339cb7ee45ef818a849a5a3cffaf8fdb6491cfd41",
+    "gunStop": "68b79a3c432274588059cbc370be0246b412230ae5e2d38f6c3506cefd11235f",
+    "gunHalt": "c7292baab58ccad1f5ec3fa52f60a412e62feec9ff53d55c9300c842628f13a8",
+    "gunDrop": "c2dadff2bf752d3908385e6e2ff4212220ea4d496e6972561523be24838a3cc5",
+    "gunEnd": "4ac248e3713d749c1e08c7226681d043e267cf3a150922b502f541e6beeaea65",
+    "holdT": "eaa5e7ef78143db37db3f3fe7c08fba1b5e74ef09cab21f49f52fce25a728f21",
+    "gunOff": "e4da7c230649fdcae018b0cfb438e650754cb819f236c4d34fabd657b3eab945",
+    "gunFree": "6f0cfe912be4448d361cc47326e36ffcddbbafd027fd765c44e43c4ba2f7c7a5",
+    "gunAt": "5e5fe8061daf11413a731025ec84fc4ea202b8e0f4f85d14584ed32c3dda67df",
+    "gold": "b6bba887e50e96ea83fbbf3a9dd56d49f188532296071320759eb13e38a9396c",
+    "plates": "a86330eeefa480619ea7b3f5bb7124498b0f0f3817a6a57ece674a7739a9dfd0",
+    "bellKey": "46c2c2600f4f923a699d775da5c2b120e4e139a659301bbd2e3662acb85625cc",
+    "mdUp": "0af47098551984ae944d26ec2382efe601b29d8fd7fbf543567c2008efa3191a",
+    "mdMore": "2191ebb2db61a81f7596e3b8cc5e344e6100dfed36035313637ff5adf90c976b",
+    "sAt": "2da6333755fe2a0245dae738818bba57b5494f970da2264d3a582951fa85f98d",
+    "mdStart": "e75623ca51f3122268c506d6128fc48f08d2de1bf949e1ba2c1bae54ec443b28",
+    "mdWarm": "2ca095bf221f5b781e3eb25f1243c554f3c6de13872c127b78f5426e156a9701",
+    "mdSay": "91f2e2e64e732c7d2ad536dfc5cc77de48e8dcd0e58c378329ba7bffda2406b5",
+    "mdNo": "e4732588c0ef3e5dc976dc8bce0b070c8262f9c412f4883dff46b206f28eefa3",
+    "nmRun": "becaf81f28f8ce3f1ebd22493366b857ddd123b7d84fa566648a959ffaa22217",
+    "nmWord": "b9e7c437895dd28c1a876163ade77da7d879e9e991e55315f8273b2402169940",
+    "strikeAt": "69789edeaea24b8d4c08f9bfa00de05aa5f75c73e603f9b891984882813c8f6a",
+    "pop": "f7f5e74f9fb1f3c192eeb394a4543ab51d022fa4a33ebaad97b17186179315e1",
+    "pjOf": "d9676badb0954561146bd8cb8fc9c4c633d4a840c21544fef756d5124230d899",
+    "pullK0": "78154f3dee62d00a2935eac4684b30e5ff5010bac312ad8108cab256d5e28d71",
+    "pullAt": "6bb96b73312534c643270a0e296f47d26d5ec554234b0628ec504d9e1ea3fd14",
+    "guK": "18dcf26e76cfd4f8a9b0dd5faadccb9a788f27f64a46ef1f8aef38e7afe0beb6",
+    "pullOn": "55e6be7f1480c1b7d25737fc99139bd71d3c80d072d772eccdac1087b4dac98d",
+    "releaseAt": "1b009ddb8458ab1ac0fc8fd75adb79e07cea95915a1d9cd5f5abe043c3a9a015",
+    "goOn": "013e18028d7fac9b2fd83a5d2dac0b356f0476484b908be7d5ff7a0a2d896eee",
+    "miss": "5ebd08d306ff40b4a84ffc3f55bf759db08ec61dc05406c2b22ff18872c9f2b8",
+    "bez": "58892b6a6dd02d0adc597afa1f09cf4396b94c0410dbbe87e75991004bf19d47",
+    "clawAt": "9cf08062655be51be6409435823cd7c6e604c65781edc636522c7c570c1516f6",
+    "backLow": "7ed894b75ec53806576750f05cae95de934050f53a55e003e7b3b65866ef3b93",
+    "clawAngle": "10897cc65fb448c5451b23b2401d8cb6d6c5ebedb75935bae78a55b6e65b0a91",
+    "poseHammer": "84b5700c5fc2200481739444a42f1ba4cba219367b4b7101520addf5e9110446",
+    "pullK": "64f5f7e849677363aba10fc0b5eddc939ff88239a65d0b639c71b58ff0276faa",
+    "lieAt": "c421e513f9f444e9f3bbc538de6b88661347757129f60c5b33a470d39753df5e",
+    "vertAt": "48fed10deb150e959ef6a89a6f140c4f829c2125788c67005fb97336ac96c7fb",
+    "playCam": "c5015b9a6bfdfa390e9fddefc4f19e90af9433dd951c1d77a64b15c6dafa1a29",
+    "slope": "b465eb939f85f5c72986ee0fdea30f3f6298216db3393ace22885844c2fc908f",
+    "pose": "3457c47cd46eb9a00bf2767cc82c7204aaaf98a01841932010cac8b3bef5f7bc",
+    "closeCam": "34719cf88ffcd3aaf19b24fcfce6b42a7cb865c1f068bf69b04b2f4544941a91",
+    "stageCam": "29140943bfe86581270bc2d1e3fa32a373775954a339b74769f0a132e2c36916",
+    "bgOf": "18203c332fa83909aa45d01f8bef35e0d4368bd1947cd2d4379eaaf75c559717",
+    "setBack": "5ef270219308954000f1efcb4b109843d8b3e6c60e3ddc18a659a8ae838872fc",
+    "backStep": "03df0fe6dd3842834a37109b4731b65c85f4bb4c82bd9225efa5fbfd965c2081",
+    "mkStars": "83aaf05b64ad3b5f11ac1838b1694baf107979c2172dd74f530787bd70c495a3",
+    "stopDrum": "e2ad79dd7564db4af21afad77a0a0c8579d4ddf140aad210cf2c3a5d2badc94a",
+    "stepT": "1204a1f5bf87c44841473624045c251f05f060a1fdbb1fc832c931342970a6b5",
+    "stepsOf": "1bb49d583641034344f17b9fb14805ea1c24bf5c814c3b42a26815fd99f6ca88",
+    "drum": "a6e3034871d2ff25c8ef6b614be94a7b58f558aa635375e4cb2d6ec4a5b3af68",
+    "ST": "0499ca3049a9ea8d242da297ab80b2a3ef91588a8ce616ac0fe987fcadfa3dbc",
+    "stN": "c3f2083e1403f574032c58eee2e2fa80bc7cf2437a572948e72c42801b4ae292",
+    "mid": "366230141903f8ed132918996cfe79021acfd1fad846556bb42c413fdd02e701",
+    "tapNote": "c79a48a76c75caf6fc2acac13d557f820d0aabaf63d80b336416f8f8bd07ad66",
+    "stTap": "8e66eaadc005f27e18489c5d024d8dc11c472880069a1aa789b3ec54d4bd6791",
+    "stRun": "885a460baa02ae28d3f25b8d553a0e2949e12ea521129450fd4c021891a23046",
+    "resize": "931ce958f26a01e711d30a6cf2236d7c873912ab784e146ce312c230acf08c7e",
+    "ui": "93a1da7d216c44fed7d88cc0523f2ac6b13e709079b68882292b9a9e77df2e08",
+    "label": "3f44f00c018e8dae5b18e34e302dba4ea452c55e85fec12bb3080a6b0168112b",
+    "T_IDLE": "47145d86b62f49c0aac9562f9f56a00ab3814cd8fbe49f6434947e239e6b95ad",
+    "liftOf": "83ef49bf9d45777f418b7103ee9699ed95e0f51d0e78ac31ff87f99cdbf4da57",
+    "toTitle": "55d3e71b646f51bb75f8df5be16b98b6d669fa6906f05d0bccf60eb0f7fd0cb2",
+    "S_NOTE": "91fe58ca197d4bb88e08464431f6c218d83081f6240e071748d32072593aec33",
+    "S_LH": "1c5b48d555f28dba1094e31f9914addaac8e1f0505ea924ccfa73636cf9b2aa7",
+    "S_PT": "7a6e41da76c5b8583a5301599042d43186737340f063b635c673fcbb7cd38553",
+    "sq4": "07fa2b2954a36f7c5d297abb60550321699d9b7e03c9bed6a8cec370caff3bdf",
+    "sq2": "a8740745ea1705c968b31c46f3d32f988569d043756b413978538a265bee24ed",
+    "S_DB": "f261b87208bbf05f7cfaf7ffe4fab11ce2ee3e0efa74a9d647c61b62758e10de",
+    "nwShow": "a7ed4a1e94d7bd534ec42883da47bafa38fb1da034cf3d352ed86c43d36fd72c",
+    "nwDone": "27a6e12eeaef63aea10670885847d02c709d7dd527e00245435028d6828c9f37",
+    "songMake": "965b3d474e225e59e80cf2286cb0c5b44a74882871848687b4928535f2956d83",
+    "songLv": "e1bef2fbe8f0cedb09a365213d81a433cec6a8841b674ec75308b21beb237bfa",
+    "songBpm": "bdc236ff4003387a7f47852d7714b933eef70a689320385ecb317cbd816c3c1c",
+    "toneMake": "13a127345e841a6036113b131b7fc0c31a76be7db9661920c55962f23e856ef2",
+    "tone": "5cc73c30c59478a2d86d68dd53a2a57a8f3d36a3dace9f1b3626f3a5d6d48047",
+    "toneWarm": "b3f969f94cd3e3b05351b8fe7860283ab7f8a7635b0dbf587dbf4dd0340ff35c",
+    "songHit": "c55d6a73945fe5e10d35b5e41f2d510dad0afa4b556ae7b73a868eb8a9c66fd0",
+    "songStep": "45d3e259b724dee83b6e72cc83df3941cec43fc630906c14e33e028dd4c630ac",
+    "songHs": "cb60b79a7e272a24292bd5a8e4890c68acca079b59c267f1b3ec60276baea303",
+    "tagT": "b19056ac09cbea8ffaa81acd8c372af66c921e614672ac546c92688509696cb7",
+    "songRk": "c4ab02781470061678d210e64e234f3c87bf608d6829abffd36d7eb60927138a",
+    "songList": "88f3176efaf97551d3f2577f8995f5a73d4e456f66ea364854b599b21a455282",
+    "songGo": "bbc65eca09a7e181ea41715a9d5a56216aec3789cc97fd2fa8f8994cc47e3f0c",
+    "sgCount": "d8c0b39a7ad72ad8f19859b8a425f83fc7d4d3da2deba8f1b1ff7086e58ad42e",
+    "songTz": "11eb30069bad2c5e59c5dc0f72321dd4f5590f390edb0aaba8842adeb14a0e50",
+    "songTs": "a12e25c1f7e570c87a5065efa35453051de3f84cefed9bdd0f6df9761b99afcd",
+    "songLift": "c6efe15a1e5b4ffbb54d70388b22280409abc2fe4a8b95ab8ff73c8cc13b8814",
+    "songFit": "c079747cc79eeedaca57741160c33fab28ddbf74e1ff55bd56ba88a128dbfc99",
+    "songEnd": "8255856f6751e86914e5d928d701388861c75e868cff80200c81b926160c13a7",
+    "tip": "bb11ca8e303f5fdd948232f02f2b34160c248c5ea7512d731cfd503f42277d1b",
+    "start": "617fe206589ed10ad0314cd959ee9937280a1a0ea397638b404f07216401201a",
+    "dropSites": "a996489b79b5ecfa947b1abe91f7064b732312b014fc6c11639708f37d94c6c7",
+    "stageOf": "4f2c3a027be076c108d3379913f2bb5110bda2ae4587240ab2e194a31921df5f",
+    "sproutStep": "5b99c38626d14a764f6566578d7dc3cc7c066f42c784b1c3297d7e4e0eff145a",
+    "siteX": "12fe684ed427de14f490b83c52eb691f68c6f78774d2eae61f996395e59ab767",
+    "frame": "b29d44c1992c598e6065e4ac71cd8c2ce6b886c6d1c51b3bb22bcdd09f2f42ed",
+    "placeStage": "0aa263288b3940d9a5c68db1a27fecdddb039a9cc645de840d1021967bb93be8",
+    "finish": "5bc2121d1d8bebf00999bfd061c23f7240cf52fd0b43fb4731a5a636a43095bb",
+    "lvName": "64673fad835ba189ef578db575be8da88b271aa7406b18f56bcbd67e6376f12d",
+    "rkSet": "07f0e8c068eaca5bd27bf67f0c5ca42144336760cfde780dc484f44bde222475",
+    "endlessSet": "26d3bd4a7c7d7b97c947f31d59e6f12b9c3bb2b3ee6e3b703b7935f47e75aeb7",
+    "restOpen": "f278e3e9d2e9f56fb8d17d3b2191c3fef6ab242cbe5d4f256efd308933845306",
+    "showResult": "b2071c9074c78a2979484607710e87b454bdfa1ad271454060b66d1a80f7c9ee",
+    "t0T": "ab813276df257504fac3dc9ca2f2ae8b2d3273c924fb41002e354d873787d706",
+    "lastWord": "ffb05d26a2e1d0dcea34dc5979cf8462e47b2af0a3727b55300cad244880ff16",
+    "FLT": "8e0d7d697b60adec9cbe93eb3165fcd6ece18c05770bce890b0124d3cae17012",
+    "ownSeed": "aac40fd2c3690b3caf0c7ed1d97d6b8872f593351680727405ebfd86c647f10a",
+    "epShow": "b5bda9ac25bf8b0fdf54810bb937bd6d52cc1f1b69e27759652675276cc29d2b",
+    "epEt": "b6084486485fc61ab934ed1e2a3e232af3d0d06fe182d075cd1e0f657bc6e2e9",
+    "epNext": "68d240ba79771279eb6ab1100c2562fcfadd1b3e895a17e669bdf358f1393d4b",
+    "flyStart": "0598207c482e80b204f256aa05234abb2a16882e84d19d7acb7050ea5046797f",
+    "flyStep": "7be14e168e93cf60c2861ef8f170548175ae84ab4751e7f21ad4134a43bb73b9",
+    "epGo": "360b3b2c1c582f3da7975386c4e552c526df421ee00c61f5b30208b777a2f6b2",
+    "popSnd": "fe6c56f8544a24f4e17feb40181d85a55c6e19dcc870ae11c3bd2a40064142de",
+    "boardDone": "51e6658c6776cd96b2df8db3da8b1f6d2266eecf791add3b6a886acea523f5c1",
+    "tick": "02048fad1d69e54dba799214e5a6ad70c34a7089b4a31e779831cc98c438ad12",
+    "endView": "8f387a86ef7c796ec7bece751b0b513890a16b7867ff757670372accc12f373b",
+    "demoNext": "1fe1be9dad4dedadc83271dcab46937b9bbae5021c2403f4bfac5e42f655eea0",
+    "demoGo": "fd2e5cd808b8ed5e43263876bb8210e9a9d2a76b196f8e332d8deaecfde2740a",
+    "startAt": "3b8990a20c5819adb0d1bdf2135fda7a91657c240c9cd06720e7b7dfbab5bd5c",
+    "render": "8cd54abe25c17be430b7c507d33332ba64e16579f313221ce5ecc7dfddb194a6",
+    "tLate": "9531105aae947c80d2677c5ea09e76612e11369705e6563973e7399ea3b211d8",
+    "laneAt": "e94556bc42d7e4bbb97ec8d6bb4cf27b5bf3dc3e58155ebe524c41a7d9795d80",
+    "fst": "df1290542c880a27c1fb663dd57d1453184c97ffbea3518e9adf57e4120a0293",
+    "calNew": "0542c19aab0c04e13dab93da2ceff08974d4a9d541a75aae484ff7684afb679b",
+    "calSay": "0638d80d790bed844fb1f9197f112948b0616a4733cfc03bd6b04b492178c1ff",
+    "calOpen": "6615d1ddbc7eca37c3768e0a7bbe8085d98765bf83d539f2a35d58c06857648f",
+    "calBeat": "cd4f5952b67c37dce358765f679666a98304822f590eaed4d09654db9cd0711f",
+    "calTap": "108ac933a1dbb8a653d50c862ae0645d0096d32321bdc02fb42d1a445479d20e",
+    "calEnd": "f5e247b54fb234ec376aaeae45c36d6decd99d49e201ae050e0dbe3383f9d446",
+    "calClose": "73eaf828667a2fdb662fb406f23af9a61c1203f83fea1165f8485d20d63218bd",
+    "tap": "0007fd2b753f487ecb7c6cf240e3efb5a54aed144fb0fd0081c7befd4ed5234f",
+    "lift": "fab80a210db882f1992f870ae6eae2c3dba618e87c383e19e557c6e6e86553aa",
+    "inBtn": "452980f0503c788acf9ba74818d41124f51f5899bd0c85c54cd0a3db722f8c3e",
+    "boxOn": "daed50e10cac51f31c75a9f00152d991da7f71422d1a21485a92e995592c34d5",
+    "gameSeen": "6119c20373e62642e0d9ba0dfa73110fd4481e8ee67851e771e9acf7503ee430",
+    "keyAct": "31823239256a8b103d4979dedf95e10c8be25234c3638ed91e4cdfac80feb7f4",
+    "warm": "680ff3044b335ef0ffc579414b76338614389a5dae58e85a0f702503210941cd",
+    "opener": "de77faeff37ffb22054db82d1de8623872a2deb9bc3c30fe9599e121b4b6fe9e",
+    "pageLoad": "b1832307a9dd7bb6602d832498e9a8f9e629edac1012eecc6e66cbcd01c54ab3",
+    "jamWatch": "71e1828feddef7bce5a588b3a0526709fe5741b44e7d30291d869a4e595098fc",
+    "jamNote": "a055da448c96d7e802a583d6da6ca904c5c3e43112aeb9493483cab28c80b4f7",
+    "jamShow": "c13329d9141b30b4d8d46250418b03f777aebee47b16f3214d39f1818da1c3b7",
+    "pageStep": "8c72c20d3a33d0636c4726411da96fd37d4625938324a6eda85f430fbf8ff741",
+    "pagesReady": "26cd17605a66c1f6e1cadb205db869b3fbf18928b4acbce5fbf3af6d124003dd"
+  },
+  "values": {
+    "LEAD": "5593b1c092c7d1d0c194e984aa031df66bf93e5d90b9485920124b14eff11890",
+    "LEADB": "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3"
+  },
+  "valueText": {
+    "LEAD": ".12",
+    "LEADB": "8"
+  }
+}

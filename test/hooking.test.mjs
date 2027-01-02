@@ -27,6 +27,8 @@ const generateSrc = readFileSync(new URL("../scripts/generate-bindings.mjs", imp
 assert.match(generateSrc, /--from-game/);
 assert.match(generateSrc, /META\.matches/);
 assert.match(generateSrc, /\/games\/kanaderu/);
+assert.match(generateSrc, /Kanaderu drift report/);
+assert.match(generateSrc, /snapshot\.json/);
 
 for (const name of HOOK_NAMES) globalThis[name] = function () { return name; };
 Object.assign(globalThis, {
