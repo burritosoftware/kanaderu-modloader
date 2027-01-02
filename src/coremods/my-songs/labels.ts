@@ -14,7 +14,10 @@ export const songsText = {
   missing: ["Select the audio file", "音源を選択してください", "오디오 파일을 선택하세요", "เลือกไฟล์เสียง"],
   untitled: ["Untitled", "無題", "제목 없음", "ไม่มีชื่อ"],
   delete: ["Delete", "削除", "삭제", "ลบ"],
+  single: ["1 nail", "釘 1 本", "못 1개", "ตะปู 1 ตัว"],
   count: ["{count} nails", "釘 {count} 本", "못 {count}개", "ตะปู {count} ตัว"],
+  playSong: ["Play", "プレイ", "플레이", "เล่น"],
+  emptyChart: ["This chart has no nails.", "この譜面には釘がありません。", "이 채보에는 못이 없습니다.", "ชาร์ตนี้ไม่มีตะปู"],
   play: ["Play", "再生", "재생", "เล่น"],
   libraryHint: ["Saved songs appear in Song mode on this device. Export a .kanaderu chart and keep its audio separately.", "保存した曲はこの端末の曲モードに表示されます。.kanaderu 譜面と音源は別々に保管してください。", "저장한 곡은 이 기기의 곡 모드에 표시됩니다. .kanaderu 채보와 오디오는 따로 보관하세요.", "เพลงที่บันทึกจะแสดงในโหมดเพลงบนอุปกรณ์นี้ เก็บไฟล์เสียงแยกจากชาร์ต .kanaderu"],
   remove: ["Delete this saved song and its audio from this device?", "この端末から保存した曲と音源を削除しますか？", "이 기기에서 저장한 곡과 오디오를 삭제할까요?", "ลบเพลงและไฟล์เสียงที่เก็บไว้ในอุปกรณ์นี้ไหม"],
@@ -29,7 +32,11 @@ export const songsText = {
 
 export type Key = keyof typeof songsText;
 
+export function formatLabel(api: KanaderuApi, labels: readonly [string, string, string, string], count: number): string {
+  const [en, ja, ko, th] = labels;
+  return api.t({ en, ja, ko, th }, { count });
+}
+
 export function translate(api: KanaderuApi, key: Key, count = 0): string {
-  const [en, ja, ko, th] = songsText[key];
-  return api.t({ en: key === "count" && count === 1 ? "1 nail" : en, ja, ko, th }, { count });
+  return formatLabel(api, songsText[key === "count" && count === 1 ? "single" : key], count);
 }

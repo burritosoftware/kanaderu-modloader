@@ -122,6 +122,26 @@ export const STRINGS: Record<string, Translation> = {
     ko: "{title}\n노트 {count}개, 홀드 {holds}개\n곡: {song}\n이 채보는 곡 모드 목록 맨 위에서 고를 수 있습니다.",
     th: "{title}\nโน้ต {count} ตัว โฮลด์ {holds} ตัว\nเพลง: {song}\nเลือกชาร์ตนี้ได้ที่ด้านบนของรายการโหมดเพลง"
   },
+  "Invalid or unsupported level file": {
+    ja: "譜面ファイルが壊れているか、形式に対応していません",
+    ko: "잘못되었거나 지원하지 않는 채보 파일입니다",
+    th: "ไฟล์ชาร์ตไม่ถูกต้องหรือเป็นรูปแบบที่ไม่รองรับ"
+  },
+  "Invalid or unsupported audio file": {
+    ja: "音源ファイルが壊れているか、形式に対応していません",
+    ko: "잘못되었거나 지원하지 않는 오디오 파일입니다",
+    th: "ไฟล์เสียงไม่ถูกต้องหรือเป็นรูปแบบที่ไม่รองรับ"
+  },
+  "Custom song exceeds the 24-hour limit": {
+    ja: "曲の長さが上限の24時間を超えています",
+    ko: "곡 길이가 제한 시간인 24시간을 초과합니다",
+    th: "เพลงยาวเกินขีดจำกัด 24 ชั่วโมง"
+  },
+  "Overlapping holds are not supported": {
+    ja: "長押しの区間が重なっている譜面には対応していません",
+    ko: "긴 노트가 서로 겹치는 채보는 지원하지 않습니다",
+    th: "ไม่รองรับโน้ตกดค้างที่ซ้อนกัน"
+  },
   "Could not restore the saved chart.": {
     ja: "保存した譜面を復元できませんでした。",
     ko: "저장한 채보를 복원하지 못했습니다.",
@@ -187,6 +207,9 @@ export const STRINGS: Record<string, Translation> = {
     ko: "ADOFAI 메뉴에서 불러오세요",
     th: "โหลดจากเมนู ADOFAI"
   },
+  "NEW": { ja: "新着", ko: "신규", th: "ใหม่" },
+  "Endless": { ja: "エンドレス", ko: "엔드리스", th: "ไม่มีที่สิ้นสุด" },
+  "Unrated": { ja: "未設定", ko: "미지정", th: "ยังไม่ระบุ" },
   "Difficulty": {
     ja: "難しさ",
     ko: "난이도",
@@ -202,10 +225,10 @@ export const STRINGS: Record<string, Translation> = {
     ko: "ADOFAI 채보를 불러온 뒤 곡 목록에서 고르세요.",
     th: "โหลดชาร์ต ADOFAI แล้วเลือกจากรายการเพลง"
   },
-  "No Fail (custom only)": {
-    ja: "No Fail（ゲームオーバーなし、カスタムのみ）",
-    ko: "No Fail (실패 방지, 커스텀만)",
-    th: "No Fail (เล่นต่อแม้พลาด, เฉพาะชาร์ตกำหนดเอง)"
+  "No Fail": {
+    ja: "No Fail（ゲームオーバーなし）",
+    ko: "No Fail (실패 방지)",
+    th: "No Fail (เล่นต่อแม้พลาด)"
   },
   "Score ({features} used)": {
     ja: "得点（{features}使用）",
@@ -227,16 +250,26 @@ export const STRINGS: Record<string, Translation> = {
     ko: "점수 (Autoplay 사용)",
     th: "คะแนน (ใช้ Autoplay)"
   },
-  "Autoplay (custom only)": {
-    ja: "Autoplay（自動プレイ、カスタムのみ）",
-    ko: "Autoplay (자동 플레이, 커스텀만)",
-    th: "Autoplay (เล่นอัตโนมัติ, เฉพาะชาร์ตกำหนดเอง)"
+  "Autoplay": {
+    ja: "Autoplay（自動プレイ）",
+    ko: "Autoplay (자동 플레이)",
+    th: "Autoplay (เล่นอัตโนมัติ)"
+  },
+  "COMBO": {
+    ja: "コンボ",
+    ko: "콤보",
+    th: "คอมโบ"
   },
   "Combo counter": {
     ja: "コンボ表示",
     ko: "콤보 표시",
     th: "ตัวนับคอมโบ"
   },
+  "Skip intro": { ja: "カウントインをスキップ", ko: "카운트인 건너뛰기", th: "ข้ามช่วงนับถอยหลัง" },
+  "Skip outro": { ja: "結果へ進む", ko: "결과로 건너뛰기", th: "ข้ามไปหน้าผลลัพธ์" },
+  "Gameplay": { ja: "ゲームプレイ", ko: "게임 플레이", th: "การเล่นเกม" },
+  "SFX": { ja: "効果音", ko: "효과음", th: "เสียงเอฟเฟกต์" },
+  "{name} volume": { ja: "{name}の音量", ko: "{name} 음량", th: "ระดับเสียง{name}" },
   "Nail sounds": {
     ja: "釘の音",
     ko: "못 소리",
@@ -262,20 +295,15 @@ export const STRINGS: Record<string, Translation> = {
     ko: "효과음 다시 켜기",
     th: "เปิดเสียงเอฟเฟกต์ทั้งหมด"
   },
-  "Scrubber (custom only)": {
-    ja: "Scrubber（再生位置の調整、カスタムのみ）",
-    ko: "Scrubber (재생 위치 조절, 커스텀만)",
-    th: "Scrubber (เลื่อนตำแหน่งเพลง, เฉพาะชาร์ตกำหนดเอง)"
+  "Scrubber": {
+    ja: "Scrubber（再生位置の調整）",
+    ko: "Scrubber (재생 위치 조절)",
+    th: "Scrubber (เลื่อนตำแหน่งเพลง)"
   },
-  "Song (custom only)": {
-    ja: "曲（カスタムのみ）",
-    ko: "곡 (커스텀만)",
-    th: "เพลง (เฉพาะชาร์ตกำหนดเอง)"
-  },
-  "Scroll speed (custom only)": {
-    ja: "Scroll speed（スクロール速度、カスタムのみ）",
-    ko: "Scroll speed (스크롤 속도, 커스텀만)",
-    th: "Scroll speed (ความเร็วการเลื่อน, เฉพาะชาร์ตกำหนดเอง)"
+  "Scroll speed": {
+    ja: "Scroll speed（スクロール速度）",
+    ko: "Scroll speed (스크롤 속도)",
+    th: "Scroll speed (ความเร็วการเลื่อน)"
   }
 };
 

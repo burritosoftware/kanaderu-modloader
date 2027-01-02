@@ -36,7 +36,7 @@ export function isCustomSong(song: unknown): song is CustomSong {
     && (song as CustomSong).id.startsWith(CUSTOM_PREFIX);
 }
 
-export function makeCustomSong(): CustomSong {
+export function makeCustomSong(fallback = t("Custom")): CustomSong {
   const duration = Math.max(state.chart ? state.chart.endTime : 0, songDuration(), 1);
   const byTime = Math.ceil(duration / BOARD_SEC) + 16;
   const boards = Math.max(8, (state.lastBoard || 0) + 8, byTime);
@@ -51,7 +51,7 @@ export function makeCustomSong(): CustomSong {
   const lastEighth = boards * 16;
   return {
     id: CUSTOM_PREFIX + state.sourceId,
-    name: (state.chart && state.chart.song) || t("Custom"),
+    name: (state.chart && state.chart.song) || fallback,
     by: (state.chart && (state.chart.artist || state.chart.author)) || "",
     h: getSongH(),
     n: boards,
@@ -59,7 +59,7 @@ export function makeCustomSong(): CustomSong {
     up: 0,
     end: 0,
     q0,
-    ev: { [lastEighth]: {} },
+    ev: { [lastEighth]: { p: [] } },
     c,
     lh: {},
     loud: {},

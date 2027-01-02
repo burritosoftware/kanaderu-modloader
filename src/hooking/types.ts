@@ -20,7 +20,7 @@ export type GameMesh = {
 export type GameObject3D = {
   position: { x: number; y: number; z: number; set(x: number, y: number, z: number): void };
   rotation: { copy(other: unknown): void; set(x: number, y: number, z: number): void };
-  scale: { set(x: number, y: number, z: number): void; multiplyScalar(n: number): void };
+  scale: { copy(other: GameObject3D["scale"]): void; set(x: number, y: number, z: number): void; multiplyScalar(n: number): void };
   visible: boolean;
   add(...objects: unknown[]): void;
 };
@@ -32,9 +32,13 @@ export type GameBoard = {
   pl: Array<{ hp?: number; M?: unknown; m?: { parent?: GameObject3D } }>;
 };
 
+export type PlatePart = { r: number; i: number; e: [number, number, number] };
+export type ChartRow = [number, number, number, PlatePart?];
+
 export type GameHammer = {
   u: {
     hold: GameNote | null;
+    gun?: { r: NonNullable<GameNote["run"]>; pid?: string; snd: [unknown, GameNote][] } | null;
     pid?: string;
     tick?: number;
   };
@@ -59,6 +63,8 @@ export type GameNote = {
   bd: GameBoard;
   pk: GameBoard["pl"][number];
   custom?: unknown;
+  i?: number;
+  run?: { L: GameNote[]; mi?: number; fr?: number; y: number };
   hd?: number;
   pd?: number;
   th?: number;
@@ -99,13 +105,15 @@ export type NailSpec = {
 declare global {
   var LANG: string | undefined;
   var plan: (i: number) => GamePlan;
-  var chart: (i: number) => Array<[number, number, number]>;
+  var chart: (i: number) => ChartRow[];
   var addRow: (i: number) => GameBoard;
   var grow: (ts: number) => void;
   var tick: (dt: number) => void;
+  var stopDrum: () => void;
   var drum: (ts: number) => void;
   var start: (h?: number) => unknown;
   var buildRun: () => unknown;
+  var lineXof: (ts: number) => number;
   var strikeAt: ((ts: number, lane: number, pid: number | string) => void) | undefined;
   var releaseAt: ((ts: number, lane: number, pid?: number | string) => void) | undefined;
   var hurt: (p: GameBoard["pl"][number] | null | undefined, x?: unknown) => void;
@@ -132,6 +140,8 @@ declare global {
   var latency: () => number;
   var bpmOf: ((i: number) => number) | undefined;
   var freeRow: (board: GameBoard) => void;
+  var MED: boolean;
+  var gunOn: (note: GameNote, ts: number, hammer: GameHammer["u"], pid: string) => void;
   var drive: (note: GameNote, ts: number, hammer: GameHammer["u"], ez: number) => void;
   var pullOn: (note: GameNote, ts: number) => void;
   var easy: ((i: number) => number) | undefined;

@@ -40,7 +40,7 @@ function mount(api: KanaderuApi) {
 
   function status(key?: Key) {
     message = key;
-    const hint = brush === 4 ? "holdHint" : brush === 5 ? "eraseHint" : "instructions";
+    const hint = brush === 5 ? "plateHint" : brush === 4 ? "holdHint" : brush === 7 ? "eraseHint" : "instructions";
     ui.status.textContent = key ? t(key) : t("count",project().notes.length) + " · " + t(hint);
     ui.status.style.color = key && ["invalid","storage","collision","range","empty"].includes(key) ? "#a22c18" : "";
   }
@@ -73,14 +73,16 @@ function mount(api: KanaderuApi) {
       b.classList.toggle("k",brush === i+1);
       b.setAttribute("aria-pressed",String(brush === i+1));
     });
-    ui.add.disabled = brush === 5;
+    ui.add.disabled = brush === 7;
     for (const b of [ui.undo,ui.redo,ui.add,ui.copy]) b.style.opacity = b.disabled ? "0.42" : "1";
     const note = selectedNote();
     ui.inspector.hidden = !note;
     if (note) {
       ui.start.value = String(note.t);
       ui.release.value = String(endOf(note));
-      ui.release.parentElement!.hidden = note.kind !== "hold";
+      ui.release.parentElement!.hidden = note.kind === "tap";
+      ui.strikes.parentElement!.hidden = note.kind !== "plate";
+      ui.strikes.value = String(note.kind === "plate" ? note.count : 5);
       ui.size.value = String(Math.round(100*(note.scale ?? 1)));
       ui.type.value = String(nailType(note));
     }
@@ -125,7 +127,7 @@ function mount(api: KanaderuApi) {
     select(-1);
   }
   function place() {
-    if (brush === 5) return;
+    if (brush === 7) return;
     const p = project(), time = snap(p,cursor);
     edit(-1, createNote(brush as Nail,time,round(time+beat(p))));
   }
@@ -161,15 +163,15 @@ function mount(api: KanaderuApi) {
       change({...project(),[key]:control.valueAsNumber / (key === "volume" ? 100 : 1)},selected);
     };
   }
-  for (const control of [ui.start,ui.release,ui.size,ui.type]) {
+  for (const control of [ui.start,ui.release,ui.strikes,ui.size,ui.type]) {
     control.onchange = () => {
       const n = selectedNote();
       if (!n) return;
       if (!control.value || !control.validity.valid) { status("range"); render(); return; }
       const type = Number(ui.type.value) as Nail;
       const start = ui.start.valueAsNumber;
-      const end = n.kind === "hold" ? ui.release.valueAsNumber : round(start + beat(project()));
-      edit(selected,control === ui.start ? moveNote(n,start) : createNote(type,start,end,ui.size.valueAsNumber/100));
+      const end = n.kind !== "tap" ? ui.release.valueAsNumber : round(start + beat(project()));
+      edit(selected,control === ui.start ? moveNote(n,start) : createNote(type,start,end,ui.size.valueAsNumber/100,ui.strikes.valueAsNumber));
     };
   }
 
@@ -282,8 +284,8 @@ function mount(api: KanaderuApi) {
     if (busy || !project().notes.length) return status(busy ? "loading" : "empty");
     if (api.getMode() !== "title") return;
     close();
-    testSource ??= custom!.registerSource({id:"editor-preview"});
-    testSource.set(chartForPlay(project(),t("untitled")),preview.track?.buffer);
+    testSource ??= custom!.registerSource({id:"editor-preview",title:"Untitled"});
+    testSource.set(chartForPlay(project()),preview.track?.buffer);
     if (fromHere) custom!.seekTo(cursor);
     testSource.play();
   }
@@ -299,7 +301,7 @@ function mount(api: KanaderuApi) {
     if ((e.ctrlKey || e.metaKey) && (key === "z" || key === "y")) travel(e.shiftKey || key === "y");
     else if (e.ctrlKey || e.metaKey || e.altKey) return;
     else if (e.code === "Space") { if (!e.repeat) play(); }
-    else if (/^[1-5]$/.test(key)) choose(Number(key));
+    else if (/^[1-7]$/.test(key)) choose(Number(key));
     else if (key === "arrowleft" || key === "arrowright") {
       const delta = step(project()) * (key === "arrowleft" ? -1 : 1);
       const n = selectedNote();
@@ -353,7 +355,7 @@ let dispose: (() => void) | undefined;
 export const editorMod: KanaderuMod = {
   id: "editor",
   name: "Chart editor",
-  version: "1.0.0",
+  version: "1.0.1",
   load(api) { dispose = mount(api); },
   unload() { dispose?.(); dispose = undefined; }
 };

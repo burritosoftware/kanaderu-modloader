@@ -13,15 +13,18 @@ const rows = new Set();
 const list = { insertBefore(button) { inserts++; rows.add(button); } };
 const template = {
   cloneNode() {
-    const labels = { b: {}, small: {}, em: {
+    const labels = { b: {}, small: {
+      set textContent(text) { this.artist = text; this.tags = []; },
+      append(tag) { this.tags.push(tag.textContent); }
+    }, em: {
       style: {}, removeAttribute(key) { delete this[key]; },
       setAttribute(key,value) { this[key] = value; },
       append(node) { this.textContent += node.textContent; }
     } };
     return {
-      querySelector: key => labels[key],
+      style: {}, querySelector: key => labels[key],
       addEventListener(type, handler) { this[type] = handler; },
-      setAttribute() { paints++; },
+      setAttribute(key, value) { if (key === "aria-label") paints++; this[key] = value; },
       remove() { rows.delete(this); }
     };
   }
@@ -37,11 +40,16 @@ let starts = [];
 Object.assign(globalThis, {
   window: globalThis, LANG: "en", __kanaderuDisabled: ["adofai", "qol", "editor"],
   document: {
-    createElement: () => ({}),
-    querySelector: key => key === "#sgl .sg" ? template : null,
+    createElement: () => ({ style: {} }),
+    querySelector: key => key === "#sgl .sg:not(.all):not([data-custom-song])" ? template : null,
     getElementById: id => id === "sgl" ? list : id === "rk" ? rank : id === "rkn" ? notice : null
   },
   mode: "title", SONG: null, songLast: null, songH: 1, dbg: {},
+  strikeAt(ts) {
+    const x = lineXof(ts);
+    const b = boards.find(b => Math.abs(b.x + x) <= MD.L / 2);
+    return b && [ts, b.pl[0], -x - b.x];
+  },
   start(h) { starts.push(h); globalThis.mode = "play"; },
   toTitle() { globalThis.mode = "title"; globalThis.SONG = null; },
   songGo(song) { stock++; globalThis.SONG = song; globalThis.start(); },
@@ -107,12 +115,48 @@ row.click();
 assert.equal(empty, 1);
 assert.throws(() => service.registerSource({ id: "editor" }), /duplicate/);
 const draft = { song: "Test", notes: [{ kind: "hold", t: 2, end: 4 }, { kind: "tap", t: 1 }] };
+const untitled = service.registerSource({ id: "language-test", title: "Untitled" });
+untitled.set({ song: "", stars: 7, notes: [] });
+const translated = [...rows].find(button => button.id === "sg_language-test");
+for (const [lang, title, difficulty] of [
+  ["ja", "無題", "難しさ"], ["ko", "제목 없음", "난이도"], ["th", "ไม่มีชื่อ", "ความยาก"], ["en", "Untitled", "Difficulty"]
+]) {
+  globalThis.LANG = lang;
+  i18nDom();
+  assert.equal(translated.querySelector("b").textContent, title);
+  assert.equal(translated.querySelector("em")["aria-label"], difficulty + " 7/10");
+  untitled.play();
+  assert.equal(SONG.name, title);
+  toTitle();
+}
+untitled.dispose();
+const update = service.registerSource({ id: "plates", color: "#123456", badge: "new" });
+update.set({ song: "Cross-board", notes: [
+  { kind: "plate", t: 3.5, end: 4.5, count: 5 }, { kind: "tap", t: 5, type: 6 }
+] });
+const painted = [...rows].find(button => button.id === "sg_plates");
+assert.equal(painted.style.backgroundColor, "#123456");
+assert.deepEqual(painted.querySelector("small").tags, ["Custom", "NEW"]);
+globalThis.LANG = "ja";
+i18nDom();
+assert.deepEqual(painted.querySelector("small").tags, ["カスタム", "新着"]);
+globalThis.LANG = "en";
+i18nDom();
+globalThis.MED = true;
+update.play();
+assert.equal(MED, false);
+assert.deepEqual(chart(0), [14, 15, 16, 17, 18].map((k, i) => [k, 5, 0, { r: 3.5, i, e: [0, 18, 5] }]));
+assert.deepEqual(chart(1), [[4, 6, 0]]);
+toTitle();
+update.dispose();
+starts.length = 0;
 const mark = row.querySelector("em");
 assert.equal(mark.textContent, "Custom");
 for (const stars of [1, 10]) {
   source.set({ ...draft, stars });
   assert.equal(service.chart().stars, stars);
   assert.equal(mark.textContent, "★" + stars);
+  assert.deepEqual(row.querySelector("small").tags, ["Custom"]);
   assert.equal(mark["aria-label"], "Difficulty " + stars + "/10");
 }
 for (const stars of [0, -1, 11, 1.5, NaN, "5", null]) {
@@ -120,8 +164,10 @@ for (const stars of [0, -1, 11, 1.5, NaN, "5", null]) {
   assert.equal(mark.textContent, "★10");
 }
 source.set(draft);
-assert.equal(mark.textContent, "Custom");
-assert.equal(mark["aria-label"], undefined);
+assert.equal(mark.textContent, "★?");
+assert.equal(mark["aria-label"], "Unrated");
+assert.deepEqual(row.querySelector("small").tags, ["Custom"]);
+assert.equal(row["aria-label"], "Test Custom Unrated");
 assert.throws(() => source.set({ song: "", notes: [{ kind: "hold", t: 4, end: 3 }] }));
 // Reject unbounded inputs without allocating board arrays or replacing the draft.
 for (const invalid of [
@@ -143,7 +189,7 @@ row.click();
 assert.deepEqual(starts, [1]);
 assert.equal(dbg.used, true);
 assert.equal(service.active(), true);
-assert.deepEqual(chart(0), [[0, 1, 0], [0, 4, 0]]);
+assert.deepEqual(chart(0), [[4, 1, 0], [8, 4, 0]]);
 assert.equal(draft.notes[0].seen, undefined);
 const again = songLast;
 assert.notEqual(previewSong.id, again.id);
@@ -167,6 +213,11 @@ assert.equal(service.active(), true);
 toTitle();
 songGo({ id: "stock" });
 assert.equal(stock, 1);
+toTitle();
+const shuffle = { id: "all", med: 1 };
+songGo(shuffle);
+assert.equal(SONG, shuffle);
+assert.equal(service.isCustomTrack(), false);
 assert.equal(songEnd(), 3);
 assert.deepEqual(rankings, ["setup", "run", "report"]);
 assert.equal(best, 500);
@@ -226,6 +277,51 @@ for (const handler of [() => { throw Error("start failed"); }, () => {}]) {
 source.play();
 assert.equal(service.active(), true);
 toTitle();
+
+// Hard mode rolls a fresh nail height each time a board is built.
+{
+  const line = { position: { x: 0 } };
+  const ts = 7.25;
+  Object.assign(globalThis, {
+    SPB: 1, BB: 8, MD: { L: 8, ahead: 2 }, now: () => ts, lineXof: t => 2 * t,
+    lines: [line], boards: [], notes: [], nextB: 0, hams: [], freeRow() {}
+  });
+  let height = 1.2;
+  const off = loader.api.hook("addRow", (_, i) => {
+    const b = { i, x: -8*i-4, ns: [], pl: [{ m: { parent: line } }] };
+    boards.push(b);
+    for (const [, k] of chart(i)) {
+      const scale = { y: height, copy(other) { this.y = other.y; } };
+      const g = { position: { y: height }, scale, rotation: { copy() {} } };
+      const n = { bd: b, k, g, b: { userData: {} }, h: { userData: {} }, st: 0, y: height, y0: height, S: 1, f: height };
+      b.ns.push(n);
+      notes.push(n);
+    }
+    return b;
+  });
+  source.set({ song: "Height", notes: [{ kind: "hold", t: 0, end: 3 }, { kind: "tap", t: 8 }] });
+  source.play();
+  grow(ts);
+  tick(0.01);
+  boards.find(b => b.i === 1).pl[0].hp = 2;
+  height = 0.4;
+  for (const pct of [200, 50, 150, 100]) {
+    service.setScrollPct(pct);
+    tick(0.01);
+    const nail = notes.find(n => n.k === 1);
+    assert.equal(nail.g.position.y, nail.g.scale.y, "shaft stays planted after a height reroll");
+    assert.deepEqual([nail.f, nail.y0, nail.y], [1.2, 1.2, 1.2]);
+    const original = boards;
+    const x = 8.5 * pct / 100;
+    const b = boards.find(b => Math.abs(b.x + x) <= 4);
+    assert.equal(b.pl[0].hp, 2, "damage follows the plank after a hold");
+    assert.deepEqual(strikeAt(ts, 0, 1), [ts, b.pl[0], -x-b.x]);
+    assert.equal(boards, original);
+  }
+  off();
+  toTitle();
+  assert.equal(strikeAt(ts, 0, 1)[2], -lineXof(ts) + 12, "stock coordinates");
+}
 
 // Count actual row renders rather than timing a machine-dependent benchmark.
 inserts = paints = 0;

@@ -8,7 +8,7 @@ import { mountImportUi, openImportUi, setStatus, refreshImportUi, restoreSession
 export const adofaiMod: KanaderuMod = {
   id: "adofai",
   name: "ADOFAI Importer",
-  version: "1.0.0",
+  version: "1.0.1",
   load(api) {
     const custom = api.use<CustomService>("custom");
     if (!custom) throw new Error("Custom song service unavailable");

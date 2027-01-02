@@ -90,16 +90,16 @@ export function scrubMax(): number {
 function markPassed(ts: number): void {
   if (state.chart) {
     for (const src of state.chart.notes) {
-      const end = src.kind === "hold" ? src.end : src.t;
+      const end = src.kind === "tap" ? src.t : src.end;
       src.autoHit = end < ts - 0.01;
       src.seen = src.autoHit ? 1 : 0;
     }
   }
   for (const note of chartNotes(getNotes())) {
-    if (!note.custom || !note.custom.autoHit) continue;
+    if (!note.custom || !(note.custom.kind === "plate" ? note.tp < ts - 0.01 : note.custom.autoHit)) continue;
     note.st = note.st || 1;
     note.hd = 0;
-    note.y = 0;
+    note.y = note.run?.y ?? 0;
     if (note.g) note.g.position.y = note.y;
   }
 }
@@ -140,6 +140,16 @@ type SeekOptions = { resume?: boolean | null };
 
 export function seekTo(raw: number, opts?: SeekOptions): number {
   return applySeek(raw, opts, false);
+}
+
+// The lead-in contains no chart progress. Re-anchor the existing run
+// without rebuilding boards, changing Again or marking a scrubber seek.
+export function skipLeadIn(): void {
+  if (!state.active || (state.chart?.notes[0]?.t ?? 0) < 0 ||
+      (getMode() !== "wait" && getMode() !== "play") || nowSafe() >= 0) return;
+  stopSong();
+  setClock(0);
+  startSong(0);
 }
 
 export function restoreStart(): void {

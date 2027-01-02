@@ -1,5 +1,6 @@
 import type { KanaderuApi } from "../../../modloader/types.ts";
 import { t, type LocInput, type LocVars } from "../../../i18n/index.ts";
+import { STRINGS } from "../../../i18n/strings.ts";
 import { buildTimeline, parseAdoFai, pickLevelFiles, unzip } from "../chart/index.ts";
 import { log } from "../log.ts";
 import { commitImport, decodeSong, state, type ImportData } from "../service.ts";
@@ -17,13 +18,18 @@ let openButton: HTMLButtonElement | null = null;
 let statusText: LocInput = "Load a chart, then pick it from the Song mode list.";
 let statusVars: LocVars | undefined;
 
-function errorText(err: unknown): string {
-  return t(err instanceof Error ? err.message : String(err));
+function showError(err: unknown, audio: boolean): void {
+  const reason = err instanceof Error ? err.message : String(err);
+  const fallback = audio ? "Invalid or unsupported audio file" : "Invalid or unsupported level file";
+  const error = Object.prototype.hasOwnProperty.call(STRINGS, reason) ? reason : fallback;
+  setStatus(audio ? "Could not decode song: {error}" : "Could not load level: {error}", { error });
 }
 
 function paintStatus(): void {
   const el = document.getElementById(STATUS_ID);
-  if (el) el.textContent = t(statusText, statusVars);
+  if (!el) return;
+  const vars = statusVars?.error ? { ...statusVars, error: t(String(statusVars.error)) } : statusVars;
+  el.textContent = t(statusText, vars);
 }
 
 export function setStatus(text: LocInput, vars?: LocVars): void {
@@ -158,7 +164,7 @@ async function onLevel(ev: Event): Promise<void> {
     log.info("Loaded level", file.name, chartSummary());
   } catch (err) {
     if (level !== levelRevision) return;
-    setStatus("Could not load level: {error}", { error: errorText(err) });
+    showError(err, false);
     log.error("Could not load level", file.name, err);
   }
 }
@@ -173,7 +179,7 @@ async function onSong(ev: Event): Promise<void> {
     await importAudio(new Uint8Array(await file.arrayBuffer()), file.name, request);
   } catch (err) {
     if (request !== audioRevision) return;
-    setStatus("Could not decode song: {error}", { error: errorText(err) });
+    showError(err, true);
     log.error("Could not decode song", file.name, err);
   }
 }

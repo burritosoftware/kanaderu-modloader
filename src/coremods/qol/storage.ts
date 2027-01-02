@@ -2,9 +2,14 @@ export type QolSettings = {
   noFail: boolean;
   autoplay: boolean;
   combo: boolean;
+  skipIntro: boolean;
+  skipOutro: boolean;
   nailSfx: boolean;
   hammerSfx: boolean;
   bgSfx: boolean;
+  nailVolume: number;
+  hammerVolume: number;
+  bgVolume: number;
   muteSfx: boolean;
   scrollPct: number;
 };
@@ -15,9 +20,14 @@ export const defaultQolSettings: QolSettings = {
   noFail: false,
   autoplay: false,
   combo: true,
+  skipIntro: true,
+  skipOutro: true,
   nailSfx: true,
   hammerSfx: true,
   bgSfx: true,
+  nailVolume: 100,
+  hammerVolume: 100,
+  bgVolume: 100,
   muteSfx: false,
   scrollPct: 100
 };
@@ -26,6 +36,11 @@ let current: QolSettings = { ...defaultQolSettings };
 
 function asBool(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
+}
+
+function volume(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.max(0, Math.min(100, Math.round(value))) : 100;
 }
 
 function asScroll(value: unknown, fallback: number): number {
@@ -58,10 +73,15 @@ function normalize(raw: Partial<QolSettings> | null): QolSettings {
   return {
     noFail: asBool(next.noFail, defaultQolSettings.noFail),
     autoplay: asBool(next.autoplay, defaultQolSettings.autoplay),
+    skipIntro: asBool(next.skipIntro, defaultQolSettings.skipIntro),
+    skipOutro: asBool(next.skipOutro, defaultQolSettings.skipOutro),
     combo: asBool(next.combo, defaultQolSettings.combo),
     nailSfx: asBool(next.nailSfx, defaultQolSettings.nailSfx),
     hammerSfx: asBool(next.hammerSfx, defaultQolSettings.hammerSfx),
     bgSfx: asBool(next.bgSfx, defaultQolSettings.bgSfx),
+    nailVolume: volume(next.nailVolume),
+    hammerVolume: volume(next.hammerVolume),
+    bgVolume: volume(next.bgVolume),
     muteSfx: asBool(next.muteSfx, defaultQolSettings.muteSfx),
     scrollPct: asScroll(next.scrollPct, defaultQolSettings.scrollPct)
   };

@@ -3,6 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTimeline, parseAdoFai, unzip } from "../src/coremods/adofai/chart/index.ts";
 
+import { connect, disconnect, publishChart } from "../src/coremods/adofai/service.ts";
+import { normalizeChart } from "../src/coremods/custom/types.ts";
+import { state } from "../src/coremods/custom/runtime/state.ts";
+import { boardOf, chartRows } from "../src/coremods/custom/runtime/spawn.ts";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const charts = path.join(root, "charts");
 
@@ -77,6 +82,22 @@ if (fs.existsSync(zipPath)) {
   assert(files.some((f) => f.name.endsWith("main.adofai")), "Zip contains main.adofai");
   assert(files.some((f) => f.name.endsWith(".ogg")), "Zip contains ogg");
 }
+
+// Exercise the importer boundary and board conversion with older charts.
+connect({
+  registerSource: () => ({
+    clear() {}, dispose() {},
+    set(input) { state.chart = normalizeChart(input); }
+  })
+}, () => {});
+for (const chart of [camellia, yararara, ofnr].filter(Boolean)) {
+  publishChart({ chart });
+  const rows = Array.from({ length: boardOf(chart.endTime) + 1 }, (_, i) => chartRows(i)).flat();
+  assert(rows.length === chart.notes.length, "Imported note count changed");
+  assert(rows.every(([k, type], i) => Number.isFinite(k) && type === chart.notes[i].type),
+    "Legacy nail type or position changed");
+}
+disconnect();
 
 console.log("timeline ok", {
   camellia: camellia ? { notes: camellia.notes.length, first: camellia.notes[0].t, end: camellia.endTime } : null,

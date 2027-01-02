@@ -36,6 +36,8 @@ Here `my-editor` is an example service that your editor would provide with an `o
 | `id` | Required nonempty string unique across all sources. Prefix it with your mod ID and keep it stable across edits. Duplicate IDs throw. |
 | `title` | Optional empty or untitled row label. Defaults to the translated “Custom”. |
 | `hint` | Optional second line while empty. Both labels accept a string or an `api.t` translation map. |
+| `color` | Optional CSS background color, such as `"#1b2c63"`. Choose a dark color for contrast with the white label. |
+| `badge` | Use `"new"` or `"endless"` for localized badges, or supply a string or translation map. Badges are cosmetic. The native Shuffle action and rankings stay separate. |
 | `onEmpty()` | Optional callback for an empty row. With no callback the click does nothing. |
 
 The core inserts rows at the top when a stock template is available and restores them after list rebuilds. Each has a distinct synthetic song ID for Again. Avoid hardcoding those internal IDs. Use `sourceId()` to identify your entry.
@@ -117,17 +119,18 @@ Try this file as `practice.json`.
 | --- | --- |
 | `song` | Required string. An empty string uses the row's title. |
 | `artist`, `author` | Optional strings. Artist takes precedence on the second line. |
-| `stars` | Optional integer from 1 to 10. For example, `entry.set({ song: "Practice", stars: 8, notes })` displays ★8 in Song mode. Omit the field to show Custom. The rating describes the chart and does not change gameplay difficulty or enable rankings. |
+| `stars` | Optional integer from 1 to 10. For example, `entry.set({ song: "Practice", stars: 8, notes })` displays ★8 in Song mode. Omit the field to show ★?. Every playable custom song has a localized Custom badge alongside any source badge. The rating describes the chart and does not change gameplay difficulty or enable rankings. |
 | `notes` | Required array. The core copies and sorts notes by start time. |
 | `t` | Finite chart time in seconds relative to audio start. Convert beats, offsets and milliseconds before publishing. |
-| `kind: "tap"` | Optional nail `type` of 1, 2 or 3. Defaults to 1. |
+| `kind: "tap"` | Optional nail `type` of 1, 2, 3 or 6 (Gold). Defaults to 1. |
+| `kind: "plate"` | Type 5 is implicit. Supply a later absolute `end` (up to 16 seconds after `t`) and an integer `count` of 2–64 evenly spaced strikes. For example, `{ kind: "plate", t: 3.5, end: 4.5, count: 5 }` takes one sustained press while the board scrolls. |
 | `kind: "hold"` | Required finite absolute `end` at or after `t`. Type 4 is implicit. |
 | `scale` | Optional positive visual multiplier per nail. |
-| `endTime` | Optional duration in seconds. The core extends it to include the last tap or hold release. |
+| `endTime` | Optional duration in seconds. The core extends it to include the last tap, hold release or plate end. |
 | `pitch` | Positive audio playback rate, default 1. For 2× playback divide original timestamps and duration by 2 yourself. |
 | `volume` | Nonnegative audio gain, default 1. Use 0 for silence. |
 
-The runtime uses a single lane. Overlapping holds are rejected. One hold may start at the exact instant another ends. Avoid taps inside holds and duplicate release taps. Scroll freezes during a hold while song time continues. Supply absolute song times without subtracting hold durations. Convert format-specific effects into ordinary timing, nail types and scale. Validate your format's limits and reject malformed input before publishing. Invalid note times, types or ranges throw synchronously. The core limits timestamps, chart length and pitch-adjusted audio duration to 24 hours to bound board allocation. Validation failures leave the previous entry intact. Encoded audio is checked once decoded. If deferred decoding fails, the chart continues without audio.
+The runtime uses a single lane. Overlapping holds are rejected. A plate occupies its entire interval including both endpoints. One hold may start at the exact instant another ends. Avoid taps inside holds and duplicate release taps. Scroll freezes during a hold while song time continues. Supply absolute song times without subtracting hold durations. Convert format-specific effects into ordinary timing, nail types and scale. Validate your format's limits and reject malformed input before publishing. Invalid note times, types or ranges throw synchronously. The core limits timestamps, chart length and pitch-adjusted audio duration to 24 hours to bound board allocation. Validation failures leave the previous entry intact. Encoded audio is checked once decoded. If deferred decoding fails, the chart continues without audio.
 
 All custom sources are unranked, including previews and retries. The loader preserves the score display and judgement counts, skips Song mode best-score updates and submissions, and hides the ranking control through results.
 
@@ -149,6 +152,7 @@ All custom sources are unranked, including previews and retries. The loader pres
 | `isCustomTrack(song)` | Classifies a song object independently of playback. Pass the argument from `songGo` or `api.getSong()` to identify a custom song even at results. |
 | `now()`, `songChartTime()` | Game time and the scheduled audio clock in seconds. The latter can be `null`. |
 | `scrubMax()`, `startAt()` | Maximum seek time and stored start position. |
+| `skipLeadIn()` | Ends a custom song’s negative countdown at zero. Preserves chart notes, the retry point and the scrubber disclosure. |
 | `seekTo(seconds, { resume })` | Clamps and returns the target. Outside a run it sets the start position. Omit the options to preserve play or pause state during a run. |
 | `scrollPct()`, `setScrollPct(value)` | Shared visual speed percentage, rounded and clamped to 10–10000. QOL also controls this setting. |
 | `onChange(listener)` | Returns an unsubscribe function. The listener receives `"seek"` after an explicit seek changes playback position during a custom run, including while paused. Other notifications have no reason and can occur every active tick. Keep callbacks cheap and unsubscribe on unload. |

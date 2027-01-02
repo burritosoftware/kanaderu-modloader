@@ -3,13 +3,13 @@ import type { SongSource } from "../custom/types.ts";
 import { chartForPlay, readProject } from "./model.ts";
 import { library, type RecordData } from "./storage.ts";
 
-export function createLibrary(custom: CustomService, fallback: () => string, store = library) {
+export function createLibrary(custom: CustomService, store = library) {
   const songs = new Map<string, { data: RecordData; source: SongSource }>();
 
   function publish(data: RecordData) {
     // Keep existing source IDs stable for Again and other consumers.
-    const source = songs.get(data.id)?.source ?? custom.registerSource({ id: "editor-" + data.id });
-    source.set(chartForPlay(data.project, fallback()), data.audio);
+    const source = songs.get(data.id)?.source ?? custom.registerSource({ id: "editor-" + data.id, title: "Untitled" });
+    source.set(chartForPlay(data.project), data.audio);
     songs.set(data.id, { data, source });
   }
 

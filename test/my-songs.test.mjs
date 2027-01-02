@@ -28,7 +28,7 @@ const custom = {
     return row;
   }
 };
-const songs = createLibrary(custom, () => "Untitled", store);
+const songs = createLibrary(custom, store);
 await songs.restore();
 const row = rows.get("editor-existing");
 assert.equal(row.file, audio);

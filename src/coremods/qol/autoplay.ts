@@ -1,5 +1,6 @@
 import {
   callDrive,
+  callGunOn,
   callPullOn,
   getHams,
   getNotes,
@@ -14,13 +15,13 @@ export function runAutoplay(service: CustomService, ts: number): void {
   if (!chart) return;
   const live = new Map<unknown, GameNote>();
   for (const note of chartNotes(getNotes())) {
-    if (note.custom) live.set(note.custom, note);
+    if (note.custom && (!note.run || (!note.st && !live.has(note.custom)))) live.set(note.custom, note);
   }
   for (const src of chart.notes) {
     if (src.t > ts) break;
     if (src.autoHit) continue;
     const note = live.get(src);
-    if (!note) continue;
+    if (!note || note.tp > ts) continue;
     if (note.st || note.hd) {
       src.autoHit = true;
       continue;
@@ -36,6 +37,11 @@ function autoHit(note: GameNote): boolean {
   const hammer = hammers[lane] && hammers[lane].u;
   if (!hammer || hammer.hold) return false;
   const ts = note.tp;
+  if (note.k === 5) {
+    if (!note.run) return false;
+    if (!hammer.gun) callGunOn(note, hammer);
+    return hammer.gun?.r === note.run || !!note.st;
+  }
   if (note.k === 4) {
     note.hd = 1;
     hammer.hold = note;

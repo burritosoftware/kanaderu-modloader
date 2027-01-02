@@ -1,18 +1,7 @@
 import { SFX_KEYS, calibrationActive, getBusMus, getMode } from "../../hooking/api.ts";
+import { qolSettings } from "./storage.ts";
 
-export type SfxState = {
-  nailSfx: boolean;
-  hammerSfx: boolean;
-  bgSfx: boolean;
-  muteSfx: boolean;
-};
-
-export const sfxState: SfxState = {
-  nailSfx: true,
-  hammerSfx: true,
-  bgSfx: true,
-  muteSfx: false
-};
+export type SfxChannel = "nail" | "hammer" | "bg";
 
 let madeSound = false;
 let sfxScope = "";
@@ -30,7 +19,7 @@ export function setSfxScope(scope: string): void {
   sfxScope = scope;
 }
 
-function sfxKind(k: unknown, bus: unknown): "music" | "nail" | "hammer" | "bg" {
+function sfxKind(k: unknown, bus: unknown): "music" | SfxChannel {
   if (madeSound || sfxScope === "bg") return "bg";
   try {
     if (calibrationActive()) return "music";
@@ -44,15 +33,9 @@ function sfxKind(k: unknown, bus: unknown): "music" | "nail" | "hammer" | "bg" {
   return "bg";
 }
 
-export function shouldMuteSfx(k: unknown, bus: unknown): boolean {
+export function sfxGain(k: unknown, bus: unknown): number {
   const kind = sfxKind(k, bus);
-  if (kind === "music") return false;
-  if (sfxState.muteSfx) return true;
-  if (kind === "nail") return !sfxState.nailSfx;
-  if (kind === "hammer") return !sfxState.hammerSfx;
-  return !sfxState.bgSfx;
-}
-
-export function setMuteSfx(on: boolean): void {
-  sfxState.muteSfx = !!on;
+  if (kind === "music") return 1;
+  const settings = qolSettings();
+  return settings.muteSfx || !settings[`${kind}Sfx`] ? 0 : settings[`${kind}Volume`] / 100;
 }

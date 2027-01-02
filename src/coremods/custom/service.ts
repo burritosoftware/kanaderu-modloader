@@ -1,6 +1,6 @@
 import type { KanaderuApi } from "../../modloader/types.ts";
 import { decode, songChartTime } from "./runtime/audio.ts";
-import { nowSafe, scrubMax, seekTo } from "./runtime/clock.ts";
+import { nowSafe, scrubMax, seekTo, skipLeadIn } from "./runtime/clock.ts";
 import { setScrollPct } from "./runtime/spawn.ts";
 import { onChange, state, type ChangeListener } from "./runtime/state.ts";
 import { isCustomSong } from "./start.ts";
@@ -45,6 +45,7 @@ export function createService(api: KanaderuApi, signal: AbortSignal) {
     scrollPct: () => state.scrollPct,
     setScrollPct,
     seekTo,
+    skipLeadIn,
     songChartTime,
     scrubMax,
     now: nowSafe,

@@ -1,5 +1,7 @@
 import { normalizeLang, resolveLang } from "../src/i18n/lang.ts";
 import { tFor } from "../src/i18n/index.ts";
+import { editorText, translate as editorLabel } from "../src/coremods/editor/labels.ts";
+import { songsText, translate as songLabel } from "../src/coremods/my-songs/labels.ts";
 import { STRINGS } from "../src/i18n/strings.ts";
 
 function assert(cond, msg) {
@@ -21,13 +23,13 @@ assert(resolveLang({}) === "ja", "missing inputs default to Japanese");
 
 assert(tFor("en", "Load level") === "Load level", "English Load level stays unchanged");
 assert(tFor("en", "Close") === "Close", "English Close stays unchanged");
-assert(tFor("en", "No Fail (custom only)") === "No Fail (custom only)", "English QOL label stays unchanged");
-for (const name of ["Autoplay", "No Fail", "Scrubber", "Scroll speed"]) {
-  const key = name + " (custom only)";
+for (const key of ["Autoplay", "No Fail", "Scrubber", "Scroll speed"]) {
   assert(tFor("en", key) === key, key);
-  assert(tFor("ja", key).startsWith(name + "（") && /（.+、カスタムのみ）$/.test(tFor("ja", key)), "Japanese " + key);
-  assert(tFor("ko", key).startsWith(name + " (") && /\(.+, 커스텀만\)$/.test(tFor("ko", key)), "Korean " + key);
-  assert(tFor("th", key).startsWith(name + " (") && /\(.+, เฉพาะชาร์ตกำหนดเอง\)$/.test(tFor("th", key)), "Thai " + key);
+  for (const lang of ["ja", "ko", "th"]) {
+    const name = tFor(lang, key);
+    assert(name.startsWith(key) && name !== key, lang + " translation for " + key);
+    assert(!name.includes(tFor(lang, "Custom")), lang + " uses a separate badge");
+  }
 }
 assert(tFor("en", "Enabled") === "Enabled", "English Enabled stays unchanged");
 assert(tFor("en", "Disabled") === "Disabled", "English Disabled stays unchanged");
@@ -58,15 +60,30 @@ assert(tFor("ko", custom) === "안녕", "custom map Korean");
 assert(tFor("th", { en: "Hello" }) === "Hello", "custom map falls back to English");
 
 for (const lang of ["en", "ja", "ko", "th"]) {
-  for (const key of ["No Fail (custom only)", "Score (No Fail used)", "Score (Autoplay & No Fail used)"]) {
+  for (const key of ["No Fail", "Score (No Fail used)", "Score (Autoplay & No Fail used)"]) {
     assert(tFor(lang, key).includes("No Fail"), lang + " keeps No Fail in English");
   }
-  for (const key of ["Autoplay (custom only)", "Score (Autoplay used)", "Score (Autoplay & No Fail used)"]) {
+  for (const key of ["Autoplay", "Score (Autoplay used)", "Score (Autoplay & No Fail used)"]) {
     assert(tFor(lang, key).includes("Autoplay"), lang + " keeps Autoplay in English");
   }
 }
 
+const placeholders = text => (text.match(/[{]\w+[}]/g) || []).sort().join(",");
+const locales = ["en","ja","ko","th"];
+for (const [key, labels] of Object.entries({ ...editorText, ...songsText })) {
+  assert(labels.length === locales.length, "Missing editor or library label " + key);
+  for (const [i, lang] of locales.entries()) {
+    const api = { t: (input, vars) => tFor(lang, input, vars) };
+    assert(labels[i].trim() && placeholders(labels[i]) === placeholders(labels[0]), lang + " " + key);
+    assert(editorLabel(api,key,2) === labels[i].replace("{count}","2"), lang + " editor " + key);
+    if (key in songsText) assert(songLabel(api,key,2) === editorLabel(api,key,2), lang + " library " + key);
+    if (key === "count") assert(songLabel(api,key,1) === songLabel(api,"single"), lang + " singular");
+  }
+}
 for (const [key, row] of Object.entries(STRINGS)) {
+  for (const lang of locales.slice(1)) {
+    assert(placeholders(key) === placeholders(row[lang]), "Mismatched placeholders in " + lang + " " + key);
+  }
   assert(tFor("en", key) === key, "English table key stays unchanged: " + key);
   assert(row.ja && row.ko && row.th, "missing translation for " + key);
 }

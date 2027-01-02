@@ -2,9 +2,16 @@ import { MAX_SECONDS } from "./runtime/constants.ts";
 import type { LocInput } from "../../i18n/index.ts";
 
 export type NoteInput = { t: number; scale?: number } & (
-  | { kind: "tap"; type?: 1 | 2 | 3 }
+  | { kind: "tap"; type?: 1 | 2 | 3 | 6 }
+  | { kind: "plate"; end: number; count: number; type?: 5 }
   | { kind: "hold"; end: number; type?: 4 }
 );
+
+// The game creates repeated 3D labels across the full plate at spawn.
+export function validPlate(note: Extract<NoteInput, { kind: "plate" }>): boolean {
+  return note.end > note.t && note.end - note.t <= 16 &&
+    Number.isInteger(note.count) && note.count >= 2 && note.count <= 64;
+}
 
 export type ChartNote = NoteInput & { autoHit?: boolean; seen?: number };
 export type HoldNote = Extract<ChartNote, { kind: "hold" }>;
@@ -26,6 +33,8 @@ export type SourceOptions = {
   id: string;
   title?: LocInput;
   hint?: LocInput;
+  color?: string;
+  badge?: "new" | "endless" | LocInput;
   onEmpty?(): void;
 };
 
@@ -54,11 +63,12 @@ export function normalizeChart(input: ChartInput): CustomChart {
   }
   validateDuration(endTime);
   const notes = input.notes.map((note: NoteInput, i) => {
-    const end = note.kind === "hold" ? note.end : note.t;
+    const end = note.kind === "tap" ? note.t : note.end;
     if (!Number.isFinite(note.t) || !Number.isFinite(end) || end < note.t ||
         (note.scale !== undefined && (!Number.isFinite(note.scale) || note.scale <= 0)) ||
         (note.kind === "hold" ? (note.type ?? 4) !== 4 :
-          note.kind !== "tap" || ![1, 2, 3].includes(note.type ?? 1))) {
+          note.kind === "plate" ? (note.type ?? 5) !== 5 || !validPlate(note) :
+          note.kind !== "tap" || ![1, 2, 3, 6].includes(note.type ?? 1))) {
       throw new Error("Invalid custom note at index " + i);
     }
     validateDuration(note.t);
@@ -68,8 +78,14 @@ export function normalizeChart(input: ChartInput): CustomChart {
   });
   notes.sort((a, b) => a.t - b.t);
   let release = -Infinity;
+  let previous: NoteInput | undefined;
   for (const note of notes) {
-    if (note.kind !== "hold") continue;
+    if ((previous?.kind === "plate" && note.t <= previous.end) ||
+        (note.kind === "plate" && previous && note.t <= (previous.kind === "tap" ? previous.t : previous.end))) {
+      throw new Error("Overlapping plate notes are not supported");
+    }
+    previous = note;
+    if (note.kind === "tap") continue;
     if (note.t < release) throw new Error("Overlapping holds are not supported");
     release = note.end;
   }

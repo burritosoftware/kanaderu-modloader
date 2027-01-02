@@ -21,37 +21,37 @@ function encoded(audio: Entry["audio"]): audio is Uint8Array | Blob {
 
 const entries = new Map<string, Entry>();
 
+function songTitle(entry: Entry): string {
+  return entry.chart?.song || entry.api.t(entry.options.title ?? "Custom");
+}
+
 function renderRow(entry: Entry, reinsert = false): void {
   const { api, options, chart } = entry;
   if (!entry.parts) {
-    if (!document.querySelector("#" + api.GAME_DOM.songList + " ." + api.GAME_DOM.songButtonClass)) return;
+    if (!document.querySelector(api.GAME_DOM.songTemplate)) return;
     entry.parts = api.ui.cloneSongButton("sg_" + options.id);
     entry.parts.button.addEventListener("click", () => requestPlay(entry));
     reinsert = true;
   }
-  const { button, title, by, mark } = entry.parts;
-  title.textContent = chart?.song || api.t(options.title ?? "Custom");
-  by.textContent = chart ? chart.artist || chart.author : api.t(options.hint ?? "");
-  const stars = chart?.stars;
-  const label = stars === undefined ? api.t("Custom") : api.t("Difficulty") + " " + stars + "/10";
-  if (stars === undefined) {
-    mark.style.font = "inherit";
-    mark.style.fontWeight = "700";
-    mark.removeAttribute("role");
-    mark.removeAttribute("aria-label");
-    mark.textContent = label;
-  } else {
-    // Match Kanaderu's em > b markup and let the game's star styles apply.
-    mark.style.font = "";
-    mark.setAttribute("role", "img");
-    mark.setAttribute("aria-label", label);
-    mark.textContent = "★";
-    const number = document.createElement("b");
-    number.textContent = String(stars);
-    mark.append(number);
+  const custom = api.t("Custom");
+  const badges: { label: string; variant?: "new" | "endless" }[] = chart ? [{ label: custom }] : [];
+  const badge = options.badge;
+  if (badge) {
+    const label = api.t(badge === "endless" ? "Endless" : badge === "new" ? "NEW" : badge);
+    if (label && (!chart || label !== custom)) badges.push({ label, variant: badge === "endless" ? "endless" : "new" });
   }
-  button.setAttribute("aria-label", [title.textContent, by.textContent, label].filter(Boolean).join(" "));
-  if (reinsert) api.ui.insertSongButton(button);
+  const stars = chart?.stars;
+  api.ui.setSongButton(entry.parts, {
+    title: songTitle(entry),
+    artist: chart ? chart.artist || chart.author : api.t(options.hint ?? ""),
+    color: options.color,
+    badges,
+    mark: chart ? {
+      stars: stars ?? null,
+      label: stars === undefined ? api.t("Unrated") : api.t("Difficulty") + " " + stars + "/10"
+    } : { label: custom }
+  });
+  if (reinsert) api.ui.insertSongButton(entry.parts.button);
 }
 
 export function refreshRows(): void {
@@ -80,7 +80,7 @@ function select(entry: Entry): void {
 function requestPlay(entry: Entry): void {
   if (!entry.chart) return entry.options.onEmpty?.();
   select(entry);
-  if (entry.api.original("songGo")) entry.api.callSongGo(makeCustomSong());
+  if (entry.api.original("songGo")) entry.api.callSongGo(makeCustomSong(songTitle(entry)));
   else playSong(CUSTOM_PREFIX + entry.options.id);
 }
 
@@ -91,7 +91,7 @@ export function playSong(id: string): void {
   const { api } = entry;
   try {
     refreshLastBoard();
-    const song = makeCustomSong();
+    const song = makeCustomSong(songTitle(entry));
     enterSongMode(song);
     state.wantCustom = true;
     log.info("Starting custom chart", song.name, "difficulty", song.h);

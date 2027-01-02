@@ -2,10 +2,12 @@ English | [日本語](README.ja.md) | [한국어](README.ko.md) | [ไทย](RE
 
 # Kanaderu Modloader
 
-Extremely vibed modloader for [Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/). It includes the A Dance of Fire and Ice chart importer, so you can play ADOFAI charts in this game, as well as a rudimentary level editor, song browser, and QOL improvements like No Fail, Autoplay, scroll speed, a song scrubber, SFX toggles, etc.
+Extremely vibed modloader for [Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/). It includes the A Dance of Fire and Ice chart importer, so you can play ADOFAI charts in this game, as well as a rudimentary level editor, song browser, and QOL improvements like No Fail, Autoplay, scroll speed, a song scrubber, SFX toggles, intro/outro skip, etc.
+
+For mod developers, Kanaderu Modloader provides hooking and UI API helpers, a dispatcher for your custom additions, and a runtime song loader, allowing for easier extensibility of the game without having to directly patch game code. It also defines a standardized custom chart format `.kanaderu` for chart creation.
 
 > [!WARNING] 
-> The game itself is vibecoded, so this modloader is also vibecoded. It's written in a very hands-off approach, and not to a degree of quality I'd like, but it works.  
+> The game itself is vibecoded, so this modloader is also vibecoded. It's written in a very hands-off approach, and not to a degree of quality I'd like, but it works and is surprisingly robust.  
 > If you are looking for a well-built rhythm game, check out [A Dance of Fire and Ice or Rhythm Doctor](https://7thbe.at/), both very good (and not vibecoded)!
 
 ## Install

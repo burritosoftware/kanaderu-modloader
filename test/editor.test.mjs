@@ -13,6 +13,17 @@ assert.equal(snap({ ...p, grid: 0 }, 0.291), 0.291);
 assert.equal(snap(p, -1), 0);
 const hold = createNote(4, 2, 3.5, 1.25);
 assert.deepEqual(moveNote(hold, 1), { ...hold, t: 1, end: 2.5 });
+const plate = createNote(5, 3.5, 4.5, 1, 7);
+const gold = createNote(6, 5);
+const extended = deserialize(serialize({ ...p, notes: [plate, gold] }));
+assert.deepEqual(extended.notes, [plate, gold]);
+assert.deepEqual(moveNote(plate, 2), { ...plate, t: 2, end: 3 });
+assert.throws(() => editNote(extended, -1, createNote(1, 4)), /collision/);
+for (const count of [1, 2.5, 65]) {
+  assert.throws(() => normalizeChart({ ...p, notes: [{ ...plate, count }] }));
+}
+assert.throws(() => normalizeChart({ ...p, notes: [{ ...plate, end: 86400 }] }));
+assert.throws(() => normalizeChart({ ...p, notes: [plate, createNote(1, 4)] }), /plate/);
 const history = new History(p);
 for (const n of [hold, createNote(1,0), createNote(3,1), createNote(2,0.5)]) {
   history.commit(editNote(history.project,-1,n));
@@ -44,9 +55,9 @@ assert.deepEqual(restored.notes,project.notes);
 assert.equal(serialize(restored),json);
 assert.equal(restored.stars, undefined);
 const rated = deserialize(serialize({...project, stars: 8}));
-assert.equal(chartForPlay(rated, "Untitled").stars, 8);
+assert.equal(chartForPlay(rated).stars, 8);
 assert.throws(() => deserialize(JSON.stringify({...JSON.parse(json), stars: 11})), /stars/);
-assert.deepEqual(normalizeChart(chartForPlay(restored,"Untitled")).notes,project.notes);
+assert.deepEqual(normalizeChart(chartForPlay(restored)).notes,project.notes);
 for (const invalid of [{ version: 2 }, { format: "other" }, { bpm: 0 }, { grid: 9 }, { volume: 2 },
   { notes: [{kind:"tap",type:9,t:1}] }, { notes: [hold,hold] }, { notes: [createNote(1,86401)] }]) {
   assert.throws(() => deserialize(JSON.stringify({...JSON.parse(json),...invalid})));
@@ -67,4 +78,8 @@ const lens = camera(800,320,scene.angle,scene.zoom,scene.cursor);
 assert.equal(view.pick(...lens.point(0)).index,3);
 assert.equal(view.pick(...lens.point(255)).release,true);
 assert.equal(view.pick(...lens.point(255, -16)).release,true);
+const plateView = paint(canvas, { ...scene, project: extended, cursor: 3.5 });
+assert.equal(plateView.pick(...lens.point(85)).index, 0);
+assert.equal(plateView.pick(...lens.point(170)).release, true);
+assert.equal(plateView.pick(...lens.point(255)).index, 1);
 console.log("Editor tests passed");

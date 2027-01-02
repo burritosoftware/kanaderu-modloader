@@ -4,6 +4,14 @@ Userscript that injects a Kanaderu modloader. The all-in-one build ships the ver
 
 Source lives in `src/`. `npm run build` writes both installable userscripts: the unminified [`kanaderu-modloader.user.js`](kanaderu-modloader.user.js) and the minified [`kanaderu-modloader.min.user.js`](kanaderu-modloader.min.user.js). `npm run build:min` runs the same dual build. Every rebuild must write both files so they stay in sync. Edit TypeScript modules, then rebuild. Do not hand-edit the generated userscripts. Each userscript header includes `@downloadURL` and `@updateURL` pointing at its matching GitHub raw file on `master`.
 
+## Working directory
+
+Work directly in the repository folder the user specified. Make edits, run tests and build artifacts there. Do not use a separate working copy or stage changes in a side directory for later transfer.
+
+## README policy
+
+Do not edit the root `README.md`. If you spot a worthwhile change, suggest it to the user and briefly explain why it would help.
+
 ## Project layout
 
 - [`docs/`](docs/README.md) — developer guides for creating mods, using the hooking and UI APIs, and registering custom song loaders with one or more Song mode entries. Keep the guides and examples in sync with public API changes.
@@ -19,7 +27,7 @@ Source lives in `src/`. `npm run build` writes both installable userscripts: the
 - `src/coremods/custom/` — custom chart song loader: song-list row, song-mode start/playback, and custom-run hooks. It provides the format-independent `custom` service. See [custom song loaders](docs/custom-song-loaders.md) for the chart contract and multi-entry examples
 - `src/coremods/editor/` — optional 3D chart editor. See [the editor guide](docs/editor.md). Use the `my-songs` service for saves and the library shortcut. Only the temporary playtest source belongs to the editor.
 - `src/coremods/my-songs/` — required song library. Keep .kanaderu files chart-only, keep audio separate in the existing kanaderu-editor IndexedDB database and register one custom source per saved song.
-- `src/coremods/qol/` — QOL mod: no-fail, autoplay, combo counter, SFX mutes, scrubber, and scroll speed. Combo counter is on by default. QOL settings persist in `kanaderu-qol`. No Fail, Autoplay, the scrubber, and scroll speed apply only while a custom chart is playing
+- `src/coremods/qol/` — QOL mod: no-fail, autoplay, combo counter, SFX volumes and mutes, scrubber, and scroll speed. Combo counter is on by default. QOL settings persist in `kanaderu-qol`. No Fail, Autoplay, the scrubber, and scroll speed apply only while a custom chart is playing
 - `mods/` — gitignored custom-mod repo. Each `mods/<id>/index.ts` exports `const mod`. These are discovered at build time and compiled into the same userscript
 
 Core mods and custom mods receive the public API in `load(api)`. They must not assign page functions such as `tick` or `start`. External userscripts use the same API through `window.__kanaderu`.
@@ -40,7 +48,8 @@ The loader logs startup, hook install, mod load/unload, enable/disable, and fail
 
 `api.ui` clones Kanaderu nodes:
 
-- `cloneSongButton(id)` from a stock `#sgl .sg`
+- `cloneSongButton(id)` from `#sgl .sg:not(.all):not([data-custom-song])`. Never clone Shuffle or copy stock badge IDs
+- `insertPlaybackButton(button)` positions a cloned footer action above sound and pause.
 - `insertSongButton(button)` at the top of `#sgl`
 - `cloneDialog(id, title)` from `#ask.box`
 - `cloneButton(label, id)` from a dialog `.bt` button
@@ -144,15 +153,19 @@ Disabling ADOFAI returns to the title only for its own run. Other loaders keep t
 
 ## Playback
 
+- Type 5 is an iron plate. Publish one `kind: "plate"` note with `t`, `end` and `count`. The loader supplies native strike rows and their shared run metadata. Hold the button while the board scrolls. Type 6 is a gold tap. Keep existing version 1 charts readable.
+- Shuffle uses `MED`, `body.med`, `#sg_all` and `songRk(2)`. Forward its native selection and ranking calls. Clear medley state on custom start. Check stock NEW badges, Shuffle, plate playback across a board boundary and gold taps during browser tests.
+
 - Kanaderu bent nails stop the track until the nail is pulled. Custom holds freeze scroll from the hold start through the release, then the track resumes from that frozen place. Song time keeps moving during the hold, so nail positions and board scroll use visual time: song time minus every hold already spent.
 - Seek must set the game clock so `now()` equals the requested song time, including audio latency. Starting the song from a lagging clock leaves the music ahead of the chart.
 - Custom runs must stay marked debug. Native songEnd ignores that flag for ranking. Suppress ranking setup, best scores, submissions and the #rk button with #rkn for custom songs through results, even after state.active clears. Song mode already hides the building pictures, so custom playback no longer drives Main-mode picture stages.
 - Song files are `.ogg` or `.wav`.
-- Song mode lists a custom chart at the top of `#sgl`. The button shows the chart song title and artist, with a native ★ and number for an optional integer `stars` rating from 1 to 10, or `Custom` when unrated. `Custom` uses the page serif stack, not the stock `em` sans-serif. Starting it uses the chosen Normal, Hard, or Nightmare difficulty.
-- Each source registers a separate row with `api.use("custom").registerSource({ id, title, hint, onEmpty })`. Dispose all handles on unload. The empty ADOFAI row opens the import dialog.
+- Song mode lists a custom chart at the top of `#sgl`. Use `api.ui.setSongButton` for the title, artist, localized Custom badge and native star mark. An optional integer `stars` from 1 to 10 shows ★1–★10. Unrated songs show ★?. Empty actions keep a text label. Starting it uses the chosen Normal, Hard, or Nightmare difficulty.
+- Each source registers a separate row with `api.use("custom").registerSource({ id, title, hint, color, badge, onEmpty })`. Dispose all handles on unload. The empty ADOFAI row opens the import dialog.
 - A custom chart starts through the song-mode path: hide `#sgb`, set `SONG` to a synthetic song with a unique id, add `body.song`, set `fresh=false`, then `start(songH)`. Native `songGo` looks the id up in `SONGS`, so the custom loader hooks `songGo` and starts the imported chart itself. Again after the result screen also calls `songGo(songLast)`.
 - While `SONG` is set, `boardDone` returns immediately, `picStep` hides the building pictures, and `body.song` hides `#pt`. Custom playback still replaces `plan`, `chart`, `grow`, `drum`, and board scroll so the imported nails and song play. Custom runs end with `songEnd`, not Main-mode `finish`.
 - Choosing a stock song, or starting Main mode, must leave the imported chart inactive. Stock `songGo` must still run for real `SONGS` ids.
+- QOL skip switches enable manual prompts for custom tracks only. Do not skip playable time or unresolved judgments. Keep stock results on the native ranking path and custom results unranked. Skip intro ends at song zero and never counts as a scrubber seek.
 - No Fail, Autoplay, the scrubber, and scroll speed apply only while the custom chart is active. Native Main mode and stock Song mode keep vanilla fail and hit rules.
 - Use `api.use("custom")?.isCustomTrack()` to test active custom playback. Pass a song object to classify it during selection or results. QOL blocks manual strikes and releases only during custom Autoplay. The localized `#scl` score label records Autoplay and No Fail independently through results, even if switched off. Add Scrubber only after a committed in-run seek. Keep all three feature names in English and include the local translation and custom-only qualifier in non-English settings. Keep pause, resume and UI input working.
 - Loaded chart and song bytes persist in IndexedDB `kanaderu-adofai` until Clear.
@@ -181,11 +194,11 @@ The default page bundle must stay an unminified classic IIFE. Module scope and r
 
 Hooked functions: `strikeAt`, `releaseAt`, `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `songRk`, `rkNote`, `i18nDom`.
 
-Mutated or read `let`s: `mode`, `cnt`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `streak`, `SONG`, `songH`, `songLast`, `fresh`, `lines`, `hams`, `busMus`, `cal`, `pic`.
+Mutated or read `let`s: `mode`, `cnt`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `streak`, `SONG`, `songH`, `songLast`, `fresh`, `lines`, `hams`, `busMus`, `cal`, `MED`.
 
-Read-only consts and helpers: `now`, `latency`, `bpmOf`, `beatOf`, `freeRow`, `drive`, `pullOn`, `easy`, `poseHammer`, `heldOff`, `scBoard`, `picGo`, `picReset`, `setBack`, `placeSky`, `nsOf`, `rnd`, `dent`, `SPB`, `MD`, `BB`, `LASTP`, `TOP`, `THREE`, `nailG`, `NT`, `MN`, `MH`, `OLDN`, `OLD`, `FAT`, `dbg`, `LANG`. The HUD refresh is the page `ui` function. `window.__k` is the debug object. `self.LANG` is the live game language.
+Read-only consts and helpers: `stopDrum`, `pic`, `gunOn`, `now`, `latency`, `bpmOf`, `beatOf`, `lineXof`, `freeRow`, `drive`, `pullOn`, `easy`, `poseHammer`, `heldOff`, `scBoard`, `picGo`, `picReset`, `setBack`, `placeSky`, `nsOf`, `rnd`, `dent`, `SPB`, `MD`, `BB`, `LASTP`, `TOP`, `THREE`, `nailG`, `NT`, `MN`, `MH`, `OLDN`, `OLD`, `FAT`, `dbg`, `LANG`. The HUD refresh is the page `ui` function. `window.__k` is the debug object. `self.LANG` is the live game language.
 
-SFX keys: nail `t`/`k`/`g`, `tk`, `gu`, `pon`, `pf`; hammer `dent`, `crack`, `bent`, `boom`, `wood`, `cb`; music bus `busMus`; calibration `cal`. Background includes the made-text chime.
+SFX keys: nail `t`/`k`/`g`, `tk`, `gu`, `pon`, `pf`, `gn`, `bl`, `cy`; hammer `dent`, `crack`, `bent`, `boom`, `wood`, `cb`; music bus `busMus`; calibration `cal`. Background includes the made-text chime. QOL stores independent 0–100% volumes for nail, hammer and background effects. Master mute disables the controls and preserves each switch and level.
 
 ## Testing
 

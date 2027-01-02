@@ -2,7 +2,7 @@ import type { KanaderuApi } from "../../modloader/types.ts";
 import { grids } from "./model.ts";
 import { translate, type Key } from "./labels.ts";
 
-export const types: Key[] = ["regular", "dome", "large", "hold", "erase"];
+export const types: Key[] = ["regular", "dome", "large", "hold", "plate", "gold", "erase"];
 
 export function buildUi(api: KanaderuApi) {
   const ui = api.ui;
@@ -135,6 +135,8 @@ export function buildUi(api: KanaderuApi) {
   const type = field(inspector,"type",document.createElement("select"),100);
   const start = numeric(inspector,"start",0,86400,74);
   const release = numeric(inspector,"release",0,86400,74);
+  const strikes = numeric(inspector,"strikes",2,64,68);
+  strikes.step = "1";
   const size = numeric(inspector,"size",10,400,62);
   const duplicate = action(inspector,"duplicate");
   const remove = action(inspector,"delete");
@@ -154,7 +156,7 @@ export function buildUi(api: KanaderuApi) {
       ...Array.from({length:10}, (_,i) => new Option("★ " + (i+1), String(i+1))));
     stars.value = oldStars;
     snap.replaceChildren(...grids.map(n => new Option(n ? (n === 1 ? "1" : "1/"+n) + " " + t("beat") : t("free"),String(n))));
-    type.replaceChildren(...types.slice(0,4).map((k,i) => new Option(t(k),String(i+1))));
+    type.replaceChildren(...types.slice(0,-1).map((k,i) => new Option(t(k),String(i+1))));
     if (oldGrid) snap.value = oldGrid;
     if (oldType) type.value = oldType;
     canvas.setAttribute("aria-label",t("instructions"));
@@ -164,7 +166,7 @@ export function buildUi(api: KanaderuApi) {
   localize();
   return { t, row, button, box, panel, songs, fresh, load, download, save, close, chartFile, audioFile,
     copy, workspace, title, artist, stars, bpm, snap, more, settings, offset, end, volume, audio, filename, detach,
-    undo, redo, brushes, canvas, play, clock, position, add, zoom, camera, inspector, type, start, release, size,
+    undo, redo, brushes, canvas, play, clock, position, add, zoom, camera, inspector, type, start, release, strikes, size,
     duplicate, remove, status, here, test, localize };
 }
 

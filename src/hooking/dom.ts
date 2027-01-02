@@ -6,6 +6,7 @@ export const GAME_DOM = {
   songList: "sgl",
   songDifficulty: "sgs",
   songButtonClass: "sg",
+  songTemplate: "#sgl .sg:not(.all):not([data-custom-song])",
   pauseDialog: "ask",
   endlessSwitch: "edl",
   titleMenu: "menu",

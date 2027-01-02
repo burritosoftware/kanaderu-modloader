@@ -7,8 +7,7 @@ import {
   SCROLL_SLIDER_MIN
 } from "../custom/runtime/constants.ts";
 import type { CustomService } from "../custom/service.ts";
-import { sfxState, setMuteSfx } from "./sfx.ts";
-import { saveQolSettings } from "./storage.ts";
+import { qolSettings, saveQolSettings } from "./storage.ts";
 
 export type QolFlags = {
   noFail: boolean;
@@ -25,7 +24,11 @@ let seek: HTMLInputElement | null = null;
 let seekLabel: HTMLElement | null = null;
 let scroll: HTMLInputElement | null = null;
 let scrollPct: HTMLInputElement | null = null;
-let muteButton: HTMLButtonElement | null = null;
+let paintSfx: (() => void) | null = null;
+
+export function syncSfxUi(): void {
+  paintSfx?.();
+}
 let scrubbing = false;
 let serviceRef: CustomService | null = null;
 let onComboChange: ((value: boolean) => void) | null = null;
@@ -74,10 +77,6 @@ export function updateScrollControls(service: CustomService | null): void {
 
 function bindSwitch(api: KanaderuApi, id: string, label: string, checked: boolean, onChange: (value: boolean) => void): HTMLButtonElement {
   const button = api.ui.cloneSwitch(id, label, checked);
-  // Translated setting names can take two lines in the game's narrow dialog.
-  button.style.whiteSpace = "normal";
-  button.style.height = "auto";
-  button.style.lineHeight = "1.3";
   button.addEventListener("click", () => {
     const next = !api.ui.switchChecked(button);
     api.ui.setSwitch(button, next);
@@ -94,23 +93,92 @@ function setSwitchLabel(id: string, label: string): void {
   else button.textContent = label;
 }
 
-export function refreshQolUi(): void {
+function customLabel(api: KanaderuApi, id: string, key: string): void {
+  const control = document.getElementById(id);
+  if (!control) return;
+  const label = control.querySelector("span") ?? control;
+  const target = control.tagName === "BUTTON" ? label : control;
+  target.textContent = t(key) + " ";
+  target.append(api.ui.badge(t("Custom")));
+}
+
+export function refreshQolUi(api: KanaderuApi): void {
   if (openButton) openButton.textContent = "QOL";
   const heading = dialog?.querySelector("p");
   if (heading) heading.textContent = "QOL";
-  setSwitchLabel("adofai-nofail", t("No Fail (custom only)"));
-  setSwitchLabel("adofai-auto", t("Autoplay (custom only)"));
+  customLabel(api, "adofai-seek-label", "Scrubber");
+  customLabel(api, "adofai-scroll-label", "Scroll speed");
+  customLabel(api, "adofai-nofail", "No Fail");
+  customLabel(api, "adofai-auto", "Autoplay");
   setSwitchLabel("qol-combo", t("Combo counter"));
-  setSwitchLabel("adofai-nail-sfx", t("Nail sounds"));
-  setSwitchLabel("adofai-hammer-sfx", t("Hammer sounds"));
-  setSwitchLabel("adofai-bg-sfx", t("Background sounds"));
-  if (muteButton) muteButton.textContent = t(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX");
-  const seekTitle = document.getElementById("adofai-seek-label");
-  if (seekTitle) seekTitle.textContent = t("Scrubber (custom only)");
-  const scrollTitle = document.getElementById("adofai-scroll-label");
-  if (scrollTitle) scrollTitle.textContent = t("Scroll speed (custom only)");
+  customLabel(api, "qol-skip-intro", "Skip intro");
+  customLabel(api, "qol-skip-outro", "Skip outro");
+  for (const key of ["Gameplay", "SFX"]) {
+    const heading = document.getElementById("qol-" + key.toLowerCase());
+    if (heading) heading.textContent = t(key);
+  }
+  syncSfxUi();
   const close = document.getElementById("kanaderu-qol-close");
   if (close) close.textContent = t("Close");
+}
+
+function mountSfx(api: KanaderuApi, sounds: { group: HTMLElement; header: HTMLElement }): void {
+  const action = document.createElement("div");
+  action.className = "bt";
+  const mute = api.ui.cloneButton("", "adofai-mute-sfx");
+  mute.style.cssText += ";min-height:34px;font-size:14px;font-weight:700;padding:4px 10px";
+  mute.addEventListener("click", () => {
+    saveQolSettings({ muteSfx: !qolSettings().muteSfx });
+    syncSfxUi();
+  });
+  action.append(mute);
+  sounds.header.append(action);
+  const channels = [["nail", "Nail sounds"], ["hammer", "Hammer sounds"], ["bg", "Background sounds"]] as const;
+  const rows = channels.map(([key, label]) => {
+    const enabled = `${key}Sfx` as const;
+    const volume = `${key}Volume` as const;
+    const row = document.createElement("div");
+    const button = bindSwitch(api, "adofai-" + key + "-sfx", t(label), qolSettings()[enabled], value => {
+      saveQolSettings({ [enabled]: value });
+      syncSfxUi();
+    });
+    const slider = api.ui.rangeInput("qol-" + key + "-volume", 0, 100, 1, qolSettings()[volume]);
+    slider.style.cssText += ";min-width:0;margin:0";
+    const value = document.createElement("output");
+    value.setAttribute("for", slider.id);
+    value.style.cssText = "text-align:right;font-size:14px;font-variant-numeric:tabular-nums";
+    const level = document.createElement("div");
+    level.style.cssText = "display:grid;grid-template-columns:1fr 3em;align-items:center;gap:10px;margin:0 4px 6px";
+    level.append(slider, value);
+    row.append(button, level);
+    sounds.group.append(row);
+    function showVolume() {
+      value.textContent = slider.value + "%";
+      slider.setAttribute("aria-valuetext", value.textContent);
+    }
+    slider.addEventListener("input", () => {
+      saveQolSettings({ [volume]: Number(slider.value) });
+      showVolume();
+    });
+    return () => {
+      const settings = qolSettings();
+      const name = t(label);
+      setSwitchLabel(button.id, name);
+      api.ui.setSwitch(button, settings[enabled]);
+      button.disabled = settings.muteSfx;
+      slider.disabled = button.disabled || !settings[enabled];
+      row.style.opacity = button.disabled ? "0.45" : "1";
+      level.style.opacity = settings[enabled] || button.disabled ? "1" : "0.45";
+      slider.setAttribute("aria-label", t("{name} volume", { name }));
+      slider.value = String(settings[volume]);
+      showVolume();
+    };
+  });
+  paintSfx = () => {
+    mute.textContent = t(qolSettings().muteSfx ? "Unmute all SFX" : "Mute all SFX");
+    for (const paint of rows) paint();
+  };
+  syncSfxUi();
 }
 
 export function mountQolUi(
@@ -137,47 +205,40 @@ export function mountQolUi(
   const parts = api.ui.cloneDialog(DIALOG_ID, "QOL");
   dialog = parts.box;
 
-  parts.body.append(
-    bindSwitch(api, "adofai-nofail", t("No Fail (custom only)"), flags.noFail, assists.setNoFail),
-    bindSwitch(api, "adofai-auto", t("Autoplay (custom only)"), flags.autoplay, assists.setAutoplay),
-    bindSwitch(api, "qol-combo", t("Combo counter"), flags.combo, (value) => {
-      flags.combo = value;
-      saveQolSettings({ combo: value });
-      onComboChange?.(value);
-    }),
-    bindSwitch(api, "adofai-nail-sfx", t("Nail sounds"), sfxState.nailSfx, (value) => {
-      sfxState.nailSfx = value;
-      saveQolSettings({ nailSfx: value });
-    }),
-    bindSwitch(api, "adofai-hammer-sfx", t("Hammer sounds"), sfxState.hammerSfx, (value) => {
-      sfxState.hammerSfx = value;
-      saveQolSettings({ hammerSfx: value });
-    }),
-    bindSwitch(api, "adofai-bg-sfx", t("Background sounds"), sfxState.bgSfx, (value) => {
-      sfxState.bgSfx = value;
-      saveQolSettings({ bgSfx: value });
-    })
-  );
-
-  const mute = api.ui.cloneButton(t(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX"), "adofai-mute-sfx");
-  muteButton = mute;
-  mute.addEventListener("click", () => {
-    setMuteSfx(!sfxState.muteSfx);
-    saveQolSettings({ muteSfx: sfxState.muteSfx });
-    mute.textContent = t(sfxState.muteSfx ? "Unmute all SFX" : "Mute all SFX");
-  });
-  const muteRow = document.createElement("div");
-  muteRow.className = "bt";
-  muteRow.appendChild(mute);
-  parts.body.appendChild(muteRow);
-
+  parts.panel.style.width = "min(420px, calc(100vw - 24px))";
+  parts.panel.style.boxSizing = "border-box";
+  // Keep Close reachable on short screens while the settings scroll.
+  parts.panel.style.display = "flex";
+  parts.panel.style.flexDirection = "column";
+  parts.body.style.overflowY = "auto";
+  parts.body.style.overscrollBehavior = "contain";
+  parts.body.style.gap = "16px";
+  function section(key: "Gameplay" | "SFX") {
+    const group = document.createElement("section");
+    group.style.flex = "none";
+    const header = document.createElement("div");
+    header.style.cssText = "display:flex;align-items:center;gap:12px;margin-bottom:8px";
+    const heading = document.createElement("h3");
+    heading.id = "qol-" + key.toLowerCase();
+    heading.textContent = t(key);
+    heading.style.cssText = "font:inherit;font-weight:800;font-size:18px;margin:0";
+    const rule = document.createElement("div");
+    rule.style.cssText = "flex:1;border-top:1px solid #15151540";
+    header.append(heading, rule);
+    group.setAttribute("aria-labelledby", heading.id);
+    group.append(header);
+    parts.body.append(group);
+    return { group, header };
+  }
+  const gameplay = section("Gameplay").group;
   const seekTitle = api.ui.statusText("adofai-seek-label");
-  seekTitle.textContent = t("Scrubber (custom only)");
-  seekTitle.style.fontWeight = "700";
-  seekTitle.style.marginTop = "4px";
+  seekTitle.textContent = t("Scrubber");
+  seekTitle.style.cssText = "font:inherit;font-size:15px;font-weight:700;margin:0";
   seek = api.ui.rangeInput("adofai-seek", 0, 1, 0.1, 0);
+  seek.setAttribute("aria-labelledby", seekTitle.id);
   seekLabel = api.ui.statusText("adofai-seek-time");
-  seekLabel.style.textAlign = "center";
+  seekLabel.style.cssText = "font:inherit;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0";
+  seek.style.margin = "4px 0 10px";
   seek.addEventListener("pointercancel", () => {
     scrubbing = false;
     updateScrubber(serviceRef);
@@ -195,13 +256,18 @@ export function mountQolUi(
   };
   seek.addEventListener("change", finishSeek);
   seek.addEventListener("pointerup", finishSeek);
-  parts.body.append(seekTitle, seek, seekLabel);
+  const seekRow = document.createElement("div");
+  seekRow.style.cssText = "display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between";
+  seekRow.append(seekTitle, seekLabel);
+  gameplay.append(seekRow, seek);
 
   const scrollTitle = api.ui.statusText("adofai-scroll-label");
-  scrollTitle.textContent = t("Scroll speed (custom only)");
-  scrollTitle.style.fontWeight = "700";
+  scrollTitle.textContent = t("Scroll speed");
+  scrollTitle.style.cssText = seekTitle.style.cssText;
   scroll = api.ui.rangeInput("adofai-scroll", SCROLL_SLIDER_MIN, SCROLL_SLIDER_MAX, 5, service?.scrollPct() || 100);
   scrollPct = api.ui.numberInput("adofai-scroll-pct", SCROLL_MIN, SCROLL_MAX, service?.scrollPct() || 100);
+  scroll.setAttribute("aria-labelledby", scrollTitle.id);
+  scrollPct.setAttribute("aria-labelledby", scrollTitle.id);
   scroll.addEventListener("input", () => {
     if (!scroll || scroll.disabled || !serviceRef?.isCustomTrack()) return;
     const next = serviceRef.setScrollPct(scroll.value);
@@ -220,12 +286,33 @@ export function mountQolUi(
   scrollRow.style.alignItems = "center";
   scrollRow.style.gap = "10px";
   scrollRow.append(scroll, scrollPct);
-  parts.body.append(scrollTitle, scrollRow);
+  scrollRow.style.margin = "4px 0 6px";
+  scroll.style.minWidth = "0";
+  scroll.style.margin = "0";
+  scrollPct.style.cssText += ";width:6em;flex:none;font-size:15px;margin-right:-6px";
+  scrollRow.append("%");
+  gameplay.append(scrollTitle, scrollRow);
+  gameplay.append(
+    bindSwitch(api, "adofai-nofail", t("No Fail"), flags.noFail, assists.setNoFail),
+    bindSwitch(api, "adofai-auto", t("Autoplay"), flags.autoplay, assists.setAutoplay),
+    bindSwitch(api, "qol-combo", t("Combo counter"), flags.combo, (value) => {
+      flags.combo = value;
+      saveQolSettings({ combo: value });
+      onComboChange?.(value);
+    }),
+    bindSwitch(api, "qol-skip-intro", t("Skip intro"), qolSettings().skipIntro,
+      skipIntro => saveQolSettings({ skipIntro })),
+    bindSwitch(api, "qol-skip-outro", t("Skip outro"), qolSettings().skipOutro,
+      skipOutro => saveQolSettings({ skipOutro }))
+  );
+
+  mountSfx(api, section("SFX"));
 
   const close = api.ui.cloneButton(t("Close"), "kanaderu-qol-close");
   close.classList.add("k");
   close.addEventListener("click", () => { if (dialog) api.ui.closeDialog(dialog); });
   parts.actions.appendChild(close);
+  refreshQolUi(api);
   updateScrubber(service);
   updateScrollControls(service);
 }
@@ -249,7 +336,7 @@ export function unmountQolUi(): void {
   seekLabel = null;
   scroll = null;
   scrollPct = null;
-  muteButton = null;
+  paintSfx = null;
   serviceRef = null;
   onComboChange = null;
   scrubbing = false;

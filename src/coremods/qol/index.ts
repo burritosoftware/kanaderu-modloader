@@ -1,11 +1,12 @@
 import type { KanaderuApi, KanaderuMod } from "../../modloader/types.ts";
 import type { CustomService } from "../custom/service.ts";
 import { runAutoplay } from "./autoplay.ts";
+import { mountSkip } from "./skip.ts";
 import { trackScore } from "./score.ts";
-import { hideCombo, resetCombo, syncCombo } from "./combo.ts";
-import { clearMadeSound, markMadeSound, setMuteSfx, setSfxScope, sfxState, shouldMuteSfx } from "./sfx.ts";
-import { loadQolSettings, saveQolSettings } from "./storage.ts";
-import { mountQolUi, refreshQolUi, syncQolUi, unmountQolUi, updateScrubber, updateScrollControls, type QolFlags } from "./ui.ts";
+import { hideCombo, localizeCombo, resetCombo, syncCombo } from "./combo.ts";
+import { clearMadeSound, markMadeSound, setSfxScope, sfxGain, type SfxChannel } from "./sfx.ts";
+import { loadQolSettings, qolSettings, saveQolSettings } from "./storage.ts";
+import { mountQolUi, refreshQolUi, syncSfxUi, syncQolUi, unmountQolUi, updateScrubber, updateScrollControls, type QolFlags } from "./ui.ts";
 
 export type QolService = {
   setNoFail(value: boolean): void;
@@ -14,6 +15,7 @@ export type QolService = {
   setNailSfx(value: boolean): void;
   setHammerSfx(value: boolean): void;
   setBgSfx(value: boolean): void;
+  setSfxVolume(channel: SfxChannel, percent: number): void;
   setMuteSfx(value: boolean): void;
 };
 
@@ -24,6 +26,7 @@ const flags: QolFlags = {
 };
 
 let stopWatch: (() => void) | null = null;
+let removeSkip: (() => void) | null = null;
 let restoreScore: (() => void) | null = null;
 let apiRef: KanaderuApi | null = null;
 
@@ -47,7 +50,7 @@ function bindService(api: KanaderuApi): void {
   stopWatch = null;
   const service = serviceOf(api) || null;
   if (service) {
-    service.setScrollPct(loadQolSettings().scrollPct);
+    service.setScrollPct(qolSettings().scrollPct);
     stopWatch = service.onChange(() => {
       updateScrubber(service);
       updateScrollControls(service);
@@ -59,17 +62,13 @@ function bindService(api: KanaderuApi): void {
 export const qolMod: KanaderuMod = {
   id: "qol",
   name: "QOL",
-  version: "1.0.0",
+  version: "2.0.0",
   load(api) {
     apiRef = api;
     const settings = loadQolSettings();
     flags.noFail = settings.noFail;
     flags.autoplay = settings.autoplay;
     flags.combo = settings.combo;
-    sfxState.nailSfx = settings.nailSfx;
-    sfxState.hammerSfx = settings.hammerSfx;
-    sfxState.bgSfx = settings.bgSfx;
-    setMuteSfx(settings.muteSfx);
     const service = serviceOf(api);
     const score = trackScore(api, service, flags);
     restoreScore = score.restore;
@@ -87,6 +86,8 @@ export const qolMod: KanaderuMod = {
     mountQolUi(api, flags, service || null, assists, () => applyCombo(api));
     bindService(api);
     applyCombo(api);
+    const skip = mountSkip(api, service);
+    removeSkip = skip.remove;
 
     // Keyboard (including the parent frame), touch and pointer events converge
     // here. Leave pause, calibration, dialogs and automated hammer calls alone.
@@ -105,10 +106,10 @@ export const qolMod: KanaderuMod = {
       return next(q, x);
     });
     api.hook("hit", (next, k, vol, rate, when, bus) => {
-      const mute = shouldMuteSfx(k, bus);
+      const gain = sfxGain(k, bus);
       clearMadeSound();
-      if (mute) return;
-      return next(k, vol, rate, when, bus);
+      if (!gain) return;
+      return next(k, gain === 1 ? vol : Number(vol ?? 1) * gain, rate, when, bus);
     });
     api.hook("label", (next) => {
       const result = next();
@@ -135,6 +136,7 @@ export const qolMod: KanaderuMod = {
       if (autoplayActive(api, service)) {
         runAutoplay(service, service.now());
       }
+      skip.update();
       if (flags.combo) syncCombo(api);
       updateScrubber(service || null);
       updateScrollControls(service || null);
@@ -142,6 +144,7 @@ export const qolMod: KanaderuMod = {
     api.hook("start", (next, h) => {
       const result = next(h);
       bindService(api);
+      skip.start();
       resetCombo();
       applyCombo(api);
       return result;
@@ -149,7 +152,9 @@ export const qolMod: KanaderuMod = {
     if (api.original("i18nDom")) {
       api.hook("i18nDom", (next) => {
         next();
-        refreshQolUi();
+        refreshQolUi(api);
+        skip.localize();
+        localizeCombo(api);
         applyCombo(api);
       });
     }
@@ -161,13 +166,19 @@ export const qolMod: KanaderuMod = {
         saveQolSettings({ combo: flags.combo });
         applyCombo(api);
       },
-      setNailSfx(v) { sfxState.nailSfx = !!v; saveQolSettings({ nailSfx: sfxState.nailSfx }); },
-      setHammerSfx(v) { sfxState.hammerSfx = !!v; saveQolSettings({ hammerSfx: sfxState.hammerSfx }); },
-      setBgSfx(v) { sfxState.bgSfx = !!v; saveQolSettings({ bgSfx: sfxState.bgSfx }); },
-      setMuteSfx(v) { setMuteSfx(v); saveQolSettings({ muteSfx: sfxState.muteSfx }); }
+      setNailSfx(v) { saveQolSettings({ nailSfx: !!v }); syncSfxUi(); },
+      setHammerSfx(v) { saveQolSettings({ hammerSfx: !!v }); syncSfxUi(); },
+      setBgSfx(v) { saveQolSettings({ bgSfx: !!v }); syncSfxUi(); },
+      setSfxVolume(channel, percent) {
+        saveQolSettings({ [channel + "Volume"]: percent });
+        syncSfxUi();
+      },
+      setMuteSfx(v) { saveQolSettings({ muteSfx: !!v }); syncSfxUi(); }
     } satisfies QolService);
   },
   unload() {
+    removeSkip?.();
+    removeSkip = null;
     restoreScore?.();
     restoreScore = null;
     stopWatch?.();
@@ -175,10 +186,7 @@ export const qolMod: KanaderuMod = {
     flags.noFail = false;
     flags.autoplay = false;
     flags.combo = true;
-    sfxState.nailSfx = true;
-    sfxState.hammerSfx = true;
-    sfxState.bgSfx = true;
-    setMuteSfx(false);
+    clearMadeSound();
     hideCombo();
     const service = apiRef ? serviceOf(apiRef) : undefined;
     service?.setScrollPct(100);

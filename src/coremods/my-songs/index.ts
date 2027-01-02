@@ -21,7 +21,7 @@ function mount(api: KanaderuApi) {
   const custom = api.use<CustomService>("custom");
   if (!custom) throw new Error("Missing custom song loader");
   const t = (key: Key, n?: number) => translate(api, key, n);
-  const songs = createLibrary(custom, () => t("untitled"));
+  const songs = createLibrary(custom);
   let editor: Editor | undefined;
   let show = (_fromEditor: boolean) => {};
   let render = () => {};
@@ -132,7 +132,7 @@ function mount(api: KanaderuApi) {
     }
     for (const { data, source } of songs.entries()) {
       const item = row(data);
-      button(item,"play",() => { close(); source.play(); });
+      button(item,"playSong",() => { close(); source.play(); });
       if (editor) button(item,"open",() => {
         if (editor?.edit(data)) { api.ui.closeDialog(box); fromEditor = false; }
       });
@@ -157,7 +157,7 @@ function mount(api: KanaderuApi) {
     void run(async () => {
       const project = deserialize(await file.text());
       if (box.hidden) return;
-      if (!project.notes.length) { message = "empty"; return; }
+      if (!project.notes.length) { message = "emptyChart"; return; }
       draft = { id: crypto.randomUUID(), project, audio: null, modified: Date.now() };
     },"invalid");
   };
@@ -212,5 +212,5 @@ function mount(api: KanaderuApi) {
 }
 
 export const mySongsMod: KanaderuMod = {
-  id: "my-songs", name: "My songs", version: "1.0.0", core: true, load: mount
+  id: "my-songs", name: "My songs", version: "1.0.1", core: true, load: mount
 };

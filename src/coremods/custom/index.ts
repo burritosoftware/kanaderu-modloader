@@ -7,7 +7,7 @@ import { createService } from "./service.ts";
 export const customMod: KanaderuMod = {
   id: "custom",
   name: "Custom charts",
-  version: "1.1.0",
+  version: "1.1.1",
   core: true,
   prepare: wrapAudioContexts,
   load(api) {

@@ -18,7 +18,7 @@ export function blank(): Project {
 }
 
 export function moveNote(note: NoteInput, t: number): NoteInput {
-  return createNote(nailType(note), t, round(t + endOf(note) - note.t), note.scale);
+  return createNote(nailType(note), t, round(t + endOf(note) - note.t), note.scale, note.kind === "plate" ? note.count : undefined);
 }
 
 export function editNote(p: Project, index: number, note?: NoteInput): Project {

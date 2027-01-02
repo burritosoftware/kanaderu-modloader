@@ -37,32 +37,36 @@ Arguments below exclude `next`. A question mark indicates an optional argument. 
 | Hook | Arguments | Purpose or result |
 | --- | --- | --- |
 | `plan` | `i` | Board index → `GamePlan` |
-| `chart` | `i` | Board index → array of numeric triples |
+| `chart` | `i` | Board index → rows of `[halfBeat, type, lane]` with optional fourth plate metadata `{ r, i, e }` |
 | `addRow` | `i` | Creates and returns a `GameBoard` |
 | `grow` | `ts` | Maintains visible boards at game time |
 | `tick` | `dt` | Frame update with elapsed delta |
 | `drum` | `ts` | Music scheduling at game time |
 | `start` | `h?` | Starts a run with the chosen difficulty |
 | `buildRun` | none | Rebuilds run state |
-| `strikeAt` | `ts, lane, pid` | Hammer strike from a key or pointer. The ID is a key code or numeric pointer ID. |
+| `strikeAt` | `ts, lane, pid` | Hammer strike from a key or pointer. The ID is a key code or numeric pointer ID. For custom tracks, `api.withStrikePosition(ts, x, next)` temporarily aligns the native bare-wood lookup with the visual scroll distance. Keep the original timestamp for nail judgments. |
 | `releaseAt` | `ts, lane, pid?` | Hammer release. QOL lets releases without an input ID pass through. |
 | `hurt` | `p, x?` | Damage to a possibly missing plank |
-| `snap` | `q, x?` | Break event |
+| `snap` | `q, x?` | Board break. Call `next(q, x)` first and check for `api.getMode() === "snap"` before reacting to a failure. No Fail may cancel the break. |
 | `finish` | `c?` | Run finish with optional clear flag |
 | `audioOn`, `audioFresh` | none | Activate or recreate game audio |
 | `pauseRun`, `resumeRun` | none | Pause and resume transitions |
-| `hit` | `k, vol?, rate?, when?, bus?` | Sound effect key and playback parameters |
+| `hit` | `k, vol?, rate?, when?, bus?` | Sound effect key and playback parameters. QOL scales the native volume for new effects and preserves rate, scheduled time and bus. |
 | `toTitle` | none | Return to title |
 | `label` | none | Refresh the game label |
 | `boardDone` | `i` | Board completion |
 | `songList` | `h?` | Populate the difficulty's song list |
-| `songGo` | `song` | Song selection or Again |
+| `songGo` | `song` | Song selection or Again. Forward the native Shuffle object with its `med` flag intact. |
 | `songEnd` | none | Song results. The custom loader uses `api.withUnrankedSongResult(next)` to skip native best-score and submission logic while preserving judgement counts. |
-| `songRk` | `on` | Select Song mode rankings (1) or reset (0) |
+| `songRk` | `on` | Select Song mode (1) or Shuffle (2) rankings, or reset (0) |
 | `rkNote` | `on` | Show or dismiss the ranking prompt |
 | `i18nDom` | none | Refresh translated DOM |
 
 The last four hooks and the two hammer input hooks depend on optional game functions. Guard with `api.original(name)`. Registering a handler for a missing optional function succeeds but it will never fire. An unknown hook name throws.
+
+QOL's **Skip intro** and **Skip outro** switches enable manual footer actions for custom tracks only. Regular songs, Shuffle and Main mode never enable either action. Both default to on. Intro skips only the negative countdown. Outro waits for the final judgment and calls the hooked `songEnd`, leaving official rankings and custom score suppression in their normal paths. See [the skip controller](../src/coremods/qol/skip.ts).
+
+QOL 2.0 exposes `api.use("qol")?.setSfxVolume("hammer", 60)` for effects. Channels are `"nail"`, `"hammer"` and `"bg"`. Each level ranges from 0 to 100 percent of the volume passed to `hit`. The default is 100. Changes apply to subsequent effects. The independent switches and master mute preserve these levels.
 
 ## Choose the right call path
 
@@ -72,6 +76,8 @@ The last four hooks and the two hammer input hooks depend on optional game funct
 - `const off = api.hook(...)` gives an individual removal function. `api.unhookAll()` removes your mod's hooks. Disable and unload do this automatically. The chain is a live array, so avoid changing it midway through dispatch.
 
 ## Read game state safely
+
+For type 5 rows, `r` identifies the plate, `i` indexes a strike from zero and `e` gives the ending board offset, ending half-beat and strike count. The game groups the strikes in `note.run.L`. The bundled Autoplay uses `api.callGunOn(note, hammer)` once per plate. Type 6 uses the regular tap path. Importers should publish [chart notes](custom-song-loaders.md) and let the loader produce these rows.
 
 Use `api.getMode()`, `api.getSong()`, `api.getSongH()`, `api.readNow()`, `api.getAc()` and `api.readLatency()` for live values. `ts` is an absolute time in seconds while `dt` is a delta. `getNotes()`, `getBoards()` and `getHams()` return live structures. Copy the values you want to retain before forwarding a call that may rebuild them. The game may replace its audio context during a run.
 

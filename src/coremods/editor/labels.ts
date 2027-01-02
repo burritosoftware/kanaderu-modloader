@@ -1,9 +1,8 @@
 import type { KanaderuApi } from "../../modloader/types.ts";
 
-import { songsText } from "../my-songs/labels.ts";
+import { songsText, formatLabel } from "../my-songs/labels.ts";
 
-const text = {
-  ...songsText,
+export const editorText = {
   editor: ["Editor", "エディター", "에디터", "ตัวแก้ไข"],
   new: ["New", "新規", "새로 만들기", "สร้างใหม่"],
   copy: ["Save a copy", "別名で保存", "사본 저장", "บันทึกสำเนา"],
@@ -24,6 +23,10 @@ const text = {
   dome: ["Round", "丸頭", "둥근 머리", "หัวกลม"],
   large: ["Large", "大", "대형", "ใหญ่"],
   hold: ["Hold", "長押し", "길게 누르기", "กดค้าง"],
+  plate: ["Iron plate", "鉄板", "철판", "แผ่นเหล็ก"],
+  gold: ["Gold", "金の釘", "황금 못", "ตะปูทอง"],
+  strikes: ["Strikes", "釘の本数", "못 개수", "จำนวนตะปู"],
+  plateHint: ["Drag to set the length (up to 16 s). Hold down to hit every nail on the plate.", "ドラッグして長さを調整（最長16秒）。プレイ中は長押しで鉄板の釘を連続で打ちます。", "드래그해 길이를 정하세요(최대 16초). 플레이할 때 길게 누르면 철판의 못을 연속으로 칩니다.", "ลากเพื่อกำหนดความยาว (ไม่เกิน 16 วินาที) ขณะเล่นให้กดค้างเพื่อตอกตะปูทุกตัวบนแผ่นเหล็ก"],
   erase: ["Eraser", "消しゴム", "지우개", "ยางลบ"],
   add: ["Place here", "ここに配置", "여기에 놓기", "วางตรงนี้"],
   undo: ["Undo", "元に戻す", "실행 취소", "เลิกทำ"],
@@ -40,15 +43,15 @@ const text = {
   holdHint: ["Drag across the board to draw a hold. Drag the end dot to change its release.", "板をドラッグして長押しを作成。終点をドラッグして長さを調整。", "판을 드래그해 긴 노트를 만들고 끝점을 드래그해 길이를 조절하세요.", "ลากบนกระดานเพื่อสร้างโน้ตกดค้าง ลากจุดปลายเพื่อปรับความยาว"],
   eraseHint: ["Tap a nail to remove it.", "釘をタップして削除。", "못을 눌러 삭제하세요.", "แตะตะปูเพื่อลบ"],
   discard: ["Discard unsaved edits?", "未保存の編集を破棄しますか？", "저장하지 않은 변경 사항을 버릴까요?", "ทิ้งการแก้ไขที่ยังไม่ได้บันทึกไหม"],
-  collision: ["Nails cannot overlap. Move the note or shorten the hold.", "釘が重なります。位置や長さを調整してください。", "못이 겹칩니다. 위치나 길이를 조절하세요.", "ตะปูซ้อนกัน โปรดย้ายหรือย่อโน้ตกดค้าง"],
+  collision: ["Nails cannot overlap. Move the note or shorten the hold or plate.", "釘が重なります。位置や長さを調整してください。", "못이 겹칩니다. 위치나 길이를 조절하세요.", "ตะปูซ้อนกัน โปรดย้ายหรือย่อโน้ตกดค้างหรือแผ่นเหล็ก"],
   range: ["Check the time, size and release values.", "時刻、大きさ、終了位置を確認してください。", "시간, 크기와 종료 위치를 확인하세요.", "ตรวจสอบเวลา ขนาด และเวลาปล่อย"],
   settings: ["Song settings", "曲の設定", "곡 설정", "ตั้งค่าเพลง"],
   duplicate: ["Duplicate", "複製", "복제", "ทำสำเนา"],
 } as const;
 
+const text = { ...songsText, ...editorText };
 export type Key = keyof typeof text;
 
 export function translate(api: KanaderuApi, key: Key, count = 0): string {
-  const [en, ja, ko, th] = text[key];
-  return api.t({ en: key === "count" && count === 1 ? "1 nail" : en, ja, ko, th }, { count });
+  return formatLabel(api, text[key === "count" && count === 1 ? "single" : key], count);
 }

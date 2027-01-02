@@ -5,15 +5,15 @@
 > [!WARNING]
 > この言語向けのREADMEとModの表示はAIで翻訳しています。誤りがある可能性があります。
 
-[Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/) 向けの、かなり勢いで作ったModloaderです。A Dance of Fire and Ice の譜面インポーターが入っているので、このゲームでADOFAIの譜面を遊べます。また、簡易的な譜面エディター、曲ブラウザー、No Fail、Autoplay、スクロール速度、曲のスクラバー、効果音の切り替えなどのQOL改善も含まれています。
+[Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/) 向けに、バイブコーディング全開で作ったModloaderです。A Dance of Fire and Ice の譜面を読み込んで遊べるほか、簡易譜面エディターや楽曲ブラウザーも付いています。No Fail、Autoplay、スクロール速度の調整、曲のシーク、効果音のオン・オフなど、便利な機能もあります。
 
 > [!WARNING]
-> ゲーム自体がバイブコーディングなので、このModloaderもバイブコーディングです。かなり手放しな書き方で、自分が望む品質ではありませんが、動きます。  
+> ゲーム自体がバイブコーディングなので、このModloaderもバイブコーディングです。かなり手放しな書き方で、自分が望む品質ではありませんが、動きます。<br>
 > よくできたリズムゲームを探しているなら、[A Dance of Fire and Ice か Rhythm Doctor](https://7thbe.at/) を見てください。どちらもとても良く、バイブコーディングではありません！
 
 ## インストール
 
-1. デスクトップブラウザーやAndroidでは[Violentmonkey](https://violentmonkey.github.io/)、iOSでは[Userscripts](https://apps.apple.com/jp/app/userscripts/id1463298887)を入れます。
+1. デスクトップブラウザーやAndroidでは [Violentmonkey](https://violentmonkey.github.io/)、iOSでは [Userscripts](https://apps.apple.com/us/app/userscripts/id1463298887) をインストールします。
 2. [`kanaderu-modloader.min.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.min.user.js)（推奨、容量が小さい）または [`kanaderu-modloader.user.js`](https://raw.githubusercontent.com/burritosoftware/kanaderu-modloader/refs/heads/master/kanaderu-modloader.user.js)（コードを確認できる）を追加します。
 3. https://sbcg.succi-brand.com/kanaderu/ か、ゲームのiframe URL https://sbcg.succi-brand.com/games/kanaderu/ を直接開きます。
 
@@ -23,14 +23,14 @@ Userscriptマネージャのメニューから、ADOFAIインポーター、QOL�
 ### ADOFAIインポーター
 **ADOFAI** ボタンで .adofai の譜面と曲（.ogg または .wav）を読み込みます。すると曲モードのリストの一番上に出ます。ADOFAIの譜面は https://tuforums.com/levels で探せます。利用するときは、アーティストの利用方針を守ってください。
 
-### QOL改善
+### 便利な機能（QOL）
 No Fail、Autoplay、コンボ表示、効果音ミュート、スクラバー、スクロール速度などのQOL設定は、隣の **QOL** ボタンにあります。コンボ表示は最初からオンで、QOL設定は保存されます。No Fail、Autoplay、スクラバー、スクロール速度はカスタム譜面のときだけ動き、本編でのチートを防ぎます。
 
 ### カスタム曲
-**マイ楽曲**では、曲リストの譜面を読み込み、プレイ、書き出し、削除できます。曲はNormal/Hard/Nightmareの曲モードのリストに表示され、プレイできます。
+**マイ楽曲** では、譜面の読み込み、プレイ、書き出し、削除ができます。追加した曲は、曲モードのノーマル、ハード、ナイトメアのどの曲リストからでも遊べます。
 
 ### 譜面エディター
-**エディター**を開いて譜面を作成します。[`.kanaderu` ファイル](docs/editor.md)には譜面のみが含まれます。音源は別に保管し、共有するときは両方のファイルを一緒に送ってください。
+**エディター** を開いて譜面を作成します。[`.kanaderu` ファイル](docs/editor.md)に保存されるのは譜面だけです。音源は別に保管し、共有するときは両方のファイルを一緒に送ってください。
 
 ## カスタムMod
 
@@ -50,9 +50,9 @@ Modオブジェクトは、`window.__kanaderu.register(mod)` を呼ぶ別のUser
 ## ビルド
 
 ```bash
-npm install # install build dependencies
+npm install # ビルドに必要なパッケージをインストール
 npm run build
-npm test # run tests
+npm test # テストを実行
 ```
 
 - Kanaderuのサイト更新のあとは、[`AGENTS.md`](AGENTS.md) に、対応できるコーディングエージェントが変更を直すための説明があります。

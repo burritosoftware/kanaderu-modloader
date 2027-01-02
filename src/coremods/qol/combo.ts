@@ -27,7 +27,7 @@ function copyText(from: HTMLElement, to: HTMLElement): void {
   to.style.willChange = style.willChange;
 }
 
-export function mountCombo(): void {
+function mountCombo(api: KanaderuApi): void {
   const host = document.getElementById("jd");
   const miss = document.getElementById("ms");
   const missLabel = document.getElementById("jl");
@@ -41,7 +41,8 @@ export function mountCombo(): void {
     value = spans[1] || null;
     if (label) {
       label.removeAttribute("id");
-      label.textContent = "COMBO";
+      label.removeAttribute("data-t");
+      label.textContent = api.t("COMBO");
     }
     if (value) value.removeAttribute("id");
   }
@@ -52,12 +53,16 @@ export function mountCombo(): void {
 }
 
 export function syncCombo(api: KanaderuApi): void {
-  mountCombo();
+  mountCombo(api);
   if (!value) return;
   const next = Math.max(0, api.getStreak() | 0);
   if (next === shown) return;
   shown = next;
   value.textContent = String(next);
+}
+
+export function localizeCombo(api: KanaderuApi): void {
+  if (label) label.textContent = api.t("COMBO");
 }
 
 export function resetCombo(): void {

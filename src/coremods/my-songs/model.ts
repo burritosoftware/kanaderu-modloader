@@ -1,7 +1,7 @@
-import { normalizeChart, type ChartInput, type NoteInput } from "../custom/types.ts";
+import { normalizeChart, validPlate, type ChartInput, type NoteInput } from "../custom/types.ts";
 import { MAX_SECONDS } from "../custom/runtime/constants.ts";
 
-export type Nail = 1 | 2 | 3 | 4;
+export type Nail = 1 | 2 | 3 | 4 | 5 | 6;
 export type Project = ChartInput & {
   bpm: number;
   offsetMs: number;
@@ -13,10 +13,11 @@ export type Project = ChartInput & {
 
 export const grids = [1, 2, 3, 4, 6, 8, 0];
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-export const endOf = (note: NoteInput) => note.kind === "hold" ? note.end : note.t;
-export const nailType = (note: NoteInput): Nail => note.kind === "hold" ? 4 : note.type ?? 1;
+export const endOf = (note: NoteInput) => note.kind === "tap" ? note.t : note.end;
+export const nailType = (note: NoteInput): Nail => note.kind === "hold" ? 4 : note.kind === "plate" ? 5 : note.type ?? 1;
 
-export function createNote(type: Nail, t: number, end: number, scale = 1): NoteInput {
+export function createNote(type: Nail, t: number, end: number, scale = 1, count = 5): NoteInput {
+  if (type === 5) return { kind: "plate", t, end, count, scale };
   return type === 4 ? { kind: "hold", t, end, scale } : { kind: "tap", type, t, scale };
 }
 
@@ -25,10 +26,11 @@ export function validateNotes(notes: readonly NoteInput[]): void {
   let prev: NoteInput | undefined;
   for (const n of notes) {
     if (n.t < 0 || endOf(n) > MAX_SECONDS || !Number.isFinite(n.t) || !Number.isFinite(endOf(n)) ||
-        (n.kind === "hold" && n.end <= n.t) || (n.scale ?? 1) < 0.1 || (n.scale ?? 1) > 4) {
+        (n.kind === "plate" && !validPlate(n)) ||
+        (n.kind !== "tap" && n.end <= n.t) || (n.scale ?? 1) < 0.1 || (n.scale ?? 1) > 4) {
       throw new Error("range");
     }
-    if (prev && (n.t < endOf(prev) || (n.t === endOf(prev) && (n.kind === "tap" || prev.kind === "tap")))) {
+    if (prev && (n.t < endOf(prev) || (n.t === endOf(prev) && (n.kind !== "hold" || prev.kind !== "hold")))) {
       throw new Error("collision");
     }
     prev = n;
@@ -46,7 +48,7 @@ export function readProject(value: unknown): Project {
     throw new Error("invalid");
   }
   validateNotes(chart.notes);
-  const notes = chart.notes.map(n => createNote(nailType(n), n.t, endOf(n), n.scale));
+  const notes = chart.notes.map(n => createNote(nailType(n), n.t, endOf(n), n.scale, n.kind === "plate" ? n.count : undefined));
   return { ...chart, notes, endTime, bpm, grid, offsetMs, audioName };
 }
 
@@ -54,7 +56,7 @@ export function duration(p: Project, audio = 0): number {
   return Math.max(p.endTime, audio, p.notes.length ? endOf(p.notes[p.notes.length - 1]) : 0);
 }
 
-export function chartForPlay(p: Project, fallback: string): ChartInput {
-  return { song: p.song.trim() || fallback, artist: p.artist, author: p.author, stars: p.stars, notes: p.notes,
+export function chartForPlay(p: Project): ChartInput {
+  return { song: p.song.trim(), artist: p.artist, author: p.author, stars: p.stars, notes: p.notes,
     endTime: duration(p), volume: p.volume };
 }

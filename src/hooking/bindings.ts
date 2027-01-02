@@ -24,7 +24,7 @@ export { GAME_DOM } from "./dom.ts";
 
 export const SFX_KEYS = {
   nail: /^(t|k|g)\d*$/,
-  nailExact: new Set(["tk", "gu", "pon", "pf"]),
+  nailExact: new Set(["tk", "gu", "pon", "pf", "bl", "cy", "gn"]),
   hammer: new Set(["dent", "crack", "bent", "boom", "wood", "cb"])
 } as const;
 
@@ -161,11 +161,17 @@ export function getSong(): unknown {
   try { return SONG; } catch { return null; }
 }
 
+export function callStopDrum(): void {
+  if (typeof stopDrum === "function") stopDrum();
+}
+
 export function setSong(value: unknown): void {
   SONG = value;
 }
 
 export function addSongClass(): void {
+  if (typeof MED !== "undefined") MED = false;
+  try { document.body.classList.remove("med"); } catch { /* older pages */ }
   try { document.body.classList.add("song"); } catch { /* ignore */ }
 }
 
@@ -285,6 +291,10 @@ export function callFreeRow(board: GameBoard): void {
   freeRow(board);
 }
 
+export function callGunOn(note: GameNote, hammer: GameHammer["u"]): void {
+  gunOn(note, note.tp, hammer, "custom-auto");
+}
+
 export function callDrive(note: GameNote, ts: number, hammer: GameHammer["u"], ez: number): void {
   drive(note, ts, hammer, ez);
 }
@@ -367,6 +377,19 @@ export function currentLabel(): typeof label { return label; }
 export function replaceLabel(fn: typeof label): void { label = fn; }
 export function currentBoardDone(): typeof boardDone { return boardDone; }
 export function replaceBoardDone(fn: typeof boardDone): void { boardDone = fn; }
+
+// lineXof is a page const. Translate only the board lookup made by
+// strikeAt. The original planks, note coordinates and hit times stay intact.
+export function withStrikePosition<T>(ts: number, x: number, next: () => T): T {
+  if (typeof lineXof !== "function" || !boards.length) return next();
+  const offset = x - lineXof(ts);
+  if (Math.abs(offset) < 1e-8) return next();
+  const original = boards;
+  const shifted = original.map(b => ({ ...b, x: b.x + offset }));
+  boards = shifted;
+  try { return next(); }
+  finally { if (boards === shifted) boards = original; }
+}
 
 export function currentStrikeAt(): typeof strikeAt {
   return typeof strikeAt === "function" ? strikeAt : undefined;

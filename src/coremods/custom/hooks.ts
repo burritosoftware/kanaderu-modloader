@@ -6,9 +6,11 @@ import { clearAt, nowSafe, restoreStart, songStillPlaying } from "./runtime/cloc
 import {
   boardOf,
   hookedAddRow,
-  notesForBoard,
+  chartRows,
   refreshLastBoard,
   relayoutScroll,
+  scrollPosition,
+  syncNativeScroll,
   syncScroll
 } from "./runtime/spawn.ts";
 import { notifyChange, state } from "./runtime/state.ts";
@@ -74,20 +76,36 @@ export function registerCustomHooks(api: KanaderuApi): void {
   });
   api.hook("chart", (next, i) => {
     if (!state.active) return next(i);
-    return notesForBoard(i).map((n) => [0, n.type || (n.kind === "hold" ? 4 : 1), 0]);
+    return chartRows(i);
   });
   api.hook("addRow", (next, i) => hookedAddRow(i, next));
   api.hook("grow", (next, ts) => {
     if (!state.active) return next(ts);
     const B = boardOf(ts);
     const md = api.getMd();
+    // Native addRow stops at SONG.n. A speed increase can move the last
+    // note past that boundary. Preserve the song reference held by QOL.
+    const song = api.getSong();
+    if (isCustomSong(song) && state.lastBoard >= song.n) Object.assign(song, makeCustomSong(song.name));
+    // When seeking or changing speed inside a long plate, rebuild its
+    // starting board once, without allocating every intervening board.
+    if (!api.getBoards().length && api.getNextB() > 0) {
+      const plate = state.chart?.notes.find(n => n.kind === "plate" && n.t <= ts && n.end >= ts);
+      if (plate && boardOf(plate.t) < api.getNextB()) api.callAddRow(boardOf(plate.t));
+    }
     while (api.getNextB() <= B + md.ahead && api.getNextB() <= state.lastBoard + md.ahead) {
       api.callAddRow(takeNextBoard(api));
     }
-    while (!state.relayout && api.getBoards().length && api.getBoards()[0].i < B - 2) {
-      if (api.getBoards()[0].ns.some((n) => n.hd && !n.st)) break;
-      if (chartNotes(api.getBoards()[0].ns).some((n) => n.custom && n.custom.kind === "hold" && !n.st && ts < n.custom.end)) break;
-      const b = api.getBoards().shift()!;
+    // Keep the plate's origin alive without retaining every board it crosses.
+    const boards = api.getBoards();
+    for (let i = 0; !state.relayout && i < boards.length && boards[i].i < B - 2;) {
+      const b = boards[i];
+      if (chartNotes(b.ns).some(n => !n.st && (n.hd ||
+          (n.custom && n.custom.kind !== "tap" && ts <= n.custom.end + 0.3)))) {
+        i++;
+        continue;
+      }
+      boards.splice(i, 1);
       for (const n of b.ns as ChartGameNote[]) if (n.custom && n.st) n.custom.seen = n.st;
       api.callFreeRow(b);
       const live = api.getNotes();
@@ -98,7 +116,7 @@ export function registerCustomHooks(api: KanaderuApi): void {
   });
   api.hook("drum", (next, ts) => {
     if (!state.active) return next(ts);
-    startSong(ts);
+    if (api.getMode() !== "snap") startSong(ts);
   });
   api.hook("start", (next, h) => {
     stopSong();
@@ -125,6 +143,18 @@ export function registerCustomHooks(api: KanaderuApi): void {
     resetChartFlags();
     return next();
   });
+  if (api.original("strikeAt")) api.hook("strikeAt", (next, ts, lane, pid) => {
+    if (!state.active) return next(ts, lane, pid);
+    const x = state.scrollDirty ? api.getLines()?.[0]?.position.x : undefined;
+    return api.withStrikePosition(ts, x ?? scrollPosition(ts), () => next(ts, lane, pid));
+  });
+  api.hook("snap", (next, q, x) => {
+    // No Fail can cancel the break. Stop the custom source only after
+    // the game accepts it, leaving the animation and results to Kanaderu.
+    const result = next(q, x);
+    if (state.active && api.getMode() === "snap") stopSong();
+    return result;
+  });
   api.hook("finish", (next, c) => {
     if (state.active && c && nowSafe() < clearAt()) return;
     if (state.active) {
@@ -143,6 +173,11 @@ export function registerCustomHooks(api: KanaderuApi): void {
       relayoutScroll(nowSafe());
     }
     next(dt);
+    const mode = api.getMode();
+    if (mode === "snap" || mode === "srt") {
+      if (isCustomSong(api.getSong())) syncNativeScroll();
+      return;
+    }
     if (!state.active) return;
     const ts = nowSafe();
     syncScroll(ts);

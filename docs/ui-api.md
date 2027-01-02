@@ -63,6 +63,7 @@ Use unique IDs across the whole page. `cloneDialog` appends a hidden dialog to t
 | --- | --- |
 | `cloneFooterButton(label, id?)` | Copies the calibration button and clears its original action and translation marker. |
 | `insertFooterButton(button, before?)` | Inserts before a direct footer child or defaults to the left edge with a 10px gap. Cloned footer buttons track the native Adjust rhythm font size across resizes. The [editor](../src/coremods/editor/index.ts) passes the element identified by `api.GAME_DOM.calibrationButton`. |
+| `insertPlaybackButton(button)` | Positions a cloned footer button above sound and pause. Set `hidden` and `disabled` together when unavailable, recheck eligibility on click and remove the button on unload. |
 | `cloneDialog(id, title)` | Returns `{ box, panel, body, actions }`. Add content to `body` and dialog buttons to `actions`. The heading ID is `id + "-title"`. |
 | `openDialog(box)`, `closeDialog(box)` | Toggle `hidden`. Clicking the backdrop also closes the dialog. Opening a dialog does not pause gameplay. |
 | `cloneButton(label, id?)` | Clones a dialog action. Add a click listener and append it to a host. |
@@ -72,14 +73,16 @@ Use unique IDs across the whole page. `cloneDialog` appends a hidden dialog to t
 | `hiddenFileInput(id, accept)` | Returns a hidden single-file input. Open it with `input.click()` from a user click. |
 | `rangeInput(id, min, max, step, value)` | Returns a slider. Listen to `input` for a live preview or `change` for a committed value. |
 | `numberInput(id, min, max, value)` | Returns a numeric input with step 1. Check `valueAsNumber` and validity before accepting changes. |
-| `cloneSongButton(id)` | Returns `{ button, title, by, mark }` from the first game song row. |
+| `badge(label, variant?)` | Returns a compact label in the yellow `"new"` or white `"endless"` style. Pass localized text such as `api.t("Custom")`. |
+| `cloneSongButton(id)` | Returns `{ button, title, by, mark }` from the first ordinary stock song row. Skips Shuffle (`.all`) and custom rows (`[data-custom-song]`). |
+| `setSongButton(parts, row)` | Supply `title`, `artist`, optional `color`, `badges` (an array of `{ label, variant? }`) and `mark: { label, stars? }`. Numeric stars show a rating, `null` shows ★? and omitting stars shows the action label. Pass localized labels for accessibility. |
 | `insertSongButton(button)` | Moves the supplied node to the beginning of the list. |
 
 Give sliders and number fields a visible associated label or an accessible name. A file input's `accept` is a picker hint. Validate content, handle read errors and reset `input.value = ""` so the same file can be selected twice. See the [JSON importer](custom-song-loaders.md) for an example.
 
 ## Song mode rows
 
-For playable entries and actions such as “Open editor”, use [`custom.registerSource`](custom-song-loaders.md). It owns cloning, insertion, translated labels, list rebuilds, selection and replay. Register once per entry, even if the same mod owns the entire list.
+For playable entries and actions such as “Open editor”, use [`custom.registerSource`](custom-song-loaders.md). Pass `color` and `badge` to style individual entries. It owns cloning, insertion, translated labels, list rebuilds, selection and replay. Register once per entry, even if the same mod owns the entire list.
 
 For a completely different row design using the stock template, call `cloneSongButton` when a stock row exists, set the three text fields and update the button's `aria-label`. Keep the button reference and reinsert it after `next(h)` in `songList` because the game can rebuild the list. Remove it on unload. A raw UI button by itself has no playback behavior.
 

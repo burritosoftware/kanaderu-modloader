@@ -37,23 +37,78 @@ function stopGameInput(el: HTMLElement): void {
 }
 
 function songButtonTemplate(): HTMLButtonElement {
-  return requireEl<HTMLButtonElement>("#" + GAME_DOM.songList + " ." + GAME_DOM.songButtonClass);
+  return requireEl<HTMLButtonElement>(GAME_DOM.songTemplate);
+}
+
+type BadgeVariant = "new" | "endless";
+
+function makeBadge(label: string, variant: BadgeVariant, inSongList: boolean): HTMLElement {
+  const tag = document.createElement(inSongList ? "i" : "span");
+  tag.className = variant === "endless" ? "ed" : "nw";
+  // Song rows inherit the native .nw and .ed styles. Other controls
+  // need the same palette outside the game's scoped #sgb rules.
+  tag.style.cssText = "font:700 11px/1.35 sans-serif;padding:1px 4px;white-space:nowrap";
+  if (!inSongList) {
+    tag.style.cssText += ";display:inline-block;vertical-align:middle;border-radius:3px;" +
+      (variant === "endless" ? "background:#fff;color:#1b2c63" : "background:#ffd23f;color:#151515");
+  }
+  tag.textContent = label;
+  return tag;
+}
+
+export function badge(label: string, variant: BadgeVariant = "new"): HTMLElement {
+  return makeBadge(label, variant, false);
 }
 
 export function cloneSongButton(id: string): SongButtonParts {
   const button = songButtonTemplate().cloneNode(true) as HTMLButtonElement;
   button.id = id;
+  button.setAttribute("data-custom-song", "");
   button.hidden = false;
   button.onclick = null;
   const title = button.querySelector("b");
   const by = button.querySelector("small");
   const mark = button.querySelector("em");
   if (!title || !by || !mark) throw new Error("Song button template is missing title, artist, or mark");
+  // Stock rows carry a per-song NEW tag with its own id.
+  by.textContent = "";
   mark.removeAttribute("id");
   mark.removeAttribute("role");
+  mark.removeAttribute("aria-label");
   mark.style.font = PAGE_FONT;
   mark.style.fontWeight = "700";
   return { button, title, by, mark };
+}
+
+export function setSongButton(parts: SongButtonParts, row: {
+  title: string;
+  artist: string;
+  color?: string;
+  badges: { label: string; variant?: BadgeVariant }[];
+  mark: { label: string; stars?: number | null };
+}): void {
+  const { button, title, by, mark } = parts;
+  title.textContent = row.title;
+  by.textContent = row.artist;
+  button.style.backgroundColor = row.color ?? "";
+  for (const item of row.badges) by.append(makeBadge(item.label, item.variant ?? "new", true));
+  const { stars, label } = row.mark;
+  if (stars === undefined) {
+    mark.removeAttribute("role");
+    mark.removeAttribute("aria-label");
+    mark.style.font = PAGE_FONT;
+    mark.style.fontWeight = "700";
+    mark.textContent = label;
+  } else {
+    mark.style.font = "";
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", label);
+    mark.textContent = "★";
+    const value = document.createElement("b");
+    value.textContent = String(stars ?? "?");
+    mark.append(value);
+  }
+  button.setAttribute("aria-label", [row.title, row.artist, ...row.badges.map(b => b.label), label].filter(Boolean).join(" "));
 }
 
 export function insertSongButton(button: HTMLElement): void {
@@ -120,6 +175,17 @@ export function insertFooterButton(button: HTMLElement, before?: HTMLElement): v
   if (anchor !== button) foot.insertBefore(button, anchor);
 }
 
+// Position a native footer action above the sound and pause controls
+// without changing the layout of the buttons in the footer row.
+export function insertPlaybackButton(button: HTMLElement): void {
+  const foot = document.querySelector(GAME_DOM.footer);
+  if (!foot) return;
+  button.style.position = "absolute";
+  button.style.right = "0";
+  button.style.bottom = "calc(100% + 10px)";
+  foot.append(button);
+}
+
 function paintSwitch(button: HTMLElement, checked: boolean): void {
   const track = button.querySelector("i");
   if (!track) return;
@@ -149,7 +215,13 @@ export function cloneSwitch(id: string, label: string, checked = false): HTMLBut
   button.style.gap = "10px";
   button.style.width = "100%";
   button.style.minHeight = "36px";
-  button.style.padding = "0 4px";
+  // Translated setting names can take two lines in the game's narrow dialog.
+  button.style.whiteSpace = "normal";
+  button.style.textAlign = "left";
+  button.style.textWrap = "balance";
+  button.style.height = "auto";
+  button.style.padding = "5px 4px";
+  button.style.lineHeight = "1.3";
   button.style.font = PAGE_FONT;
   button.style.fontSize = "15px";
   button.style.fontWeight = "700";
@@ -291,11 +363,14 @@ export function statusText(id: string): HTMLParagraphElement {
 
 export const kanaderuUi = {
   GAME_DOM,
+  badge,
   cloneSongButton,
+  setSongButton,
   insertSongButton,
   cloneButton,
   cloneFooterButton,
   insertFooterButton,
+  insertPlaybackButton,
   cloneSwitch,
   setSwitch,
   switchChecked,

@@ -92,17 +92,32 @@ export function paint(canvas: HTMLCanvasElement, scene: Scene) {
     if (strong) marks.push({ x: point(x)[0], beat: i / subdivisions });
   }
   strip(-1.5,1.5,0,half,"#bd3d25");
-  const colors = ["", "#455466", "#a95f22", "#25252a", "#91452f"];
+  const colors = ["", "#455466", "#a95f22", "#25252a", "#91452f", "#467181", "#d39412"];
   // Revolve cross sections into faceted shafts, domes and bent heads.
   function nail(x: number, note: NoteInput, index: number) {
     const type = nailType(note), color = colors[type];
     const scale = Math.min(1.75, note.scale ?? 1) * Math.min(1, h / 280);
-    const height = [0,47,40,68,56][type] * scale;
-    const r = [0,8,9,12,13][type] * scale;
+    const height = [0,47,40,68,56,47,68][type] * scale;
+    const r = [0,8,9,12,13,8,15][type] * scale;
     const bend = type === 4 ? -r * 1.25 : 0;
     const base = point(x), head = point(x + bend,height);
     const active = index === selected || index < 0;
     const end = xAt(endOf(note));
+    if (note.kind === "plate") {
+      strip(x,end,0,15,"#435361");
+      strip(x,end,2,13,"#94a7ad");
+      for (let j = 1; j < note.count; j++) {
+        const u = x + (end-x)*j/(note.count-1);
+        const top = point(u,15*scale);
+        line(point(u),top,"#344654",5*scale);
+        disc(top,5*scale,"#253c47",0.6);
+        disc(top,3.5*scale,"#d6e6eb",0.6);
+      }
+      disc(point(end),9,"#164c59");
+      disc(point(end),5,"#dcfcff");
+      hits.push({index,release:true,a:point(end),b:point(end),radius:17});
+      hits.push({index,release:false,a:base,b:point(end - Math.min(10, (end-x)/2)),radius:10});
+    }
     if (type === 4) {
       strip(x,end,1,9,"#8d3823");
       strip(x,end,1.2,4,"#f9b698");
@@ -137,7 +152,7 @@ export function paint(canvas: HTMLCanvasElement, scene: Scene) {
       }
     }
     face(Array.from({length:sides},(_,k)=>vertex(rings.length-1,k)), active ? "#006d69" : color);
-    if (type !== 2) disc(head,r*0.62,active ? "#67dacf" : ["","#adbac7","#ffc875","#78787b","#d0895c"][type],0.58);
+    if (type !== 2) disc(head,r*0.62,active ? "#67dacf" : ["","#adbac7","#ffc875","#78787b","#d0895c","#b8dfed","#ffdf66"][type],0.58);
   }
   for (let i = p.notes.length - 1; i >= 0; i--) {
     const n = p.notes[i];

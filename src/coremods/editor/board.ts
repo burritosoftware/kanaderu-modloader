@@ -50,7 +50,7 @@ export function bindBoard(ui: EditorUi, app: Controller) {
     const { x, y } = xy(e);
     const ruler = y >= view.ruler;
     const hit = !ruler ? view.pick(x,y) : undefined;
-    if (!ruler && (app.brush() === 5 || e.button === 2)) {
+    if (!ruler && (app.brush() === 7 || e.button === 2)) {
       if (hit) app.edit(hit.index);
       return;
     }
@@ -84,13 +84,13 @@ export function bindBoard(ui: EditorUi, app: Controller) {
     const p = app.project();
     const note = drag.note;
     if (note) {
-      ghost = drag.release && note.kind === "hold"
+      ghost = drag.release && note.kind !== "tap"
         ? { ...note, end: snap(p,note.end + delta) }
         : moveNote(note,snap(p,note.t + delta));
     } else {
       const a = snap(p,drag.time), b = snap(p,drag.time+delta);
-      ghost = app.brush() === 4
-        ? createNote(4,Math.min(a,b),a === b ? round(a + beat(p)) : Math.max(a,b))
+      ghost = app.brush() === 4 || app.brush() === 5
+        ? createNote(app.brush() as Nail,Math.min(a,b),a === b ? round(a + beat(p)) : Math.max(a,b))
         : createNote(app.brush() as Nail,b,b);
     }
     draw();
