@@ -1,7 +1,7 @@
 export const META = {
   name: "Kanaderu Modloader",
   namespace: "kanaderu-modloader",
-  version: "2.0.3",
+  version: "2.0.4",
   description: "Kanaderu mods for importing ADOFAI levels, creating charts, managing songs and adjusting gameplay.",
   descriptionJa: "ADOFAI譜面の読み込み、譜面作成、楽曲管理、プレイ設定の調整ができるKanaderu用Modです。",
   descriptionKo: "ADOFAI 채보 가져오기, 채보 제작, 곡 관리 및 플레이 설정을 지원하는 Kanaderu 모드입니다.",

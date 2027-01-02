@@ -45,7 +45,7 @@ export function syncCombo(api: KanaderuApi): void {
   const next = comboValue(api);
   if (next === shown) return;
   shown = next;
-  meter.value.textContent = String(next);
+  meter.value.textContent = next.toLocaleString("en-US");
 }
 
 export function localizeCombo(api: KanaderuApi): void {
