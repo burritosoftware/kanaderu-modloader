@@ -15,6 +15,9 @@ const metaSrc = readFileSync(path.join(root, "src/meta.ts"), "utf8");
 const PAGE_BINDINGS = [
   "tick",
   "start",
+  "good",
+  "bad",
+  "shoot",
   "SONG",
   "songH",
   "fresh",

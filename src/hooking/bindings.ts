@@ -407,6 +407,30 @@ export function replaceReleaseAt(fn: NonNullable<typeof releaseAt>): void {
   releaseAt = fn;
 }
 
+export function currentGood(): typeof good {
+  return typeof good === "function" ? good : undefined;
+}
+
+export function replaceGood(fn: NonNullable<typeof good>): void {
+  good = fn;
+}
+
+export function currentBad(): typeof bad {
+  return typeof bad === "function" ? bad : undefined;
+}
+
+export function replaceBad(fn: NonNullable<typeof bad>): void {
+  bad = fn;
+}
+
+export function currentShoot(): typeof shoot {
+  return typeof shoot === "function" ? shoot : undefined;
+}
+
+export function replaceShoot(fn: NonNullable<typeof shoot>): void {
+  shoot = fn;
+}
+
 export function currentSongList(): typeof songList | null {
   try { return typeof songList === "function" ? songList : null; } catch { return null; }
 }

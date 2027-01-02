@@ -3,7 +3,7 @@ import type { CustomService } from "../custom/service.ts";
 import { runAutoplay } from "./autoplay.ts";
 import { mountSkip } from "./skip.ts";
 import { trackScore } from "./score.ts";
-import { hideCombo, localizeCombo, resetCombo, syncCombo } from "./combo.ts";
+import { hideCombo, localizeCombo, noteBad, noteGood, noteShoot, resetCombo, syncCombo } from "./combo.ts";
 import { clearMadeSound, markMadeSound, setSfxScope, sfxGain, type SfxChannel } from "./sfx.ts";
 import { loadQolSettings, qolSettings, saveQolSettings } from "./storage.ts";
 import { mountQolUi, refreshQolUi, syncSfxUi, syncQolUi, unmountQolUi, updateScrubber, updateScrollControls, type QolFlags } from "./ui.ts";
@@ -62,7 +62,7 @@ function bindService(api: KanaderuApi): void {
 export const qolMod: KanaderuMod = {
   id: "qol",
   name: "QOL",
-  version: "2.0.0",
+  version: "2.0.1",
   load(api) {
     apiRef = api;
     const settings = loadQolSettings();
@@ -94,6 +94,31 @@ export const qolMod: KanaderuMod = {
     api.hook("strikeAt", (next, ...args) => {
       if (!autoplayActive(api, service)) return next(...args);
     });
+    if (api.original("good")) {
+      api.hook("good", (next, pf, note) => {
+        const result = next(pf, note);
+        noteGood(note);
+        if (flags.combo) syncCombo(api);
+        return result;
+      });
+    }
+    if (api.original("bad")) {
+      api.hook("bad", (next, word) => {
+        noteBad();
+        const result = next(word);
+        if (flags.combo) syncCombo(api);
+        return result;
+      });
+    }
+    if (api.original("shoot")) {
+      api.hook("shoot", (next, note, pf, hammer) => {
+        const previous = note.st;
+        const result = next(note, pf, hammer);
+        noteShoot(note, previous);
+        if (flags.combo) syncCombo(api);
+        return result;
+      });
+    }
     api.hook("releaseAt", (next, ts, lane, pid) => {
       if (pid == null || !autoplayActive(api, service)) return next(ts, lane, pid);
     });

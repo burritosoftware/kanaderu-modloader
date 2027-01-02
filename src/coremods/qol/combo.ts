@@ -1,10 +1,12 @@
 import type { KanaderuApi } from "../../modloader/types.ts";
+import type { GameNote } from "../../hooking/types.ts";
 import type { HudMeterParts } from "../../ui/index.ts";
 
 const ROW_ID = "kanaderu-combo";
 
 let meter: HudMeterParts | null = null;
 let shown = -1;
+let combo = 0;
 
 function mountCombo(api: KanaderuApi): void {
   const host = document.getElementById(api.GAME_DOM.hud);
@@ -18,10 +20,29 @@ function mountCombo(api: KanaderuApi): void {
   if (meter.row.parentElement !== host) host.appendChild(meter.row);
 }
 
+export function noteGood(note?: GameNote): void {
+  // A finished plate calls good once. Each plate nail is counted in noteShoot.
+  if (note?.k === 5) return;
+  combo++;
+}
+
+export function noteShoot(note: GameNote, previous: number): void {
+  if (!previous && (note.st === 1 || note.st === 2)) combo++;
+}
+
+export function noteBad(): void {
+  combo = 0;
+}
+
+export function comboValue(api: KanaderuApi): number {
+  if (api.original("good") && api.original("bad") && api.original("shoot")) return combo;
+  return Math.max(0, api.getStreak() | 0);
+}
+
 export function syncCombo(api: KanaderuApi): void {
   mountCombo(api);
   if (!meter) return;
-  const next = Math.max(0, api.getStreak() | 0);
+  const next = comboValue(api);
   if (next === shown) return;
   shown = next;
   meter.value.textContent = String(next);
@@ -33,6 +54,7 @@ export function localizeCombo(api: KanaderuApi): void {
 
 export function resetCombo(): void {
   shown = -1;
+  combo = 0;
 }
 
 export function hideCombo(): void {

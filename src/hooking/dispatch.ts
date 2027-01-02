@@ -31,6 +31,9 @@ import {
   currentSongList,
   currentStrikeAt,
   currentReleaseAt,
+  currentGood,
+  currentBad,
+  currentShoot,
   currentStart,
   currentTick,
   currentToTitle,
@@ -58,6 +61,9 @@ import {
   replaceSongList,
   replaceStrikeAt,
   replaceReleaseAt,
+  replaceGood,
+  replaceBad,
+  replaceShoot,
   replaceStart,
   replaceTick,
   replaceToTitle
@@ -74,6 +80,9 @@ export const HOOK_NAMES = [
   "buildRun",
   "strikeAt",
   "releaseAt",
+  "good",
+  "bad",
+  "shoot",
   "hurt",
   "snap",
   "finish",
@@ -106,6 +115,9 @@ export type HookFns = {
   buildRun: () => unknown;
   strikeAt: NonNullable<typeof strikeAt>;
   releaseAt: NonNullable<typeof releaseAt>;
+  good: NonNullable<typeof good>;
+  bad: NonNullable<typeof bad>;
+  shoot: NonNullable<typeof shoot>;
   hurt: (p: Parameters<typeof hurt>[0], x?: unknown) => void;
   snap: (q: unknown, x?: unknown) => unknown;
   finish: (c?: boolean) => unknown;
@@ -148,6 +160,9 @@ const handlers: { [K in HookName]: Array<HandlerEntry<K>> } = {
   buildRun: [],
   strikeAt: [],
   releaseAt: [],
+  good: [],
+  bad: [],
+  shoot: [],
   hurt: [],
   snap: [],
   finish: [],
@@ -194,7 +209,7 @@ function invoke<K extends HookName>(name: K, args: Parameters<HookFns[K]>): Retu
   return callAt(0, args);
 }
 
-type RequiredHook = Exclude<HookName, "songList" | "songGo" | "songRk" | "rkNote" | "songEnd" | "i18nDom" | "strikeAt" | "releaseAt">;
+type RequiredHook = Exclude<HookName, "songList" | "songGo" | "songRk" | "rkNote" | "songEnd" | "i18nDom" | "strikeAt" | "releaseAt" | "good" | "bad" | "shoot">;
 
 function wrapRequired<K extends RequiredHook>(
   name: K,
@@ -237,6 +252,21 @@ export function installDispatcher(): void {
   if (release) {
     originals.releaseAt = release;
     replaceReleaseAt((...args) => invoke("releaseAt", args));
+  }
+  const goodFn = currentGood();
+  if (goodFn) {
+    originals.good = goodFn;
+    replaceGood((pf, note) => invoke("good", [pf, note]));
+  }
+  const badFn = currentBad();
+  if (badFn) {
+    originals.bad = badFn;
+    replaceBad((word) => invoke("bad", [word]));
+  }
+  const shootFn = currentShoot();
+  if (shootFn) {
+    originals.shoot = shootFn;
+    replaceShoot((note, pf, hammer) => invoke("shoot", [note, pf, hammer]));
   }
 
   const songListFn = currentSongList();
@@ -336,6 +366,9 @@ const liveFns: { [K in RequiredHook]: () => HookFns[K] } = {
 export function current<K extends HookName>(name: K): HookFns[K] | undefined {
   if (name === "strikeAt") return (currentStrikeAt() ?? originals.strikeAt) as HookFns[K] | undefined;
   if (name === "releaseAt") return (currentReleaseAt() ?? originals.releaseAt) as HookFns[K] | undefined;
+  if (name === "good") return (currentGood() ?? originals.good) as HookFns[K] | undefined;
+  if (name === "bad") return (currentBad() ?? originals.bad) as HookFns[K] | undefined;
+  if (name === "shoot") return (currentShoot() ?? originals.shoot) as HookFns[K] | undefined;
   if (name === "songList") {
     const live = currentSongList();
     return (live || originals.songList) as HookFns[K] | undefined;

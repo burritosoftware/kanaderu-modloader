@@ -46,6 +46,9 @@ Arguments below exclude `next`. A question mark indicates an optional argument. 
 | `buildRun` | none | Rebuilds run state |
 | `strikeAt` | `ts, lane, pid` | Hammer strike from a key or pointer. The ID is a key code or numeric pointer ID. For custom tracks, `api.withStrikePosition(ts, x, next)` temporarily aligns the native bare-wood lookup with the visual scroll distance. Keep the original timestamp for nail judgments. |
 | `releaseAt` | `ts, lane, pid?` | Hammer release. QOL lets releases without an input ID pass through. |
+| `good` | `pf, note?` | Successful judgment. `pf` is true for PERFECT. A finished plate calls this once for the whole run. |
+| `bad` | `word` | Failed judgment. The game clears `streak` here. |
+| `shoot` | `note, pf, hammer` | One iron-plate nail. QOL counts each successful plate nail toward combo. |
 | `hurt` | `p, x?` | Damage to a possibly missing plank |
 | `snap` | `q, x?` | Board break. Call `next(q, x)` first and check for `api.getMode() === "snap"` before reacting to a failure. No Fail may cancel the break. |
 | `finish` | `c?` | Run finish with optional clear flag |
@@ -62,7 +65,7 @@ Arguments below exclude `next`. A question mark indicates an optional argument. 
 | `rkNote` | `on` | Show or dismiss the ranking prompt |
 | `i18nDom` | none | Refresh translated DOM |
 
-The last four hooks and the two hammer input hooks depend on optional game functions. Guard with `api.original(name)`. Registering a handler for a missing optional function succeeds but it will never fire. An unknown hook name throws.
+The last four hooks, the two hammer input hooks, and `good`, `bad`, and `shoot` depend on optional game functions. Guard with `api.original(name)`. Registering a handler for a missing optional function succeeds but it will never fire. An unknown hook name throws.
 
 QOL's **Skip intro** and **Skip outro** switches enable manual footer actions for custom tracks only. Regular songs, Shuffle and Main mode never enable either action. Both default to on. Intro skips only the negative countdown. Outro waits for the final judgment and calls the hooked `songEnd`, leaving official rankings and custom score suppression in their normal paths. See [the skip controller](../src/coremods/qol/skip.ts).
 

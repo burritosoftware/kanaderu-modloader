@@ -64,7 +64,7 @@ export type GameNote = {
   pk: GameBoard["pl"][number];
   custom?: unknown;
   i?: number;
-  run?: { L: GameNote[]; mi?: number; fr?: number; y: number };
+  run?: { L: GameNote[]; n: number; mi?: number; fr?: number; y: number };
   hd?: number;
   pd?: number;
   th?: number;
@@ -143,6 +143,9 @@ declare global {
   var MED: boolean;
   var gunOn: (note: GameNote, ts: number, hammer: GameHammer["u"], pid: string) => void;
   var drive: (note: GameNote, ts: number, hammer: GameHammer["u"], ez: number) => void;
+  var good: ((pf: boolean, note?: GameNote) => void) | undefined;
+  var bad: ((word: string) => void) | undefined;
+  var shoot: ((note: GameNote, pf: boolean, hammer: GameHammer["u"]) => void) | undefined;
   var pullOn: (note: GameNote, ts: number) => void;
   var easy: ((i: number) => number) | undefined;
   var poseHammer: (dt: number, ts: number) => void;

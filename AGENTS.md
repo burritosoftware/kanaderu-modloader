@@ -196,7 +196,7 @@ The default page bundle must stay an unminified classic IIFE. Module scope and r
 
 ### Binding catalog
 
-Hooked functions: `strikeAt`, `releaseAt`, `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `songRk`, `rkNote`, `i18nDom`.
+Hooked functions: `strikeAt`, `releaseAt`, `good`, `bad`, `shoot`, `plan`, `chart`, `addRow`, `grow`, `tick`, `drum`, `start`, `buildRun`, `hurt`, `snap`, `finish`, `audioOn`, `audioFresh`, `pauseRun`, `resumeRun`, `hit`, `toTitle`, `label`, `boardDone`, `songList`, `songGo`, `songEnd`, `songRk`, `rkNote`, `i18nDom`.
 
 Mutated or read `let`s: `mode`, `cnt`, `notes`, `boards`, `nextB`, `ac`, `t0`, `simT`, `clkA`, `clkP`, `latV`, `pz`, `made`, `tm`, `popAt`, `cur`, `streak`, `SONG`, `songH`, `songLast`, `fresh`, `lines`, `hams`, `busMus`, `cal`, `MED`.
 
