@@ -7,1611 +7,825 @@
  */
 
 export function readLive(name: string): unknown {
-  switch (name) {
-    case "i18nDom":
-      try { return i18nDom; } catch { return undefined; }
-    case "setSun":
-      try { return setSun; } catch { return undefined; }
-    case "shadeBy":
-      try { return shadeBy; } catch { return undefined; }
-    case "woodShader":
-      try { return woodShader; } catch { return undefined; }
-    case "plankGeo":
-      try { return plankGeo; } catch { return undefined; }
-    case "halfGeo":
-      try { return halfGeo; } catch { return undefined; }
-    case "newMarks":
-      try { return newMarks; } catch { return undefined; }
-    case "flushMarks":
-      try { return flushMarks; } catch { return undefined; }
-    case "dent":
-      try { return dent; } catch { return undefined; }
-    case "crack":
-      try { return crack; } catch { return undefined; }
-    case "headTex":
-      try { return headTex; } catch { return undefined; }
-    case "scratchTex":
-      try { return scratchTex; } catch { return undefined; }
-    case "nailGeos":
-      try { return nailGeos; } catch { return undefined; }
-    case "bendGeo":
-      try { return bendGeo; } catch { return undefined; }
-    case "mkHammer":
-      try { return mkHammer; } catch { return undefined; }
-    case "plateGeo":
-      try { return plateGeo; } catch { return undefined; }
-    case "wordDraw":
-      try { return wordDraw; } catch { return undefined; }
-    case "wordOf":
-      try { return wordOf; } catch { return undefined; }
-    case "wordsNew":
-      try { return wordsNew; } catch { return undefined; }
-    case "wordGeo":
-      try { return wordGeo; } catch { return undefined; }
-    case "word":
-      try { return word; } catch { return undefined; }
-    case "exSnap":
-      try { return exSnap; } catch { return undefined; }
-    case "wordGap":
-      try { return wordGap; } catch { return undefined; }
-    case "wordNail":
-      try { return wordNail; } catch { return undefined; }
-    case "fillStep":
-      try { return fillStep; } catch { return undefined; }
-    case "mkGround":
-      try { return mkGround; } catch { return undefined; }
-    case "strike":
-      try { return strike; } catch { return undefined; }
-    case "hitSpecs":
-      try { return hitSpecs; } catch { return undefined; }
-    case "pcmWarm":
-      try { return pcmWarm; } catch { return undefined; }
-    case "loud":
-      try { return loud; } catch { return undefined; }
-    case "audioOn":
-      try { return audioOn; } catch { return undefined; }
-    case "audioDrop":
-      try { return audioDrop; } catch { return undefined; }
-    case "audioFresh":
-      try { return audioFresh; } catch { return undefined; }
-    case "setRoot":
-      try { return setRoot; } catch { return undefined; }
-    case "hit":
-      try { return hit; } catch { return undefined; }
-    case "signTex":
-      try { return signTex; } catch { return undefined; }
-    case "vnoise":
-      try { return vnoise; } catch { return undefined; }
-    case "relief":
-      try { return relief; } catch { return undefined; }
-    case "buildStage":
-      try { return buildStage; } catch { return undefined; }
-    case "solid":
-      try { return solid; } catch { return undefined; }
-    case "puffT":
-      try { return puffT; } catch { return undefined; }
-    case "leafG":
-      try { return leafG; } catch { return undefined; }
-    case "limbs":
-      try { return limbs; } catch { return undefined; }
-    case "leaves":
-      try { return leaves; } catch { return undefined; }
-    case "arbor":
-      try { return arbor; } catch { return undefined; }
-    case "carB":
-      try { return carB; } catch { return undefined; }
-    case "pictSet":
-      try { return pictSet; } catch { return undefined; }
-    case "pictMat":
-      try { return pictMat; } catch { return undefined; }
-    case "pictStand":
-      try { return pictStand; } catch { return undefined; }
-    case "tray":
-      try { return tray; } catch { return undefined; }
-    case "room":
-      try { return room; } catch { return undefined; }
-    case "skyDawn":
-      try { return skyDawn; } catch { return undefined; }
-    case "skyAll":
-      try { return skyAll; } catch { return undefined; }
-    case "ball":
-      try { return ball; } catch { return undefined; }
-    case "craters":
-      try { return craters; } catch { return undefined; }
-    case "dig":
-      try { return dig; } catch { return undefined; }
-    case "swarm":
-      try { return swarm; } catch { return undefined; }
-    case "glow":
-      try { return glow; } catch { return undefined; }
-    case "landH":
-      try { return landH; } catch { return undefined; }
-    case "cityOf":
-      try { return cityOf; } catch { return undefined; }
-    case "teLand":
-      try { return teLand; } catch { return undefined; }
-    case "teMaterial":
-      try { return teMaterial; } catch { return undefined; }
-    case "teGeo":
-      try { return teGeo; } catch { return undefined; }
-    case "tinyEarth":
-      try { return tinyEarth; } catch { return undefined; }
-    case "tinyClouds":
-      try { return tinyClouds; } catch { return undefined; }
-    case "earthTurn":
-      try { return earthTurn; } catch { return undefined; }
-    case "boardsRound":
-      try { return boardsRound; } catch { return undefined; }
-    case "staves":
-      try { return staves; } catch { return undefined; }
-    case "carve":
-      try { return carve; } catch { return undefined; }
-    case "mikan":
-      try { return mikan; } catch { return undefined; }
-    case "roomShell":
-      try { return roomShell; } catch { return undefined; }
-    case "pictoTex":
-      try { return pictoTex; } catch { return undefined; }
-    case "act":
-      try { return act; } catch { return undefined; }
-    case "picInit":
-      try { return picInit; } catch { return undefined; }
-    case "picReset":
-      try { return picReset; } catch { return undefined; }
-    case "picGo":
-      try { return picGo; } catch { return undefined; }
-    case "picBox":
-      try { return picBox; } catch { return undefined; }
-    case "folk":
-      try { return folk; } catch { return undefined; }
-    case "picStep":
-      try { return picStep; } catch { return undefined; }
-    case "picFolk":
-      try { return picFolk; } catch { return undefined; }
-    case "viewInit":
-      try { return viewInit; } catch { return undefined; }
-    case "placeInit":
-      try { return placeInit; } catch { return undefined; }
-    case "placeReset":
-      try { return placeReset; } catch { return undefined; }
-    case "placeBack":
-      try { return placeBack; } catch { return undefined; }
-    case "placeGo":
-      try { return placeGo; } catch { return undefined; }
-    case "placeHide":
-      try { return placeHide; } catch { return undefined; }
-    case "placeBox":
-      try { return placeBox; } catch { return undefined; }
-    case "flipTo":
-      try { return flipTo; } catch { return undefined; }
-    case "hingeTo":
-      try { return hingeTo; } catch { return undefined; }
-    case "carAt":
-      try { return carAt; } catch { return undefined; }
-    case "placeStep":
-      try { return placeStep; } catch { return undefined; }
-    case "nightLine":
-      try { return nightLine; } catch { return undefined; }
-    case "flyDraw":
-      try { return flyDraw; } catch { return undefined; }
-    case "bones":
-      try { return bones; } catch { return undefined; }
-    case "dogBones":
-      try { return dogBones; } catch { return undefined; }
-    case "folkInit":
-      try { return folkInit; } catch { return undefined; }
-    case "folkHide":
-      try { return folkHide; } catch { return undefined; }
-    case "actAt":
-      try { return actAt; } catch { return undefined; }
-    case "putFig":
-      try { return putFig; } catch { return undefined; }
-    case "endFolk":
-      try { return endFolk; } catch { return undefined; }
-    case "folkDraw":
-      try { return folkDraw; } catch { return undefined; }
-    case "depthOf":
-      try { return depthOf; } catch { return undefined; }
-    case "hintShow":
-      try { return hintShow; } catch { return undefined; }
-    case "rkNote":
-      try { return rkNote; } catch { return undefined; }
-    case "modeBtn":
-      try { return modeBtn; } catch { return undefined; }
-    case "plan":
-      try { return plan; } catch { return undefined; }
-    case "chart":
-      try { return chart; } catch { return undefined; }
-    case "pauseRun":
-      try { return pauseRun; } catch { return undefined; }
-    case "resumeRun":
-      try { return resumeRun; } catch { return undefined; }
-    case "now":
-      try { return now; } catch { return undefined; }
-    case "held":
-      try { return held; } catch { return undefined; }
-    case "getSlab":
-      try { return getSlab; } catch { return undefined; }
-    case "freeRow":
-      try { return freeRow; } catch { return undefined; }
-    case "clearRun":
-      try { return clearRun; } catch { return undefined; }
-    case "addRow":
-      try { return addRow; } catch { return undefined; }
-    case "grow":
-      try { return grow; } catch { return undefined; }
-    case "buildRun":
-      try { return buildRun; } catch { return undefined; }
-    case "scShow":
-      try { return scShow; } catch { return undefined; }
-    case "scBoard":
-      try { return scBoard; } catch { return undefined; }
-    case "mkDust":
-      try { return mkDust; } catch { return undefined; }
-    case "chips":
-      try { return chips; } catch { return undefined; }
-    case "mkFx":
-      try { return mkFx; } catch { return undefined; }
-    case "ring":
-      try { return ring; } catch { return undefined; }
-    case "spark":
-      try { return spark; } catch { return undefined; }
-    case "fxStep":
-      try { return fxStep; } catch { return undefined; }
-    case "mkMarks":
-      try { return mkMarks; } catch { return undefined; }
-    case "say":
-      try { return say; } catch { return undefined; }
-    case "slot":
-      try { return slot; } catch { return undefined; }
-    case "good":
-      try { return good; } catch { return undefined; }
-    case "bad":
-      try { return bad; } catch { return undefined; }
-    case "missShow":
-      try { return missShow; } catch { return undefined; }
-    case "hurt":
-      try { return hurt; } catch { return undefined; }
-    case "snap":
-      try { return snap; } catch { return undefined; }
-    case "nmStep":
-      try { return nmStep; } catch { return undefined; }
-    case "drive":
-      try { return drive; } catch { return undefined; }
-    case "addNew":
-      try { return addNew; } catch { return undefined; }
-    case "shoot":
-      try { return shoot; } catch { return undefined; }
-    case "gunOn":
-      try { return gunOn; } catch { return undefined; }
-    case "gunStop":
-      try { return gunStop; } catch { return undefined; }
-    case "gunEnd":
-      try { return gunEnd; } catch { return undefined; }
-    case "gunOff":
-      try { return gunOff; } catch { return undefined; }
-    case "gunFree":
-      try { return gunFree; } catch { return undefined; }
-    case "gunAt":
-      try { return gunAt; } catch { return undefined; }
-    case "gold":
-      try { return gold; } catch { return undefined; }
-    case "plates":
-      try { return plates; } catch { return undefined; }
-    case "mdMore":
-      try { return mdMore; } catch { return undefined; }
-    case "sAt":
-      try { return sAt; } catch { return undefined; }
-    case "mdStart":
-      try { return mdStart; } catch { return undefined; }
-    case "mdWarm":
-      try { return mdWarm; } catch { return undefined; }
-    case "mdSay":
-      try { return mdSay; } catch { return undefined; }
-    case "nmRun":
-      try { return nmRun; } catch { return undefined; }
-    case "nmWord":
-      try { return nmWord; } catch { return undefined; }
-    case "strikeAt":
-      try { return strikeAt; } catch { return undefined; }
-    case "pop":
-      try { return pop; } catch { return undefined; }
-    case "pullOn":
-      try { return pullOn; } catch { return undefined; }
-    case "releaseAt":
-      try { return releaseAt; } catch { return undefined; }
-    case "goOn":
-      try { return goOn; } catch { return undefined; }
-    case "miss":
-      try { return miss; } catch { return undefined; }
-    case "poseHammer":
-      try { return poseHammer; } catch { return undefined; }
-    case "playCam":
-      try { return playCam; } catch { return undefined; }
-    case "pose":
-      try { return pose; } catch { return undefined; }
-    case "closeCam":
-      try { return closeCam; } catch { return undefined; }
-    case "stageCam":
-      try { return stageCam; } catch { return undefined; }
-    case "setBack":
-      try { return setBack; } catch { return undefined; }
-    case "backStep":
-      try { return backStep; } catch { return undefined; }
-    case "mkStars":
-      try { return mkStars; } catch { return undefined; }
-    case "stopDrum":
-      try { return stopDrum; } catch { return undefined; }
-    case "drum":
-      try { return drum; } catch { return undefined; }
-    case "stTap":
-      try { return stTap; } catch { return undefined; }
-    case "stRun":
-      try { return stRun; } catch { return undefined; }
-    case "resize":
-      try { return resize; } catch { return undefined; }
-    case "ui":
-      try { return ui; } catch { return undefined; }
-    case "label":
-      try { return label; } catch { return undefined; }
-    case "liftOf":
-      try { return liftOf; } catch { return undefined; }
-    case "toTitle":
-      try { return toTitle; } catch { return undefined; }
-    case "nwShow":
-      try { return nwShow; } catch { return undefined; }
-    case "songMake":
-      try { return songMake; } catch { return undefined; }
-    case "toneMake":
-      try { return toneMake; } catch { return undefined; }
-    case "tone":
-      try { return tone; } catch { return undefined; }
-    case "toneWarm":
-      try { return toneWarm; } catch { return undefined; }
-    case "songHit":
-      try { return songHit; } catch { return undefined; }
-    case "songStep":
-      try { return songStep; } catch { return undefined; }
-    case "songHs":
-      try { return songHs; } catch { return undefined; }
-    case "songRk":
-      try { return songRk; } catch { return undefined; }
-    case "songList":
-      try { return songList; } catch { return undefined; }
-    case "songGo":
-      try { return songGo; } catch { return undefined; }
-    case "sgCount":
-      try { return sgCount; } catch { return undefined; }
-    case "songEnd":
-      try { return songEnd; } catch { return undefined; }
-    case "tip":
-      try { return tip; } catch { return undefined; }
-    case "start":
-      try { return start; } catch { return undefined; }
-    case "dropSites":
-      try { return dropSites; } catch { return undefined; }
-    case "sproutStep":
-      try { return sproutStep; } catch { return undefined; }
-    case "placeStage":
-      try { return placeStage; } catch { return undefined; }
-    case "finish":
-      try { return finish; } catch { return undefined; }
-    case "endlessSet":
-      try { return endlessSet; } catch { return undefined; }
-    case "showResult":
-      try { return showResult; } catch { return undefined; }
-    case "lastWord":
-      try { return lastWord; } catch { return undefined; }
-    case "epShow":
-      try { return epShow; } catch { return undefined; }
-    case "epNext":
-      try { return epNext; } catch { return undefined; }
-    case "flyStart":
-      try { return flyStart; } catch { return undefined; }
-    case "flyStep":
-      try { return flyStep; } catch { return undefined; }
-    case "epGo":
-      try { return epGo; } catch { return undefined; }
-    case "popSnd":
-      try { return popSnd; } catch { return undefined; }
-    case "boardDone":
-      try { return boardDone; } catch { return undefined; }
-    case "tick":
-      try { return tick; } catch { return undefined; }
-    case "endView":
-      try { return endView; } catch { return undefined; }
-    case "demoNext":
-      try { return demoNext; } catch { return undefined; }
-    case "demoGo":
-      try { return demoGo; } catch { return undefined; }
-    case "startAt":
-      try { return startAt; } catch { return undefined; }
-    case "render":
-      try { return render; } catch { return undefined; }
-    case "calNew":
-      try { return calNew; } catch { return undefined; }
-    case "calSay":
-      try { return calSay; } catch { return undefined; }
-    case "calOpen":
-      try { return calOpen; } catch { return undefined; }
-    case "calBeat":
-      try { return calBeat; } catch { return undefined; }
-    case "calTap":
-      try { return calTap; } catch { return undefined; }
-    case "calEnd":
-      try { return calEnd; } catch { return undefined; }
-    case "calClose":
-      try { return calClose; } catch { return undefined; }
-    case "tap":
-      try { return tap; } catch { return undefined; }
-    case "lift":
-      try { return lift; } catch { return undefined; }
-    case "keyAct":
-      try { return keyAct; } catch { return undefined; }
-    case "warm":
-      try { return warm; } catch { return undefined; }
-    case "jamWatch":
-      try { return jamWatch; } catch { return undefined; }
-    case "jamNote":
-      try { return jamNote; } catch { return undefined; }
-    case "jamShow":
-      try { return jamShow; } catch { return undefined; }
-    case "pageStep":
-      try { return pageStep; } catch { return undefined; }
-    case "LX":
-      try { return LX; } catch { return undefined; }
-    case "FTX":
-      try { return FTX; } catch { return undefined; }
-    case "seed":
-      try { return seed; } catch { return undefined; }
-    case "turn":
-      try { return turn; } catch { return undefined; }
-    case "woodMat":
-      try { return woodMat; } catch { return undefined; }
-    case "TD":
-      try { return TD; } catch { return undefined; }
-    case "TN":
-      try { return TN; } catch { return undefined; }
-    case "patchB":
-      try { return patchB; } catch { return undefined; }
-    case "wordX":
-      try { return wordX; } catch { return undefined; }
-    case "ac":
-      try { return ac; } catch { return undefined; }
-    case "busHit":
-      try { return busHit; } catch { return undefined; }
-    case "busMus":
-      try { return busMus; } catch { return undefined; }
-    case "verb":
-      try { return verb; } catch { return undefined; }
-    case "muted":
-      try { return muted; } catch { return undefined; }
-    case "pcmQ":
-      try { return pcmQ; } catch { return undefined; }
-    case "quiet":
-      try { return quiet; } catch { return undefined; }
-    case "hitAt":
-      try { return hitAt; } catch { return undefined; }
-    case "rootNow":
-      try { return rootNow; } catch { return undefined; }
-    case "vk":
-      try { return vk; } catch { return undefined; }
-    case "bMat":
-      try { return bMat; } catch { return undefined; }
-    case "VARI":
-      try { return VARI; } catch { return undefined; }
-    case "site":
-      try { return site; } catch { return undefined; }
-    case "PT":
-      try { return PT; } catch { return undefined; }
-    case "LEAFG":
-      try { return LEAFG; } catch { return undefined; }
-    case "LEAFM":
-      try { return LEAFM; } catch { return undefined; }
-    case "BAZ":
-      try { return BAZ; } catch { return undefined; }
-    case "teMat":
-      try { return teMat; } catch { return undefined; }
-    case "teMask":
-      try { return teMask; } catch { return undefined; }
-    case "teG":
-      try { return teG; } catch { return undefined; }
-    case "ATLAS":
-      try { return ATLAS; } catch { return undefined; }
-    case "PLACE":
-      try { return PLACE; } catch { return undefined; }
-    case "EARLY":
-      try { return EARLY; } catch { return undefined; }
-    case "SONG":
-      try { return SONG; } catch { return undefined; }
-    case "ENDLESS":
-      try { return ENDLESS; } catch { return undefined; }
-    case "ep":
-      try { return ep; } catch { return undefined; }
-    case "epT":
-      try { return epT; } catch { return undefined; }
-    case "endX":
-      try { return endX; } catch { return undefined; }
-    case "epE":
-      try { return epE; } catch { return undefined; }
-    case "end":
-      try { return end; } catch { return undefined; }
-    case "seen":
-      try { return seen; } catch { return undefined; }
-    case "rkOn":
-      try { return rkOn; } catch { return undefined; }
-    case "X":
-      try { return X; } catch { return undefined; }
-    case "NM":
-      try { return NM; } catch { return undefined; }
-    case "HARD":
-      try { return HARD; } catch { return undefined; }
-    case "UPB":
-      try { return UPB; } catch { return undefined; }
-    case "PJ":
-      try { return PJ; } catch { return undefined; }
-    case "plans":
-      try { return plans; } catch { return undefined; }
-    case "PHR":
-      try { return PHR; } catch { return undefined; }
-    case "phC":
-      try { return phC; } catch { return undefined; }
-    case "lvLast":
-      try { return lvLast; } catch { return undefined; }
-    case "mode":
-      try { return mode; } catch { return undefined; }
-    case "simT":
-      try { return simT; } catch { return undefined; }
-    case "t0":
-      try { return t0; } catch { return undefined; }
-    case "notes":
-      try { return notes; } catch { return undefined; }
-    case "boards":
-      try { return boards; } catch { return undefined; }
-    case "T":
-      try { return T; } catch { return undefined; }
-    case "lines":
-      try { return lines; } catch { return undefined; }
-    case "rigs":
-      try { return rigs; } catch { return undefined; }
-    case "cnt":
-      try { return cnt; } catch { return undefined; }
-    case "hams":
-      try { return hams; } catch { return undefined; }
-    case "ground":
-      try { return ground; } catch { return undefined; }
-    case "shake":
-      try { return shake; } catch { return undefined; }
-    case "W":
-      try { return W; } catch { return undefined; }
-    case "H":
-      try { return H; } catch { return undefined; }
-    case "tm":
-      try { return tm; } catch { return undefined; }
-    case "bump":
-      try { return bump; } catch { return undefined; }
-    case "resAt":
-      try { return resAt; } catch { return undefined; }
-    case "hoverT":
-      try { return hoverT; } catch { return undefined; }
-    case "made":
-      try { return made; } catch { return undefined; }
-    case "lastPat":
-      try { return lastPat; } catch { return undefined; }
-    case "nextB":
-      try { return nextB; } catch { return undefined; }
-    case "cur":
-      try { return cur; } catch { return undefined; }
-    case "streak":
-      try { return streak; } catch { return undefined; }
-    case "snapAt":
-      try { return snapAt; } catch { return undefined; }
-    case "snapTs":
-      try { return snapTs; } catch { return undefined; }
-    case "drumAt":
-      try { return drumAt; } catch { return undefined; }
-    case "popAt":
-      try { return popAt; } catch { return undefined; }
-    case "starsM":
-      try { return starsM; } catch { return undefined; }
-    case "clear":
-      try { return clear; } catch { return undefined; }
-    case "playAt":
-      try { return playAt; } catch { return undefined; }
-    case "dustM":
-      try { return dustM; } catch { return undefined; }
-    case "stopped":
-      try { return stopped; } catch { return undefined; }
-    case "clkA":
-      try { return clkA; } catch { return undefined; }
-    case "clkP":
-      try { return clkP; } catch { return undefined; }
-    case "latV":
-      try { return latV; } catch { return undefined; }
-    case "latBad":
-      try { return latBad; } catch { return undefined; }
-    case "pz":
-      try { return pz; } catch { return undefined; }
-    case "paAt":
-      try { return paAt; } catch { return undefined; }
-    case "gapF":
-      try { return gapF; } catch { return undefined; }
-    case "stallP":
-      try { return stallP; } catch { return undefined; }
-    case "di":
-      try { return di; } catch { return undefined; }
-    case "vel":
-      try { return vel; } catch { return undefined; }
-    case "spM":
-      try { return spM; } catch { return undefined; }
-    case "si":
-      try { return si; } catch { return undefined; }
-    case "ri":
-      try { return ri; } catch { return undefined; }
-    case "sayT":
-      try { return sayT; } catch { return undefined; }
-    case "msV":
-      try { return msV; } catch { return undefined; }
-    case "gunR":
-      try { return gunR; } catch { return undefined; }
-    case "MED":
-      try { return MED; } catch { return undefined; }
-    case "mdL":
-      try { return mdL; } catch { return undefined; }
-    case "mdQ":
-      try { return mdQ; } catch { return undefined; }
-    case "mdN":
-      try { return mdN; } catch { return undefined; }
-    case "mdT":
-      try { return mdT; } catch { return undefined; }
-    case "WOOD":
-      try { return WOOD; } catch { return undefined; }
-    case "lie":
-      try { return lie; } catch { return undefined; }
-    case "vert":
-      try { return vert; } catch { return undefined; }
-    case "VA":
-      try { return VA; } catch { return undefined; }
-    case "camK":
-      try { return camK; } catch { return undefined; }
-    case "songZ":
-      try { return songZ; } catch { return undefined; }
-    case "nightK":
-      try { return nightK; } catch { return undefined; }
-    case "bgGoal":
-      try { return bgGoal; } catch { return undefined; }
-    case "floorK":
-      try { return floorK; } catch { return undefined; }
-    case "spaceK":
-      try { return spaceK; } catch { return undefined; }
-    case "drums":
-      try { return drums; } catch { return undefined; }
-    case "dB":
-      try { return dB; } catch { return undefined; }
-    case "dS":
-      try { return dS; } catch { return undefined; }
-    case "DPX":
-      try { return DPX; } catch { return undefined; }
-    case "fresh":
-      try { return fresh; } catch { return undefined; }
-    case "tLift":
-      try { return tLift; } catch { return undefined; }
-    case "tKey":
-      try { return tKey; } catch { return undefined; }
-    case "songLast":
-      try { return songLast; } catch { return undefined; }
-    case "songH":
-      try { return songH; } catch { return undefined; }
-    case "medBest":
-      try { return medBest; } catch { return undefined; }
-    case "songBest":
-      try { return songBest; } catch { return undefined; }
-    case "songT0":
-      try { return songT0; } catch { return undefined; }
-    case "songCut":
-      try { return songCut; } catch { return undefined; }
-    case "tipNow":
-      try { return tipNow; } catch { return undefined; }
-    case "starting":
-      try { return starting; } catch { return undefined; }
-    case "hintDone":
-      try { return hintDone; } catch { return undefined; }
-    case "wantH":
-      try { return wantH; } catch { return undefined; }
-    case "sites":
-      try { return sites; } catch { return undefined; }
-    case "rkBest":
-      try { return rkBest; } catch { return undefined; }
-    case "playEnd":
-      try { return playEnd; } catch { return undefined; }
-    case "lwK":
-      try { return lwK; } catch { return undefined; }
-    case "KN":
-      try { return KN; } catch { return undefined; }
-    case "OWN":
-      try { return OWN; } catch { return undefined; }
-    case "epF":
-      try { return epF; } catch { return undefined; }
-    case "popHit":
-      try { return popHit; } catch { return undefined; }
-    case "was":
-      try { return was; } catch { return undefined; }
-    case "demo":
-      try { return demo; } catch { return undefined; }
-    case "cal":
-      try { return cal; } catch { return undefined; }
-    case "wholePages":
-      try { return wholePages; } catch { return undefined; }
-    case "pageOpen":
-      try { return pageOpen; } catch { return undefined; }
-    case "wantGo":
-      try { return wantGo; } catch { return undefined; }
-    case "warmed":
-      try { return warmed; } catch { return undefined; }
-    case "I18N":
-      try { return I18N; } catch { return undefined; }
-    case "JA":
-      try { return JA; } catch { return undefined; }
-    case "tr":
-      try { return tr; } catch { return undefined; }
-    case "madeT":
-      try { return madeT; } catch { return undefined; }
-    case "levT":
-      try { return levT; } catch { return undefined; }
-    case "lapT":
-      try { return lapT; } catch { return undefined; }
-    case "runT":
-      try { return runT; } catch { return undefined; }
-    case "FONTS":
-      try { return FONTS; } catch { return undefined; }
-    case "fitT":
-      try { return fitT; } catch { return undefined; }
-    case "$":
-      try { return $; } catch { return undefined; }
-    case "clamp":
-      try { return clamp; } catch { return undefined; }
-    case "mix":
-      try { return mix; } catch { return undefined; }
-    case "sm":
-      try { return sm; } catch { return undefined; }
-    case "STEP":
-      try { return STEP; } catch { return undefined; }
-    case "rnd":
-      try { return rnd; } catch { return undefined; }
-    case "V":
-      try { return V; } catch { return undefined; }
-    case "renderer":
-      try { return renderer; } catch { return undefined; }
-    case "scene":
-      try { return scene; } catch { return undefined; }
-    case "cam":
-      try { return cam; } catch { return undefined; }
-    case "BG":
-      try { return BG; } catch { return undefined; }
-    case "NIGHT":
-      try { return NIGHT; } catch { return undefined; }
-    case "sun":
-      try { return sun; } catch { return undefined; }
-    case "sunDir":
-      try { return sunDir; } catch { return undefined; }
-    case "sunT":
-      try { return sunT; } catch { return undefined; }
-    case "UPY":
-      try { return UPY; } catch { return undefined; }
-    case "HS":
-      try { return HS; } catch { return undefined; }
-    case "byHammer":
-      try { return byHammer; } catch { return undefined; }
-    case "TL":
-      try { return TL; } catch { return undefined; }
-    case "AS":
-      try { return AS; } catch { return undefined; }
-    case "loadT":
-      try { return loadT; } catch { return undefined; }
-    case "L":
-      try { return L; } catch { return undefined; }
-    case "TH":
-      try { return TH; } catch { return undefined; }
-    case "MKW":
-      try { return MKW; } catch { return undefined; }
-    case "MKH":
-      try { return MKH; } catch { return undefined; }
-    case "BW":
-      try { return BW; } catch { return undefined; }
-    case "mkWood":
-      try { return mkWood; } catch { return undefined; }
-    case "MKB":
-      try { return MKB; } catch { return undefined; }
-    case "touch":
-      try { return touch; } catch { return undefined; }
-    case "dirty":
-      try { return dirty; } catch { return undefined; }
-    case "wipe":
-      try { return wipe; } catch { return undefined; }
-    case "PATCH":
-      try { return PATCH; } catch { return undefined; }
-    case "PAT0":
-      try { return PAT0; } catch { return undefined; }
-    case "mkXY":
-      try { return mkXY; } catch { return undefined; }
-    case "RMP":
-      try { return RMP; } catch { return undefined; }
-    case "ramp":
-      try { return ramp; } catch { return undefined; }
-    case "put":
-      try { return put; } catch { return undefined; }
-    case "HT":
-      try { return HT; } catch { return undefined; }
-    case "SC":
-      try { return SC; } catch { return undefined; }
-    case "metal":
-      try { return metal; } catch { return undefined; }
-    case "MN":
-      try { return MN; } catch { return undefined; }
-    case "MH":
-      try { return MH; } catch { return undefined; }
-    case "NT":
-      try { return NT; } catch { return undefined; }
-    case "nailG":
-      try { return nailG; } catch { return undefined; }
-    case "STEELENV":
-      try { return STEELENV; } catch { return undefined; }
-    case "STEEL":
-      try { return STEEL; } catch { return undefined; }
-    case "steel":
-      try { return steel; } catch { return undefined; }
-    case "PLT":
-      try { return PLT; } catch { return undefined; }
-    case "PLATEM":
-      try { return PLATEM; } catch { return undefined; }
-    case "HOLDT":
-      try { return HOLDT; } catch { return undefined; }
-    case "WORDH":
-      try { return WORDH; } catch { return undefined; }
-    case "WORDG":
-      try { return WORDG; } catch { return undefined; }
-    case "WORDS":
-      try { return WORDS; } catch { return undefined; }
-    case "WSHIFT":
-      try { return WSHIFT; } catch { return undefined; }
-    case "wordP":
-      try { return wordP; } catch { return undefined; }
-    case "wordN":
-      try { return wordN; } catch { return undefined; }
-    case "FILL":
-      try { return FILL; } catch { return undefined; }
-    case "relOf":
-      try { return relOf; } catch { return undefined; }
-    case "fillOf":
-      try { return fillOf; } catch { return undefined; }
-    case "AC":
-      try { return AC; } catch { return undefined; }
-    case "BUF":
-      try { return BUF; } catch { return undefined; }
-    case "PCM":
-      try { return PCM; } catch { return undefined; }
-    case "SR":
-      try { return SR; } catch { return undefined; }
-    case "pcmOf":
-      try { return pcmOf; } catch { return undefined; }
-    case "K":
-      try { return K; } catch { return undefined; }
-    case "bundleMat":
-      try { return bundleMat; } catch { return undefined; }
-    case "_g":
-      try { return _g; } catch { return undefined; }
-    case "_box":
-      try { return _box; } catch { return undefined; }
-    case "_cy":
-      try { return _cy; } catch { return undefined; }
-    case "_sp":
-      try { return _sp; } catch { return undefined; }
-    case "_pr":
-      try { return _pr; } catch { return undefined; }
-    case "_M":
-      try { return _M; } catch { return undefined; }
-    case "_N":
-      try { return _N; } catch { return undefined; }
-    case "_Q":
-      try { return _Q; } catch { return undefined; }
-    case "_E":
-      try { return _E; } catch { return undefined; }
-    case "_v":
-      try { return _v; } catch { return undefined; }
-    case "_n":
-      try { return _n; } catch { return undefined; }
-    case "polyMask":
-      try { return polyMask; } catch { return undefined; }
-    case "LAND":
-      try { return LAND; } catch { return undefined; }
-    case "PI":
-      try { return PI; } catch { return undefined; }
-    case "HP":
-      try { return HP; } catch { return undefined; }
-    case "LIST":
-      try { return LIST; } catch { return undefined; }
-    case "CIDS":
-      try { return CIDS; } catch { return undefined; }
-    case "STAGES":
-      try { return STAGES; } catch { return undefined; }
-    case "BUILD":
-      try { return BUILD; } catch { return undefined; }
-    case "D0":
-      try { return D0; } catch { return undefined; }
-    case "matCache":
-      try { return matCache; } catch { return undefined; }
-    case "PLASTER":
-      try { return PLASTER; } catch { return undefined; }
-    case "tint":
-      try { return tint; } catch { return undefined; }
-    case "tint2":
-      try { return tint2; } catch { return undefined; }
-    case "ARB":
-      try { return ARB; } catch { return undefined; }
-    case "leafM":
-      try { return leafM; } catch { return undefined; }
-    case "PAIRS":
-      try { return PAIRS; } catch { return undefined; }
-    case "PL":
-      try { return PL; } catch { return undefined; }
-    case "SMAX":
-      try { return SMAX; } catch { return undefined; }
-    case "PSEED":
-      try { return PSEED; } catch { return undefined; }
-    case "PTREE":
-      try { return PTREE; } catch { return undefined; }
-    case "PF":
-      try { return PF; } catch { return undefined; }
-    case "PX":
-      try { return PX; } catch { return undefined; }
-    case "PY0":
-      try { return PY0; } catch { return undefined; }
-    case "PY1":
-      try { return PY1; } catch { return undefined; }
-    case "TMPV":
-      try { return TMPV; } catch { return undefined; }
-    case "H_":
-      try { return H_; } catch { return undefined; }
-    case "TAU":
-      try { return TAU; } catch { return undefined; }
-    case "winAt":
-      try { return winAt; } catch { return undefined; }
-    case "N7":
-      try { return N7; } catch { return undefined; }
-    case "SEAS":
-      try { return SEAS; } catch { return undefined; }
-    case "teH":
-      try { return teH; } catch { return undefined; }
-    case "TOPLA":
-      try { return TOPLA; } catch { return undefined; }
-    case "TOPLO":
-      try { return TOPLO; } catch { return undefined; }
-    case "lookQ":
-      try { return lookQ; } catch { return undefined; }
-    case "smin":
-      try { return smin; } catch { return undefined; }
-    case "cap":
-      try { return cap; } catch { return undefined; }
-    case "ell":
-      try { return ell; } catch { return undefined; }
-    case "lin":
-      try { return lin; } catch { return undefined; }
-    case "cloth":
-      try { return cloth; } catch { return undefined; }
-    case "glaze":
-      try { return glaze; } catch { return undefined; }
-    case "lathe":
-      try { return lathe; } catch { return undefined; }
-    case "sub":
-      try { return sub; } catch { return undefined; }
-    case "FLOORC":
-      try { return FLOORC; } catch { return undefined; }
-    case "WHO":
-      try { return WHO; } catch { return undefined; }
-    case "PW":
-      try { return PW; } catch { return undefined; }
-    case "PH":
-      try { return PH; } catch { return undefined; }
-    case "PN":
-      try { return PN; } catch { return undefined; }
-    case "TAU2":
-      try { return TAU2; } catch { return undefined; }
-    case "TALE":
-      try { return TALE; } catch { return undefined; }
-    case "CROWD":
-      try { return CROWD; } catch { return undefined; }
-    case "CUTO":
-      try { return CUTO; } catch { return undefined; }
-    case "CAST":
-      try { return CAST; } catch { return undefined; }
-    case "CUT":
-      try { return CUT; } catch { return undefined; }
-    case "pic":
-      try { return pic; } catch { return undefined; }
-    case "PA":
-      try { return PA; } catch { return undefined; }
-    case "PE":
-      try { return PE; } catch { return undefined; }
-    case "PCA":
-      try { return PCA; } catch { return undefined; }
-    case "PSA":
-      try { return PSA; } catch { return undefined; }
-    case "PSE":
-      try { return PSE; } catch { return undefined; }
-    case "PCE":
-      try { return PCE; } catch { return undefined; }
-    case "RZ":
-      try { return RZ; } catch { return undefined; }
-    case "SI":
-      try { return SI; } catch { return undefined; }
-    case "PV_":
-      try { return PV_; } catch { return undefined; }
-    case "VN":
-      try { return VN; } catch { return undefined; }
-    case "RG":
-      try { return RG; } catch { return undefined; }
-    case "THT_":
-      try { return THT_; } catch { return undefined; }
-    case "TV":
-      try { return TV; } catch { return undefined; }
-    case "THT":
-      try { return THT; } catch { return undefined; }
-    case "ringP":
-      try { return ringP; } catch { return undefined; }
-    case "BITS":
-      try { return BITS; } catch { return undefined; }
-    case "TOWN":
-      try { return TOWN; } catch { return undefined; }
-    case "MORE":
-      try { return MORE; } catch { return undefined; }
-    case "SEA":
-      try { return SEA; } catch { return undefined; }
-    case "LANDR":
-      try { return LANDR; } catch { return undefined; }
-    case "LOOK":
-      try { return LOOK; } catch { return undefined; }
-    case "SPOTV":
-      try { return SPOTV; } catch { return undefined; }
-    case "ALL":
-      try { return ALL; } catch { return undefined; }
-    case "BIG":
-      try { return BIG; } catch { return undefined; }
-    case "FLY":
-      try { return FLY; } catch { return undefined; }
-    case "VIEW":
-      try { return VIEW; } catch { return undefined; }
-    case "LASTP":
-      try { return LASTP; } catch { return undefined; }
-    case "TGROW":
-      try { return TGROW; } catch { return undefined; }
-    case "plc":
-      try { return plc; } catch { return undefined; }
-    case "NPAGE":
-      try { return NPAGE; } catch { return undefined; }
-    case "PAGES":
-      try { return PAGES; } catch { return undefined; }
-    case "VP":
-      try { return VP; } catch { return undefined; }
-    case "outBack":
-      try { return outBack; } catch { return undefined; }
-    case "io":
-      try { return io; } catch { return undefined; }
-    case "roAt":
-      try { return roAt; } catch { return undefined; }
-    case "YOUNG":
-      try { return YOUNG; } catch { return undefined; }
-    case "since":
-      try { return since; } catch { return undefined; }
-    case "k14":
-      try { return k14; } catch { return undefined; }
-    case "SEAN":
-      try { return SEAN; } catch { return undefined; }
-    case "DARK":
-      try { return DARK; } catch { return undefined; }
-    case "placeSky":
-      try { return placeSky; } catch { return undefined; }
-    case "BACKB":
-      try { return BACKB; } catch { return undefined; }
-    case "camTo":
-      try { return camTo; } catch { return undefined; }
-    case "FLIP":
-      try { return FLIP; } catch { return undefined; }
-    case "doorAt":
-      try { return doorAt; } catch { return undefined; }
-    case "DG_":
-      try { return DG_; } catch { return undefined; }
-    case "CARH":
-      try { return CARH; } catch { return undefined; }
-    case "CARP":
-      try { return CARP; } catch { return undefined; }
-    case "NL_":
-      try { return NL_; } catch { return undefined; }
-    case "nlA":
-      try { return nlA; } catch { return undefined; }
-    case "nlB":
-      try { return nlB; } catch { return undefined; }
-    case "NLH":
-      try { return NLH; } catch { return undefined; }
-    case "flyer":
-      try { return flyer; } catch { return undefined; }
-    case "FN":
-      try { return FN; } catch { return undefined; }
-    case "DG":
-      try { return DG; } catch { return undefined; }
-    case "BODY":
-      try { return BODY; } catch { return undefined; }
-    case "TALLF":
-      try { return TALLF; } catch { return undefined; }
-    case "BD":
-      try { return BD; } catch { return undefined; }
-    case "sn":
-      try { return sn; } catch { return undefined; }
-    case "POSE":
-      try { return POSE; } catch { return undefined; }
-    case "PK":
-      try { return PK; } catch { return undefined; }
-    case "pv":
-      try { return pv; } catch { return undefined; }
-    case "F":
-      try { return F; } catch { return undefined; }
-    case "fk":
-      try { return fk; } catch { return undefined; }
-    case "angMix":
-      try { return angMix; } catch { return undefined; }
-    case "_out":
-      try { return _out; } catch { return undefined; }
-    case "hatOn":
-      try { return hatOn; } catch { return undefined; }
-    case "EPI":
-      try { return EPI; } catch { return undefined; }
-    case "joinOf":
-      try { return joinOf; } catch { return undefined; }
-    case "SHELL":
-      try { return SHELL; } catch { return undefined; }
-    case "SCN":
-      try { return SCN; } catch { return undefined; }
-    case "OKP":
-      try { return OKP; } catch { return undefined; }
-    case "OKG":
-      try { return OKG; } catch { return undefined; }
-    case "BAD":
-      try { return BAD; } catch { return undefined; }
-    case "offBy":
-      try { return offBy; } catch { return undefined; }
-    case "easy":
-      try { return easy; } catch { return undefined; }
-    case "TOP":
-      try { return TOP; } catch { return undefined; }
-    case "SONGZ":
-      try { return SONGZ; } catch { return undefined; }
-    case "RND":
-      try { return RND; } catch { return undefined; }
-    case "picN":
-      try { return picN; } catch { return undefined; }
-    case "lapOf":
-      try { return lapOf; } catch { return undefined; }
-    case "endI":
-      try { return endI; } catch { return undefined; }
-    case "ENDS":
-      try { return ENDS; } catch { return undefined; }
-    case "epCam":
-      try { return epCam; } catch { return undefined; }
-    case "epAt":
-      try { return epAt; } catch { return undefined; }
-    case "endOf":
-      try { return endOf; } catch { return undefined; }
-    case "HINT":
-      try { return HINT; } catch { return undefined; }
-    case "EX":
-      try { return EX; } catch { return undefined; }
-    case "SGREST":
-      try { return SGREST; } catch { return undefined; }
-    case "S_REST":
-      try { return S_REST; } catch { return undefined; }
-    case "S_RESTB":
-      try { return S_RESTB; } catch { return undefined; }
-    case "restNow":
-      try { return restNow; } catch { return undefined; }
-    case "XI":
-      try { return XI; } catch { return undefined; }
-    case "BB":
-      try { return BB; } catch { return undefined; }
-    case "MD":
-      try { return MD; } catch { return undefined; }
-    case "nsOf":
-      try { return nsOf; } catch { return undefined; }
-    case "FAT":
-      try { return FAT; } catch { return undefined; }
-    case "KEY":
-      try { return KEY; } catch { return undefined; }
-    case "sv":
-      try { return sv; } catch { return undefined; }
-    case "save":
-      try { return save; } catch { return undefined; }
-    case "lvNow":
-      try { return lvNow; } catch { return undefined; }
-    case "lvSet":
-      try { return lvSet; } catch { return undefined; }
-    case "hardOpen":
-      try { return hardOpen; } catch { return undefined; }
-    case "bpmOf":
-      try { return bpmOf; } catch { return undefined; }
-    case "PAT":
-      try { return PAT; } catch { return undefined; }
-    case "PULLP":
-      try { return PULLP; } catch { return undefined; }
-    case "HOLD1":
-      try { return HOLD1; } catch { return undefined; }
-    case "levOf":
-      try { return levOf; } catch { return undefined; }
-    case "pick":
-      try { return pick; } catch { return undefined; }
-    case "FEW":
-      try { return FEW; } catch { return undefined; }
-    case "MOREI":
-      try { return MOREI; } catch { return undefined; }
-    case "MOREP":
-      try { return MOREP; } catch { return undefined; }
-    case "nailsIn":
-      try { return nailsIn; } catch { return undefined; }
-    case "fewOf":
-      try { return fewOf; } catch { return undefined; }
-    case "draw":
-      try { return draw; } catch { return undefined; }
-    case "PHL":
-      try { return PHL; } catch { return undefined; }
-    case "phLv":
-      try { return phLv; } catch { return undefined; }
-    case "PHC":
-      try { return PHC; } catch { return undefined; }
-    case "PHF":
-      try { return PHF; } catch { return undefined; }
-    case "phSong":
-      try { return phSong; } catch { return undefined; }
-    case "NY":
-      try { return NY; } catch { return undefined; }
-    case "LONGB":
-      try { return LONGB; } catch { return undefined; }
-    case "NEED":
-      try { return NEED; } catch { return undefined; }
-    case "storyRate":
-      try { return storyRate; } catch { return undefined; }
-    case "dustN":
-      try { return dustN; } catch { return undefined; }
-    case "dust":
-      try { return dust; } catch { return undefined; }
-    case "LEAD":
-      try { return LEAD; } catch { return undefined; }
-    case "LEADB":
-      try { return LEADB; } catch { return undefined; }
-    case "SPB":
-      try { return SPB; } catch { return undefined; }
-    case "P0":
-      try { return P0; } catch { return undefined; }
-    case "tOf":
-      try { return tOf; } catch { return undefined; }
-    case "tAt":
-      try { return tAt; } catch { return undefined; }
-    case "beatOf":
-      try { return beatOf; } catch { return undefined; }
-    case "boardAt":
-      try { return boardAt; } catch { return undefined; }
-    case "latAsk":
-      try { return latAsk; } catch { return undefined; }
-    case "latRaw":
-      try { return latRaw; } catch { return undefined; }
-    case "latency":
-      try { return latency; } catch { return undefined; }
-    case "heldOff":
-      try { return heldOff; } catch { return undefined; }
-    case "soft":
-      try { return soft; } catch { return undefined; }
-    case "kind":
-      try { return kind; } catch { return undefined; }
-    case "stall":
-      try { return stall; } catch { return undefined; }
-    case "stock":
-      try { return stock; } catch { return undefined; }
-    case "OLD":
-      try { return OLD; } catch { return undefined; }
-    case "OLDN":
-      try { return OLDN; } catch { return undefined; }
-    case "BV":
-      try { return BV; } catch { return undefined; }
-    case "LASTV":
-      try { return LASTV; } catch { return undefined; }
-    case "scX":
-      try { return scX; } catch { return undefined; }
-    case "scNail":
-      try { return scNail; } catch { return undefined; }
-    case "DM":
-      try { return DM; } catch { return undefined; }
-    case "spN":
-      try { return spN; } catch { return undefined; }
-    case "sparks":
-      try { return sparks; } catch { return undefined; }
-    case "rings":
-      try { return rings; } catch { return undefined; }
-    case "SX":
-      try { return SX; } catch { return undefined; }
-    case "SV":
-      try { return SV; } catch { return undefined; }
-    case "marks":
-      try { return marks; } catch { return undefined; }
-    case "closers":
-      try { return closers; } catch { return undefined; }
-    case "POP":
-      try { return POP; } catch { return undefined; }
-    case "inWord":
-      try { return inWord; } catch { return undefined; }
-    case "SQ":
-      try { return SQ; } catch { return undefined; }
-    case "inSquash":
-      try { return inSquash; } catch { return undefined; }
-    case "inFlat":
-      try { return inFlat; } catch { return undefined; }
-    case "inHeal":
-      try { return inHeal; } catch { return undefined; }
-    case "PENTA":
-      try { return PENTA; } catch { return undefined; }
-    case "PBAR":
-      try { return PBAR; } catch { return undefined; }
-    case "ringOf":
-      try { return ringOf; } catch { return undefined; }
-    case "msHold":
-      try { return msHold; } catch { return undefined; }
-    case "lineXof":
-      try { return lineXof; } catch { return undefined; }
-    case "gunHalt":
-      try { return gunHalt; } catch { return undefined; }
-    case "gunDrop":
-      try { return gunDrop; } catch { return undefined; }
-    case "holdT":
-      try { return holdT; } catch { return undefined; }
-    case "bellKey":
-      try { return bellKey; } catch { return undefined; }
-    case "ONE":
-      try { return ONE; } catch { return undefined; }
-    case "MEDS":
-      try { return MEDS; } catch { return undefined; }
-    case "LINKC":
-      try { return LINKC; } catch { return undefined; }
-    case "mdUp":
-      try { return mdUp; } catch { return undefined; }
-    case "mdNo":
-      try { return mdNo; } catch { return undefined; }
-    case "DE":
-      try { return DE; } catch { return undefined; }
-    case "LONGS":
-      try { return LONGS; } catch { return undefined; }
-    case "pjOf":
-      try { return pjOf; } catch { return undefined; }
-    case "pullK0":
-      try { return pullK0; } catch { return undefined; }
-    case "pullAt":
-      try { return pullAt; } catch { return undefined; }
-    case "guK":
-      try { return guK; } catch { return undefined; }
-    case "HL":
-      try { return HL; } catch { return undefined; }
-    case "bez":
-      try { return bez; } catch { return undefined; }
-    case "HB":
-      try { return HB; } catch { return undefined; }
-    case "clawAt":
-      try { return clawAt; } catch { return undefined; }
-    case "backLow":
-      try { return backLow; } catch { return undefined; }
-    case "clawAngle":
-      try { return clawAngle; } catch { return undefined; }
-    case "PV":
-      try { return PV; } catch { return undefined; }
-    case "pullK":
-      try { return pullK; } catch { return undefined; }
-    case "CP":
-      try { return CP; } catch { return undefined; }
-    case "CT":
-      try { return CT; } catch { return undefined; }
-    case "LIE":
-      try { return LIE; } catch { return undefined; }
-    case "lieAt":
-      try { return lieAt; } catch { return undefined; }
-    case "TURN":
-      try { return TURN; } catch { return undefined; }
-    case "UPR":
-      try { return UPR; } catch { return undefined; }
-    case "vertAt":
-      try { return vertAt; } catch { return undefined; }
-    case "t3":
-      try { return t3; } catch { return undefined; }
-    case "r3":
-      try { return r3; } catch { return undefined; }
-    case "dbg":
-      try { return dbg; } catch { return undefined; }
-    case "D2":
-      try { return D2; } catch { return undefined; }
-    case "slope":
-      try { return slope; } catch { return undefined; }
-    case "GY":
-      try { return GY; } catch { return undefined; }
-    case "DAY":
-      try { return DAY; } catch { return undefined; }
-    case "bgC":
-      try { return bgC; } catch { return undefined; }
-    case "SEABG":
-      try { return SEABG; } catch { return undefined; }
-    case "bgOf":
-      try { return bgOf; } catch { return undefined; }
-    case "SYN":
-      try { return SYN; } catch { return undefined; }
-    case "DRM":
-      try { return DRM; } catch { return undefined; }
-    case "stepT":
-      try { return stepT; } catch { return undefined; }
-    case "stepsOf":
-      try { return stepsOf; } catch { return undefined; }
-    case "ST":
-      try { return ST; } catch { return undefined; }
-    case "stN":
-      try { return stN; } catch { return undefined; }
-    case "TAPS":
-      try { return TAPS; } catch { return undefined; }
-    case "EVD":
-      try { return EVD; } catch { return undefined; }
-    case "FRM":
-      try { return FRM; } catch { return undefined; }
-    case "mid":
-      try { return mid; } catch { return undefined; }
-    case "tapNote":
-      try { return tapNote; } catch { return undefined; }
-    case "T_IDLE":
-      try { return T_IDLE; } catch { return undefined; }
-    case "S_NOTE":
-      try { return S_NOTE; } catch { return undefined; }
-    case "S_PU":
-      try { return S_PU; } catch { return undefined; }
-    case "S_TURK":
-      try { return S_TURK; } catch { return undefined; }
-    case "S_CH":
-      try { return S_CH; } catch { return undefined; }
-    case "S_LH":
-      try { return S_LH; } catch { return undefined; }
-    case "S_PT":
-      try { return S_PT; } catch { return undefined; }
-    case "sq4":
-      try { return sq4; } catch { return undefined; }
-    case "sq2":
-      try { return sq2; } catch { return undefined; }
-    case "S_JOYC":
-      try { return S_JOYC; } catch { return undefined; }
-    case "S_JOY":
-      try { return S_JOY; } catch { return undefined; }
-    case "S_KM":
-      try { return S_KM; } catch { return undefined; }
-    case "S_KN":
-      try { return S_KN; } catch { return undefined; }
-    case "S_GR":
-      try { return S_GR; } catch { return undefined; }
-    case "S_DB":
-      try { return S_DB; } catch { return undefined; }
-    case "S_SPN":
-      try { return S_SPN; } catch { return undefined; }
-    case "SONGS":
-      try { return SONGS; } catch { return undefined; }
-    case "S_NEW":
-      try { return S_NEW; } catch { return undefined; }
-    case "GIM":
-      try { return GIM; } catch { return undefined; }
-    case "NWV":
-      try { return NWV; } catch { return undefined; }
-    case "NWS":
-      try { return NWS; } catch { return undefined; }
-    case "nwDone":
-      try { return nwDone; } catch { return undefined; }
-    case "songLv":
-      try { return songLv; } catch { return undefined; }
-    case "songBpm":
-      try { return songBpm; } catch { return undefined; }
-    case "TONE":
-      try { return TONE; } catch { return undefined; }
-    case "S_HN":
-      try { return S_HN; } catch { return undefined; }
-    case "TAG":
-      try { return TAG; } catch { return undefined; }
-    case "tagT":
-      try { return tagT; } catch { return undefined; }
-    case "S_RN":
-      try { return S_RN; } catch { return undefined; }
-    case "songTz":
-      try { return songTz; } catch { return undefined; }
-    case "songTs":
-      try { return songTs; } catch { return undefined; }
-    case "songLift":
-      try { return songLift; } catch { return undefined; }
-    case "songFit":
-      try { return songFit; } catch { return undefined; }
-    case "SPROUT":
-      try { return SPROUT; } catch { return undefined; }
-    case "stageOf":
-      try { return stageOf; } catch { return undefined; }
-    case "siteO":
-      try { return siteO; } catch { return undefined; }
-    case "siteX":
-      try { return siteX; } catch { return undefined; }
-    case "frame":
-      try { return frame; } catch { return undefined; }
-    case "spin":
-      try { return spin; } catch { return undefined; }
-    case "PULL":
-      try { return PULL; } catch { return undefined; }
-    case "lvName":
-      try { return lvName; } catch { return undefined; }
-    case "rkSet":
-      try { return rkSet; } catch { return undefined; }
-    case "restOpen":
-      try { return restOpen; } catch { return undefined; }
-    case "t0T":
-      try { return t0T; } catch { return undefined; }
-    case "LAST":
-      try { return LAST; } catch { return undefined; }
-    case "KNE":
-      try { return KNE; } catch { return undefined; }
-    case "FLT":
-      try { return FLT; } catch { return undefined; }
-    case "ownSeed":
-      try { return ownSeed; } catch { return undefined; }
-    case "LINE":
-      try { return LINE; } catch { return undefined; }
-    case "epEt":
-      try { return epEt; } catch { return undefined; }
-    case "PIT":
-      try { return PIT; } catch { return undefined; }
-    case "CHECK":
-      try { return CHECK; } catch { return undefined; }
-    case "tLate":
-      try { return tLate; } catch { return undefined; }
-    case "laneAt":
-      try { return laneAt; } catch { return undefined; }
-    case "KEYS":
-      try { return KEYS; } catch { return undefined; }
-    case "CB":
-      try { return CB; } catch { return undefined; }
-    case "CN":
-      try { return CN; } catch { return undefined; }
-    case "CHUM":
-      try { return CHUM; } catch { return undefined; }
-    case "fst":
-      try { return fst; } catch { return undefined; }
-    case "inBtn":
-      try { return inBtn; } catch { return undefined; }
-    case "boxOn":
-      try { return boxOn; } catch { return undefined; }
-    case "outer":
-      try { return outer; } catch { return undefined; }
-    case "gameSeen":
-      try { return gameSeen; } catch { return undefined; }
-    case "opener":
-      try { return opener; } catch { return undefined; }
-    case "pageLoad":
-      try { return pageLoad; } catch { return undefined; }
-    case "JAM":
-      try { return JAM; } catch { return undefined; }
-    case "pageQ":
-      try { return pageQ; } catch { return undefined; }
-    case "ROWS":
-      try { return ROWS; } catch { return undefined; }
-    case "STRIP":
-      try { return STRIP; } catch { return undefined; }
-    case "AT":
-      try { return AT; } catch { return undefined; }
-    case "pagesReady":
-      try { return pagesReady; } catch { return undefined; }
-    case "THREE":
-      try { return THREE; } catch { return undefined; }
-    case "LANG":
-      try { return LANG; } catch { return undefined; }
-    default:
-      return undefined;
+  try {
+    switch (name) {
+      case "i18nDom": return i18nDom;
+      case "setSun": return setSun;
+      case "shadeBy": return shadeBy;
+      case "woodShader": return woodShader;
+      case "plankGeo": return plankGeo;
+      case "halfGeo": return halfGeo;
+      case "newMarks": return newMarks;
+      case "flushMarks": return flushMarks;
+      case "dent": return dent;
+      case "crack": return crack;
+      case "headTex": return headTex;
+      case "scratchTex": return scratchTex;
+      case "nailGeos": return nailGeos;
+      case "bendGeo": return bendGeo;
+      case "mkHammer": return mkHammer;
+      case "plateGeo": return plateGeo;
+      case "wordDraw": return wordDraw;
+      case "wordOf": return wordOf;
+      case "wordsNew": return wordsNew;
+      case "wordGeo": return wordGeo;
+      case "word": return word;
+      case "exSnap": return exSnap;
+      case "wordGap": return wordGap;
+      case "wordNail": return wordNail;
+      case "fillStep": return fillStep;
+      case "mkGround": return mkGround;
+      case "strike": return strike;
+      case "hitSpecs": return hitSpecs;
+      case "pcmWarm": return pcmWarm;
+      case "loud": return loud;
+      case "audioOn": return audioOn;
+      case "audioDrop": return audioDrop;
+      case "audioFresh": return audioFresh;
+      case "setRoot": return setRoot;
+      case "hit": return hit;
+      case "signTex": return signTex;
+      case "vnoise": return vnoise;
+      case "relief": return relief;
+      case "buildStage": return buildStage;
+      case "solid": return solid;
+      case "puffT": return puffT;
+      case "leafG": return leafG;
+      case "limbs": return limbs;
+      case "leaves": return leaves;
+      case "arbor": return arbor;
+      case "carB": return carB;
+      case "pictSet": return pictSet;
+      case "pictMat": return pictMat;
+      case "pictStand": return pictStand;
+      case "tray": return tray;
+      case "room": return room;
+      case "skyDawn": return skyDawn;
+      case "skyAll": return skyAll;
+      case "ball": return ball;
+      case "craters": return craters;
+      case "dig": return dig;
+      case "swarm": return swarm;
+      case "glow": return glow;
+      case "landH": return landH;
+      case "cityOf": return cityOf;
+      case "teLand": return teLand;
+      case "teMaterial": return teMaterial;
+      case "teGeo": return teGeo;
+      case "tinyEarth": return tinyEarth;
+      case "tinyClouds": return tinyClouds;
+      case "earthTurn": return earthTurn;
+      case "boardsRound": return boardsRound;
+      case "staves": return staves;
+      case "carve": return carve;
+      case "mikan": return mikan;
+      case "roomShell": return roomShell;
+      case "pictoTex": return pictoTex;
+      case "act": return act;
+      case "picInit": return picInit;
+      case "picReset": return picReset;
+      case "picGo": return picGo;
+      case "picBox": return picBox;
+      case "folk": return folk;
+      case "picStep": return picStep;
+      case "picFolk": return picFolk;
+      case "viewInit": return viewInit;
+      case "placeInit": return placeInit;
+      case "placeReset": return placeReset;
+      case "placeBack": return placeBack;
+      case "placeGo": return placeGo;
+      case "placeHide": return placeHide;
+      case "placeBox": return placeBox;
+      case "flipTo": return flipTo;
+      case "hingeTo": return hingeTo;
+      case "carAt": return carAt;
+      case "placeStep": return placeStep;
+      case "nightLine": return nightLine;
+      case "flyDraw": return flyDraw;
+      case "bones": return bones;
+      case "dogBones": return dogBones;
+      case "folkInit": return folkInit;
+      case "folkHide": return folkHide;
+      case "actAt": return actAt;
+      case "putFig": return putFig;
+      case "endFolk": return endFolk;
+      case "folkDraw": return folkDraw;
+      case "depthOf": return depthOf;
+      case "hintShow": return hintShow;
+      case "rkNote": return rkNote;
+      case "modeBtn": return modeBtn;
+      case "plan": return plan;
+      case "chart": return chart;
+      case "pauseRun": return pauseRun;
+      case "resumeRun": return resumeRun;
+      case "now": return now;
+      case "held": return held;
+      case "getSlab": return getSlab;
+      case "freeRow": return freeRow;
+      case "clearRun": return clearRun;
+      case "addRow": return addRow;
+      case "grow": return grow;
+      case "buildRun": return buildRun;
+      case "scShow": return scShow;
+      case "scBoard": return scBoard;
+      case "mkDust": return mkDust;
+      case "chips": return chips;
+      case "mkFx": return mkFx;
+      case "ring": return ring;
+      case "spark": return spark;
+      case "fxStep": return fxStep;
+      case "mkMarks": return mkMarks;
+      case "say": return say;
+      case "slot": return slot;
+      case "good": return good;
+      case "bad": return bad;
+      case "missShow": return missShow;
+      case "hurt": return hurt;
+      case "snap": return snap;
+      case "nmStep": return nmStep;
+      case "drive": return drive;
+      case "addNew": return addNew;
+      case "shoot": return shoot;
+      case "gunOn": return gunOn;
+      case "gunStop": return gunStop;
+      case "gunEnd": return gunEnd;
+      case "gunOff": return gunOff;
+      case "gunFree": return gunFree;
+      case "gunAt": return gunAt;
+      case "gold": return gold;
+      case "plates": return plates;
+      case "mdMore": return mdMore;
+      case "sAt": return sAt;
+      case "mdStart": return mdStart;
+      case "mdWarm": return mdWarm;
+      case "mdSay": return mdSay;
+      case "nmRun": return nmRun;
+      case "nmWord": return nmWord;
+      case "strikeAt": return strikeAt;
+      case "pop": return pop;
+      case "pullOn": return pullOn;
+      case "releaseAt": return releaseAt;
+      case "goOn": return goOn;
+      case "miss": return miss;
+      case "poseHammer": return poseHammer;
+      case "playCam": return playCam;
+      case "pose": return pose;
+      case "closeCam": return closeCam;
+      case "stageCam": return stageCam;
+      case "setBack": return setBack;
+      case "backStep": return backStep;
+      case "mkStars": return mkStars;
+      case "stopDrum": return stopDrum;
+      case "drum": return drum;
+      case "stTap": return stTap;
+      case "stRun": return stRun;
+      case "resize": return resize;
+      case "ui": return ui;
+      case "label": return label;
+      case "liftOf": return liftOf;
+      case "toTitle": return toTitle;
+      case "nwShow": return nwShow;
+      case "songMake": return songMake;
+      case "toneMake": return toneMake;
+      case "tone": return tone;
+      case "toneWarm": return toneWarm;
+      case "songHit": return songHit;
+      case "songStep": return songStep;
+      case "songHs": return songHs;
+      case "songRk": return songRk;
+      case "songList": return songList;
+      case "songGo": return songGo;
+      case "sgCount": return sgCount;
+      case "songEnd": return songEnd;
+      case "tip": return tip;
+      case "start": return start;
+      case "dropSites": return dropSites;
+      case "sproutStep": return sproutStep;
+      case "placeStage": return placeStage;
+      case "preDrop": return preDrop;
+      case "preBuild": return preBuild;
+      case "preStep": return preStep;
+      case "finish": return finish;
+      case "endlessSet": return endlessSet;
+      case "showResult": return showResult;
+      case "lastWord": return lastWord;
+      case "epShow": return epShow;
+      case "epNext": return epNext;
+      case "flyStart": return flyStart;
+      case "flyStep": return flyStep;
+      case "epGo": return epGo;
+      case "popSnd": return popSnd;
+      case "boardDone": return boardDone;
+      case "tick": return tick;
+      case "endView": return endView;
+      case "demoNext": return demoNext;
+      case "demoGo": return demoGo;
+      case "startAt": return startAt;
+      case "render": return render;
+      case "calNew": return calNew;
+      case "calSay": return calSay;
+      case "calOpen": return calOpen;
+      case "calBeat": return calBeat;
+      case "calTap": return calTap;
+      case "calEnd": return calEnd;
+      case "calClose": return calClose;
+      case "tap": return tap;
+      case "lift": return lift;
+      case "keyAct": return keyAct;
+      case "warm": return warm;
+      case "jamWatch": return jamWatch;
+      case "jamNote": return jamNote;
+      case "jamShow": return jamShow;
+      case "pageStep": return pageStep;
+      case "LX": return LX;
+      case "FTX": return FTX;
+      case "seed": return seed;
+      case "turn": return turn;
+      case "woodMat": return woodMat;
+      case "TD": return TD;
+      case "TN": return TN;
+      case "patchB": return patchB;
+      case "wordX": return wordX;
+      case "ac": return ac;
+      case "busHit": return busHit;
+      case "busMus": return busMus;
+      case "verb": return verb;
+      case "muted": return muted;
+      case "pcmQ": return pcmQ;
+      case "quiet": return quiet;
+      case "hitAt": return hitAt;
+      case "rootNow": return rootNow;
+      case "vk": return vk;
+      case "bMat": return bMat;
+      case "VARI": return VARI;
+      case "site": return site;
+      case "PT": return PT;
+      case "LEAFG": return LEAFG;
+      case "LEAFM": return LEAFM;
+      case "BAZ": return BAZ;
+      case "teMat": return teMat;
+      case "teMask": return teMask;
+      case "teG": return teG;
+      case "ATLAS": return ATLAS;
+      case "PLACE": return PLACE;
+      case "EARLY": return EARLY;
+      case "SONG": return SONG;
+      case "ENDLESS": return ENDLESS;
+      case "ep": return ep;
+      case "epT": return epT;
+      case "endX": return endX;
+      case "epE": return epE;
+      case "end": return end;
+      case "seen": return seen;
+      case "rkOn": return rkOn;
+      case "X": return X;
+      case "NM": return NM;
+      case "HARD": return HARD;
+      case "UPB": return UPB;
+      case "PJ": return PJ;
+      case "plans": return plans;
+      case "PHR": return PHR;
+      case "phC": return phC;
+      case "lvLast": return lvLast;
+      case "shX": return shX;
+      case "mode": return mode;
+      case "simT": return simT;
+      case "t0": return t0;
+      case "notes": return notes;
+      case "boards": return boards;
+      case "T": return T;
+      case "lines": return lines;
+      case "rigs": return rigs;
+      case "cnt": return cnt;
+      case "hams": return hams;
+      case "ground": return ground;
+      case "shake": return shake;
+      case "W": return W;
+      case "H": return H;
+      case "tm": return tm;
+      case "bump": return bump;
+      case "resAt": return resAt;
+      case "hoverT": return hoverT;
+      case "made": return made;
+      case "lastPat": return lastPat;
+      case "nextB": return nextB;
+      case "cur": return cur;
+      case "streak": return streak;
+      case "snapAt": return snapAt;
+      case "snapTs": return snapTs;
+      case "drumAt": return drumAt;
+      case "popAt": return popAt;
+      case "starsM": return starsM;
+      case "clear": return clear;
+      case "playAt": return playAt;
+      case "dustM": return dustM;
+      case "stopped": return stopped;
+      case "clkA": return clkA;
+      case "clkP": return clkP;
+      case "latV": return latV;
+      case "latBad": return latBad;
+      case "pz": return pz;
+      case "paAt": return paAt;
+      case "gapF": return gapF;
+      case "stallP": return stallP;
+      case "di": return di;
+      case "vel": return vel;
+      case "spM": return spM;
+      case "si": return si;
+      case "ri": return ri;
+      case "sayT": return sayT;
+      case "msV": return msV;
+      case "gunR": return gunR;
+      case "MED": return MED;
+      case "mdL": return mdL;
+      case "mdQ": return mdQ;
+      case "mdN": return mdN;
+      case "mdT": return mdT;
+      case "WOOD": return WOOD;
+      case "lie": return lie;
+      case "vert": return vert;
+      case "VA": return VA;
+      case "camK": return camK;
+      case "songZ": return songZ;
+      case "nightK": return nightK;
+      case "bgGoal": return bgGoal;
+      case "floorK": return floorK;
+      case "spaceK": return spaceK;
+      case "bgF": return bgF;
+      case "drums": return drums;
+      case "dB": return dB;
+      case "dS": return dS;
+      case "DPX": return DPX;
+      case "szN": return szN;
+      case "fresh": return fresh;
+      case "tLift": return tLift;
+      case "tKey": return tKey;
+      case "songLast": return songLast;
+      case "songH": return songH;
+      case "medBest": return medBest;
+      case "songBest": return songBest;
+      case "songT0": return songT0;
+      case "songCut": return songCut;
+      case "tipNow": return tipNow;
+      case "starting": return starting;
+      case "hintDone": return hintDone;
+      case "wantH": return wantH;
+      case "sites": return sites;
+      case "pre": return pre;
+      case "snLag": return snLag;
+      case "rkBest": return rkBest;
+      case "playEnd": return playEnd;
+      case "lwK": return lwK;
+      case "KN": return KN;
+      case "OWN": return OWN;
+      case "epF": return epF;
+      case "popHit": return popHit;
+      case "was": return was;
+      case "demo": return demo;
+      case "cal": return cal;
+      case "wholePages": return wholePages;
+      case "pageOpen": return pageOpen;
+      case "wantGo": return wantGo;
+      case "warmed": return warmed;
+      case "I18N": return I18N;
+      case "JA": return JA;
+      case "tr": return tr;
+      case "madeT": return madeT;
+      case "levT": return levT;
+      case "lapT": return lapT;
+      case "runT": return runT;
+      case "FONTS": return FONTS;
+      case "fitT": return fitT;
+      case "$": return $;
+      case "clamp": return clamp;
+      case "mix": return mix;
+      case "sm": return sm;
+      case "STEP": return STEP;
+      case "rnd": return rnd;
+      case "V": return V;
+      case "renderer": return renderer;
+      case "scene": return scene;
+      case "cam": return cam;
+      case "BG": return BG;
+      case "NIGHT": return NIGHT;
+      case "sun": return sun;
+      case "sunDir": return sunDir;
+      case "sunT": return sunT;
+      case "UPY": return UPY;
+      case "HS": return HS;
+      case "byHammer": return byHammer;
+      case "TL": return TL;
+      case "AS": return AS;
+      case "loadT": return loadT;
+      case "L": return L;
+      case "TH": return TH;
+      case "MKW": return MKW;
+      case "MKH": return MKH;
+      case "BW": return BW;
+      case "mkWood": return mkWood;
+      case "MKB": return MKB;
+      case "touch": return touch;
+      case "dirty": return dirty;
+      case "wipe": return wipe;
+      case "PATCH": return PATCH;
+      case "PAT0": return PAT0;
+      case "mkXY": return mkXY;
+      case "RMP": return RMP;
+      case "ramp": return ramp;
+      case "put": return put;
+      case "HT": return HT;
+      case "SC": return SC;
+      case "metal": return metal;
+      case "MN": return MN;
+      case "MH": return MH;
+      case "NT": return NT;
+      case "nailG": return nailG;
+      case "STEELENV": return STEELENV;
+      case "STEEL": return STEEL;
+      case "steel": return steel;
+      case "PLT": return PLT;
+      case "PLATEM": return PLATEM;
+      case "HOLDT": return HOLDT;
+      case "WORDH": return WORDH;
+      case "WORDG": return WORDG;
+      case "WORDS": return WORDS;
+      case "WSHIFT": return WSHIFT;
+      case "wordP": return wordP;
+      case "wordN": return wordN;
+      case "FILL": return FILL;
+      case "relOf": return relOf;
+      case "fillOf": return fillOf;
+      case "AC": return AC;
+      case "BUF": return BUF;
+      case "PCM": return PCM;
+      case "SR": return SR;
+      case "pcmOf": return pcmOf;
+      case "K": return K;
+      case "bundleMat": return bundleMat;
+      case "_g": return _g;
+      case "_box": return _box;
+      case "_cy": return _cy;
+      case "_sp": return _sp;
+      case "_pr": return _pr;
+      case "_M": return _M;
+      case "_N": return _N;
+      case "_Q": return _Q;
+      case "_E": return _E;
+      case "_v": return _v;
+      case "_n": return _n;
+      case "polyMask": return polyMask;
+      case "LAND": return LAND;
+      case "PI": return PI;
+      case "HP": return HP;
+      case "LIST": return LIST;
+      case "CIDS": return CIDS;
+      case "STAGES": return STAGES;
+      case "BUILD": return BUILD;
+      case "D0": return D0;
+      case "matCache": return matCache;
+      case "PLASTER": return PLASTER;
+      case "tint": return tint;
+      case "tint2": return tint2;
+      case "ARB": return ARB;
+      case "leafM": return leafM;
+      case "PAIRS": return PAIRS;
+      case "PL": return PL;
+      case "SMAX": return SMAX;
+      case "PSEED": return PSEED;
+      case "PTREE": return PTREE;
+      case "PF": return PF;
+      case "PX": return PX;
+      case "PY0": return PY0;
+      case "PY1": return PY1;
+      case "TMPV": return TMPV;
+      case "H_": return H_;
+      case "TAU": return TAU;
+      case "winAt": return winAt;
+      case "N7": return N7;
+      case "SEAS": return SEAS;
+      case "teH": return teH;
+      case "TOPLA": return TOPLA;
+      case "TOPLO": return TOPLO;
+      case "lookQ": return lookQ;
+      case "smin": return smin;
+      case "cap": return cap;
+      case "ell": return ell;
+      case "lin": return lin;
+      case "cloth": return cloth;
+      case "glaze": return glaze;
+      case "lathe": return lathe;
+      case "sub": return sub;
+      case "FLOORC": return FLOORC;
+      case "WHO": return WHO;
+      case "PW": return PW;
+      case "PH": return PH;
+      case "PN": return PN;
+      case "TAU2": return TAU2;
+      case "TALE": return TALE;
+      case "CROWD": return CROWD;
+      case "CUTO": return CUTO;
+      case "CAST": return CAST;
+      case "CUT": return CUT;
+      case "pic": return pic;
+      case "PA": return PA;
+      case "PE": return PE;
+      case "PCA": return PCA;
+      case "PSA": return PSA;
+      case "PSE": return PSE;
+      case "PCE": return PCE;
+      case "RZ": return RZ;
+      case "SI": return SI;
+      case "PV_": return PV_;
+      case "VN": return VN;
+      case "RG": return RG;
+      case "THT_": return THT_;
+      case "TV": return TV;
+      case "THT": return THT;
+      case "ringP": return ringP;
+      case "BITS": return BITS;
+      case "TOWN": return TOWN;
+      case "MORE": return MORE;
+      case "SEA": return SEA;
+      case "LANDR": return LANDR;
+      case "LOOK": return LOOK;
+      case "SPOTV": return SPOTV;
+      case "ALL": return ALL;
+      case "BIG": return BIG;
+      case "FLY": return FLY;
+      case "VIEW": return VIEW;
+      case "LASTP": return LASTP;
+      case "TGROW": return TGROW;
+      case "plc": return plc;
+      case "NPAGE": return NPAGE;
+      case "PAGES": return PAGES;
+      case "VP": return VP;
+      case "outBack": return outBack;
+      case "io": return io;
+      case "roAt": return roAt;
+      case "YOUNG": return YOUNG;
+      case "since": return since;
+      case "k14": return k14;
+      case "SEAN": return SEAN;
+      case "DARK": return DARK;
+      case "placeSky": return placeSky;
+      case "BACKB": return BACKB;
+      case "camTo": return camTo;
+      case "FLIP": return FLIP;
+      case "doorAt": return doorAt;
+      case "DG_": return DG_;
+      case "CARH": return CARH;
+      case "CARP": return CARP;
+      case "NL_": return NL_;
+      case "nlA": return nlA;
+      case "nlB": return nlB;
+      case "NLH": return NLH;
+      case "flyer": return flyer;
+      case "FN": return FN;
+      case "DG": return DG;
+      case "BODY": return BODY;
+      case "TALLF": return TALLF;
+      case "BD": return BD;
+      case "sn": return sn;
+      case "POSE": return POSE;
+      case "PK": return PK;
+      case "pv": return pv;
+      case "F": return F;
+      case "fk": return fk;
+      case "angMix": return angMix;
+      case "_out": return _out;
+      case "hatOn": return hatOn;
+      case "EPI": return EPI;
+      case "joinOf": return joinOf;
+      case "SHELL": return SHELL;
+      case "SCN": return SCN;
+      case "OKP": return OKP;
+      case "OKG": return OKG;
+      case "BAD": return BAD;
+      case "offBy": return offBy;
+      case "easy": return easy;
+      case "TOP": return TOP;
+      case "SONGZ": return SONGZ;
+      case "RND": return RND;
+      case "picN": return picN;
+      case "lapOf": return lapOf;
+      case "endI": return endI;
+      case "ENDS": return ENDS;
+      case "epCam": return epCam;
+      case "epAt": return epAt;
+      case "endOf": return endOf;
+      case "HINT": return HINT;
+      case "EX": return EX;
+      case "SGREST": return SGREST;
+      case "S_REST": return S_REST;
+      case "S_RESTB": return S_RESTB;
+      case "restNow": return restNow;
+      case "XI": return XI;
+      case "BB": return BB;
+      case "MD": return MD;
+      case "nsOf": return nsOf;
+      case "FAT": return FAT;
+      case "KEY": return KEY;
+      case "sv": return sv;
+      case "save": return save;
+      case "lvNow": return lvNow;
+      case "lvSet": return lvSet;
+      case "hardOpen": return hardOpen;
+      case "bpmOf": return bpmOf;
+      case "PAT": return PAT;
+      case "PULLP": return PULLP;
+      case "HOLD1": return HOLD1;
+      case "levOf": return levOf;
+      case "pick": return pick;
+      case "FEW": return FEW;
+      case "MOREI": return MOREI;
+      case "MOREP": return MOREP;
+      case "nailsIn": return nailsIn;
+      case "fewOf": return fewOf;
+      case "draw": return draw;
+      case "PHL": return PHL;
+      case "phLv": return phLv;
+      case "PHC": return PHC;
+      case "PHF": return PHF;
+      case "phSong": return phSong;
+      case "NY": return NY;
+      case "LONGB": return LONGB;
+      case "NEED": return NEED;
+      case "storyRate": return storyRate;
+      case "dustN": return dustN;
+      case "dust": return dust;
+      case "LEAD": return LEAD;
+      case "LEADB": return LEADB;
+      case "SPB": return SPB;
+      case "P0": return P0;
+      case "tOf": return tOf;
+      case "tAt": return tAt;
+      case "beatOf": return beatOf;
+      case "boardAt": return boardAt;
+      case "latAsk": return latAsk;
+      case "latRaw": return latRaw;
+      case "latency": return latency;
+      case "heldOff": return heldOff;
+      case "soft": return soft;
+      case "kind": return kind;
+      case "stall": return stall;
+      case "stock": return stock;
+      case "OLD": return OLD;
+      case "OLDN": return OLDN;
+      case "BV": return BV;
+      case "LASTV": return LASTV;
+      case "scX": return scX;
+      case "scNail": return scNail;
+      case "DM": return DM;
+      case "spN": return spN;
+      case "sparks": return sparks;
+      case "rings": return rings;
+      case "SX": return SX;
+      case "SV": return SV;
+      case "marks": return marks;
+      case "closers": return closers;
+      case "POP": return POP;
+      case "inWord": return inWord;
+      case "SQ": return SQ;
+      case "inSquash": return inSquash;
+      case "inFlat": return inFlat;
+      case "inHeal": return inHeal;
+      case "PENTA": return PENTA;
+      case "PBAR": return PBAR;
+      case "ringOf": return ringOf;
+      case "msHold": return msHold;
+      case "lineXof": return lineXof;
+      case "gunHalt": return gunHalt;
+      case "gunDrop": return gunDrop;
+      case "holdT": return holdT;
+      case "bellKey": return bellKey;
+      case "ONE": return ONE;
+      case "MEDS": return MEDS;
+      case "LINKC": return LINKC;
+      case "mdUp": return mdUp;
+      case "mdNo": return mdNo;
+      case "DE": return DE;
+      case "LONGS": return LONGS;
+      case "pjOf": return pjOf;
+      case "pullK0": return pullK0;
+      case "pullAt": return pullAt;
+      case "guK": return guK;
+      case "HL": return HL;
+      case "bez": return bez;
+      case "HB": return HB;
+      case "clawAt": return clawAt;
+      case "backLow": return backLow;
+      case "clawAngle": return clawAngle;
+      case "PV": return PV;
+      case "pullK": return pullK;
+      case "CP": return CP;
+      case "CT": return CT;
+      case "LIE": return LIE;
+      case "lieAt": return lieAt;
+      case "TURN": return TURN;
+      case "UPR": return UPR;
+      case "vertAt": return vertAt;
+      case "t3": return t3;
+      case "r3": return r3;
+      case "dbg": return dbg;
+      case "D2": return D2;
+      case "slope": return slope;
+      case "GY": return GY;
+      case "DAY": return DAY;
+      case "bgC": return bgC;
+      case "SEABG": return SEABG;
+      case "bgOf": return bgOf;
+      case "SYN": return SYN;
+      case "DRM": return DRM;
+      case "stepT": return stepT;
+      case "stepsOf": return stepsOf;
+      case "ST": return ST;
+      case "stN": return stN;
+      case "TAPS": return TAPS;
+      case "EVD": return EVD;
+      case "FRM": return FRM;
+      case "mid": return mid;
+      case "tapNote": return tapNote;
+      case "VW": return VW;
+      case "VH": return VH;
+      case "T_IDLE": return T_IDLE;
+      case "S_NOTE": return S_NOTE;
+      case "S_PU": return S_PU;
+      case "S_TURK": return S_TURK;
+      case "S_CH": return S_CH;
+      case "S_LH": return S_LH;
+      case "S_PT": return S_PT;
+      case "sq4": return sq4;
+      case "sq2": return sq2;
+      case "S_JOYC": return S_JOYC;
+      case "S_JOY": return S_JOY;
+      case "S_KM": return S_KM;
+      case "S_KN": return S_KN;
+      case "S_GR": return S_GR;
+      case "S_DB": return S_DB;
+      case "S_SPN": return S_SPN;
+      case "SONGS": return SONGS;
+      case "S_NEW": return S_NEW;
+      case "GIM": return GIM;
+      case "NWV": return NWV;
+      case "NWS": return NWS;
+      case "nwDone": return nwDone;
+      case "songLv": return songLv;
+      case "songBpm": return songBpm;
+      case "TONE": return TONE;
+      case "S_HN": return S_HN;
+      case "TAG": return TAG;
+      case "tagT": return tagT;
+      case "S_RN": return S_RN;
+      case "songTz": return songTz;
+      case "songTs": return songTs;
+      case "songLift": return songLift;
+      case "songFit": return songFit;
+      case "SPROUT": return SPROUT;
+      case "stageOf": return stageOf;
+      case "siteO": return siteO;
+      case "siteX": return siteX;
+      case "frame": return frame;
+      case "SNAPT": return SNAPT;
+      case "spin": return spin;
+      case "PULL": return PULL;
+      case "lvName": return lvName;
+      case "rkSet": return rkSet;
+      case "restOpen": return restOpen;
+      case "t0T": return t0T;
+      case "LAST": return LAST;
+      case "KNE": return KNE;
+      case "FLT": return FLT;
+      case "ownSeed": return ownSeed;
+      case "LINE": return LINE;
+      case "epEt": return epEt;
+      case "PIT": return PIT;
+      case "CHECK": return CHECK;
+      case "tLate": return tLate;
+      case "laneAt": return laneAt;
+      case "KEYS": return KEYS;
+      case "CB": return CB;
+      case "CN": return CN;
+      case "CHUM": return CHUM;
+      case "fst": return fst;
+      case "inBtn": return inBtn;
+      case "boxOn": return boxOn;
+      case "outer": return outer;
+      case "gameSeen": return gameSeen;
+      case "opener": return opener;
+      case "pageLoad": return pageLoad;
+      case "JAM": return JAM;
+      case "pageQ": return pageQ;
+      case "ROWS": return ROWS;
+      case "STRIP": return STRIP;
+      case "AT": return AT;
+      case "pagesReady": return pagesReady;
+      case "THREE": return THREE;
+      case "LANG": return LANG;
+      default:
+        return undefined;
+    }
+  } catch {
+    return undefined;
   }
 }
 
@@ -1766,6 +980,9 @@ export function writeLet(name: string, value: unknown): boolean {
       return true;
     case "lvLast":
       lvLast = value as typeof lvLast;
+      return true;
+    case "shX":
+      shX = value as typeof shX;
       return true;
     case "mode":
       mode = value as typeof mode;
@@ -1956,6 +1173,9 @@ export function writeLet(name: string, value: unknown): boolean {
     case "spaceK":
       spaceK = value as typeof spaceK;
       return true;
+    case "bgF":
+      bgF = value as typeof bgF;
+      return true;
     case "drums":
       drums = value as typeof drums;
       return true;
@@ -1967,6 +1187,9 @@ export function writeLet(name: string, value: unknown): boolean {
       return true;
     case "DPX":
       DPX = value as typeof DPX;
+      return true;
+    case "szN":
+      szN = value as typeof szN;
       return true;
     case "fresh":
       fresh = value as typeof fresh;
@@ -2009,6 +1232,12 @@ export function writeLet(name: string, value: unknown): boolean {
       return true;
     case "sites":
       sites = value as typeof sites;
+      return true;
+    case "pre":
+      pre = value as typeof pre;
+      return true;
+    case "snLag":
+      snLag = value as typeof snLag;
       return true;
     case "rkBest":
       rkBest = value as typeof rkBest;
@@ -2637,6 +1866,15 @@ export function replaceLiveFn(name: string, value: unknown): boolean {
       return true;
     case "placeStage":
       placeStage = value as typeof placeStage;
+      return true;
+    case "preDrop":
+      preDrop = value as typeof preDrop;
+      return true;
+    case "preBuild":
+      preBuild = value as typeof preBuild;
+      return true;
+    case "preStep":
+      preStep = value as typeof preStep;
       return true;
     case "finish":
       finish = value as typeof finish;

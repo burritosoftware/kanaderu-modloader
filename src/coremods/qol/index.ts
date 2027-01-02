@@ -25,7 +25,6 @@ const flags: QolFlags = {
   combo: true
 };
 
-let stopWatch: (() => void) | null = null;
 let removeSkip: (() => void) | null = null;
 let restoreScore: (() => void) | null = null;
 let apiRef: KanaderuApi | null = null;
@@ -46,23 +45,15 @@ function applyCombo(api: KanaderuApi): void {
 }
 
 function bindService(api: KanaderuApi): void {
-  stopWatch?.();
-  stopWatch = null;
   const service = serviceOf(api) || null;
-  if (service) {
-    service.setScrollPct(qolSettings().scrollPct);
-    stopWatch = service.onChange(() => {
-      updateScrubber(service);
-      updateScrollControls(service);
-    });
-  }
+  service?.setScrollPct(qolSettings().scrollPct);
   syncQolUi(service);
 }
 
 export const qolMod: KanaderuMod = {
   id: "qol",
   name: "QOL",
-  version: "2.0.3",
+  version: "2.1.0",
   load(api) {
     apiRef = api;
     const settings = loadQolSettings();
@@ -153,7 +144,6 @@ export const qolMod: KanaderuMod = {
       return result;
     });
     api.hook("tick", (next, dt) => {
-      if (service && !stopWatch) bindService(api);
       if (autoplayActive(api, service)) {
         runAutoplay(service, service.now());
       }
@@ -206,8 +196,6 @@ export const qolMod: KanaderuMod = {
     removeSkip = null;
     restoreScore?.();
     restoreScore = null;
-    stopWatch?.();
-    stopWatch = null;
     flags.noFail = false;
     flags.autoplay = false;
     flags.combo = true;

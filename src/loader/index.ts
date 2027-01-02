@@ -86,26 +86,31 @@ type LoaderWindow = Window & {
     }
   }
 
+  const menuIds = new Map<string, unknown>();
   if (/\/games\/kanaderu\/?/.test(location.pathname)) {
     injectInto(document, pageWin);
   } else {
+    const watched = new WeakSet<HTMLIFrameElement>();
     const watch = () => {
       const frame = document.querySelector(GAME_DOM.parentFrame) as HTMLIFrameElement | null;
       if (!frame) return;
-      const run = () => {
+      const run = (loaded = false) => {
         try {
           const doc = frame.contentDocument;
           const win = frame.contentWindow as LoaderWindow | null;
           if (!doc || !win) return;
           copyParentPending(win);
-          if (win.__kanaderuModLoaderPage || win.__kanaderu) return;
-          injectInto(doc, win);
+          if (!win.__kanaderuModLoaderPage && !win.__kanaderu) injectInto(doc, win);
+          else if (!loaded) return;
           if (window.top === window) refreshMenu();
         } catch {
           // Cross-origin or unloaded frames are ignored until the next mutation.
         }
       };
-      frame.addEventListener("load", run);
+      if (!watched.has(frame)) {
+        watched.add(frame);
+        frame.addEventListener("load", () => run(true));
+      }
       run();
     };
     watch();
@@ -113,8 +118,6 @@ type LoaderWindow = Window & {
   }
 
   if (window.top !== window) return;
-
-  const menuIds = new Map<string, unknown>();
 
   function refreshMenu(): void {
     if (typeof GM_registerMenuCommand !== "function") return;
@@ -178,10 +181,6 @@ type LoaderWindow = Window & {
   });
   window.addEventListener("storage", (event) => {
     if (event.key === "sbcg-lang") refreshMenu();
-  });
-  const frame = document.querySelector(GAME_DOM.parentFrame) as HTMLIFrameElement | null;
-  frame?.addEventListener("load", () => {
-    refreshMenu();
   });
 
   refreshMenu();

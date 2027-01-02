@@ -3,6 +3,7 @@ import { HOOK_NAMES, installDispatcher } from "../src/hooking/dispatch.ts";
 import { finishBoot, publishLoader } from "../src/modloader/runtime.ts";
 import { visualTime } from "../src/coremods/custom/runtime/clock.ts";
 import { loadChartText, loadSongBytes, clearChart, restoreSession } from "../src/coremods/adofai/ui/import-ui.ts";
+import { createLibrary } from "../src/coremods/my-songs/service.ts";
 import { adofaiMod } from "../src/coremods/adofai/index.ts";
 import { connect, disconnect, publishChart, state } from "../src/coremods/adofai/service.ts";
 
@@ -420,6 +421,7 @@ globalThis.indexedDB = {
 };
 const box = { ...control(), hidden: true };
 const api = window.__kanaderu.api;
+let importDialogs = 0;
 const importerApi = {
   ...api,
   provide() {},
@@ -427,15 +429,17 @@ const importerApi = {
   ui: {
     ...api.ui,
     cloneFooterButton: control, insertFooterButton() {},
-    cloneDialog: () => ({ box, body: control(), actions: control() }),
+    cloneDialog() { importDialogs++; return { box, body: control(), actions: control() }; },
     cloneButton: control, statusText: control, hiddenFileInput: control
   }
 };
 adofaiMod.load(importerApi);
 assert.equal(box.hidden, true);
+assert.equal(importDialogs, 0);
 const importRow = [...rows][0];
 assert.equal(importRow.id, "sg_adofai");
 importRow.click();
+assert.equal(importDialogs, 1);
 assert.equal(box.hidden, false);
 assert.equal(service.active(), false);
 const chartText = volume => JSON.stringify({ angleData: [0, 0, 0], settings: { song: "Valid", volume } });
@@ -488,7 +492,13 @@ console.error = (...args) => restoreErrors.push(args.join(" "));
 try { await restoreSession(); } finally { console.error = previousError; }
 assert.match(restoreErrors[0], /Invalid custom chart/);
 assert.equal(state.chart, null);
-saved = null;
+saved = { chart: originalChart, songName: "restored.wav", songBytes: new Uint8Array([9]).buffer };
+await restoreSession();
+assert.equal(decodes.length, 4);
+assert.equal(state.buffer, null);
+assert.deepEqual(state.songBytes, new Uint8Array([9]));
+assert.equal([...rows][0].querySelector("b").textContent, "Valid");
+await clearChart();
 const unloading = loadSongBytes(new Uint8Array([5]), "unloaded.wav");
 adofaiMod.unload();
 adofaiMod.load(importerApi);
@@ -497,4 +507,40 @@ await unloading;
 assert.equal(state.songBytes, null);
 adofaiMod.unload();
 assert.equal(rows.size, 0);
+{
+  toTitle();
+  const reads = [];
+  const audio = new File(["test"], "test.wav");
+  const service = api.use("custom");
+  const library = createLibrary(service, {
+    async metadata() {
+      return ["a", "b"].map(id => ({
+        id, modified: 1, hasAudio: true,
+        project: { song: id, audioName: audio.name, notes: [{kind: "tap", t: 2}] }
+      }));
+    },
+    async get(id) { reads.push(id); return { modified: 1, audio }; }
+  });
+  await library.restore();
+  assert.equal(rows.size, 2);
+  assert.deepEqual(reads, []);
+  const [first, second] = [...rows];
+  first.click();
+  second.click();
+  assert.equal(service.active(), false);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(reads, ["a", "b"]);
+  assert.equal(service.active(), true);
+  assert.equal(service.chart().song, "b");
+  assert.equal(library.entries().find(e => e.data.id === "a").data.audio, null);
+  assert.equal(library.entries().find(e => e.data.id === "b").data.audio, audio);
+  toTitle();
+  songGo({ id: "kanaderu-custom:editor-a" });
+  assert.equal(service.active(), false);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(service.active(), true);
+  assert.equal(service.chart().song, "a");
+  assert.deepEqual(reads, ["a", "b", "a"]);
+  assert.equal(library.entries().find(e => e.data.id === "a").data.audio, audio);
+}
 console.log("custom playback and source isolation ok");

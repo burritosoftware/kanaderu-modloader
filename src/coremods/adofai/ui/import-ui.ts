@@ -98,9 +98,7 @@ export async function restoreSession(): Promise<void> {
     const saved = await loadSession();
     if (!current() || !saved?.chart) return;
     const songBytes = saved.songBytes ? new Uint8Array(saved.songBytes) : null;
-    const buffer = songBytes ? await decodeSong(songBytes) : null;
-    if (!current()) return;
-    commitImport({ chart: saved.chart, songName: saved.songName || "", songBytes, buffer });
+    commitImport({ chart: saved.chart, songName: saved.songName || "", songBytes, buffer: null });
     showLoaded();
     log.info("Restored saved chart", chartSummary(), state.songName ? "song " + state.songName : "no song");
   } catch (err) {
@@ -204,7 +202,8 @@ function setButtonLabel(id: string, label: string): void {
 
 export function refreshImportUi(): void {
   if (openButton) openButton.textContent = "ADOFAI";
-  const heading = dialog?.querySelector("p");
+  if (!dialog) return;
+  const heading = dialog.querySelector("p");
   if (heading) heading.textContent = t("ADOFAI chart");
   setButtonLabel("adofai-load-level", t("Load level"));
   setButtonLabel("adofai-load-song", t("Load song"));
@@ -222,6 +221,8 @@ export function refreshImportButton(): void {
 }
 
 export function openImportUi(api: KanaderuApi): void {
+  if (!mounted) return;
+  if (!dialog) buildDialog(api);
   if (dialog) api.ui.openDialog(dialog);
 }
 
@@ -240,6 +241,12 @@ export function mountImportUi(api: KanaderuApi): void {
     }
   }
 
+  mounted = true;
+  if (state.chart) showLoaded();
+  else setStatus("Load a chart, then pick it from the Song mode list.");
+}
+
+function buildDialog(api: KanaderuApi): void {
   const parts = api.ui.cloneDialog(DIALOG_ID, t("ADOFAI chart"));
   dialog = parts.box;
 
@@ -247,10 +254,6 @@ export function mountImportUi(api: KanaderuApi): void {
   const loadSong = api.ui.cloneButton(t("Load song"), "adofai-load-song");
   const clear = api.ui.cloneButton(t("Clear chart"), "adofai-clear");
   const status = api.ui.statusText(STATUS_ID);
-  statusText = state.chart
-    ? statusText
-    : "Load a chart, then pick it from the Song mode list.";
-  statusVars = undefined;
   const levelInput = api.ui.hiddenFileInput(LEVEL_ID, ".zip,.adofai,application/zip");
   const songInput = api.ui.hiddenFileInput(SONG_ID, ".ogg,.wav,audio/ogg,audio/wav,audio/wave,audio/x-wav");
 
@@ -270,9 +273,7 @@ export function mountImportUi(api: KanaderuApi): void {
   clear.addEventListener("click", () => { void clearChart(); });
   levelInput.addEventListener("change", (event) => { void onLevel(event); });
   songInput.addEventListener("change", (event) => { void onSong(event); });
-  mounted = true;
-  if (state.chart) showLoaded();
-  else paintStatus();
+  paintStatus();
 }
 
 function placeImportButton(api: KanaderuApi): void {

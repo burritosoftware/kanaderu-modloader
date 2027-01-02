@@ -7,7 +7,7 @@ import { bindBoard } from "./board.ts";
 import { translate, type Key } from "./labels.ts";
 import { History, beat, blank, chartForPlay, clamp, createNote, duration, editNote, endOf,
   moveNote, nailType, round, snap, step, type Nail, type Project } from "./model.ts";
-import { deserialize, download } from "../my-songs/storage.ts";
+import { deserialize, download, type RecordData } from "../my-songs/storage.ts";
 import type { MySongsService } from "../my-songs/index.ts";
 import { buildUi } from "./ui.ts";
 import { timestamp } from "./view.ts";
@@ -20,6 +20,43 @@ function mount(api: KanaderuApi) {
   const library = api.use<MySongsService>("my-songs");
   if (!library) throw new Error("Missing My songs service");
   const open = api.ui.cloneFooterButton(translate(api,"editor"),"editor-open");
+  let editor: ReturnType<typeof createEditor> | undefined;
+  const ensure = () => editor ??= createEditor(api, custom, library, open);
+  open.onclick = () => { if (api.getMode() === "title") ensure().show(); };
+  const detachEditor = library.connectEditor({
+    edit: data => api.getMode() === "title" && ensure().edit(data),
+    deleted: id => editor?.deleted(id),
+    back: () => editor?.show()
+  });
+  api.hook("toTitle", next => {
+    const result = next();
+    editor?.returnFromTest();
+    return result;
+  });
+  if (api.original("i18nDom")) api.hook("i18nDom", next => {
+    next();
+    open.textContent = translate(api,"editor");
+    editor?.localize();
+  });
+
+  function footer() {
+    open.hidden = api.getMode() !== "title";
+    if (open.hidden) editor?.hide();
+  }
+  api.ui.insertFooterButton(open,anchor);
+  const observer = new MutationObserver(footer);
+  observer.observe(document.body,{ attributes:true, attributeFilter:["data-m"] });
+  footer();
+
+  return () => {
+    observer.disconnect();
+    detachEditor();
+    editor?.dispose();
+    open.remove();
+  };
+}
+
+function createEditor(api: KanaderuApi, custom: CustomService, library: MySongsService, open: HTMLButtonElement) {
   const ui = buildUi(api);
   const { t } = ui;
   const preview = new Preview();
@@ -210,7 +247,7 @@ function mount(api: KanaderuApi) {
     const id = !copy && currentId ? currentId : crypto.randomUUID();
     const data = { id, project: project(), audio: preview.track?.file ?? null, modified:Date.now() };
     void run(async () => {
-      await library!.save(data);
+      await library.save(data);
       if (!live) return;
       currentId = id;
       dirty = false;
@@ -219,8 +256,8 @@ function mount(api: KanaderuApi) {
     },"storage");
   }
 
-  const detachEditor = library.connectEditor({
-    edit(data) {
+  const client = {
+    edit(data: RecordData) {
       if (busy || !discard()) return false;
       show();
       void run(async () => {
@@ -229,11 +266,10 @@ function mount(api: KanaderuApi) {
       },"invalid");
       return true;
     },
-    deleted(id) {
+    deleted(id: string) {
       if (id === currentId) { currentId = null; dirty = true; render(); }
-    },
-    back: show
-  });
+    }
+  };
 
   ui.save.onclick = () => save(false);
   ui.copy.onclick = () => save(true);
@@ -284,14 +320,13 @@ function mount(api: KanaderuApi) {
     if (busy || !project().notes.length) return status(busy ? "loading" : "empty");
     if (api.getMode() !== "title") return;
     close();
-    testSource ??= custom!.registerSource({id:"editor-preview",title:"Untitled"});
+    testSource ??= custom.registerSource({id:"editor-preview",title:"Untitled"});
     testSource.set(chartForPlay(project()),preview.track?.buffer);
-    if (fromHere) custom!.seekTo(cursor);
+    if (fromHere) custom.seekTo(cursor);
     testSource.play();
   }
   ui.test.onclick = () => playtest(false);
   ui.here.onclick = () => playtest(true);
-  open.onclick = show;
   ui.close.onclick = close;
   ui.box.addEventListener("click", e => { if (e.target === ui.box) close(); });
   ui.box.addEventListener("keydown", e => {
@@ -313,41 +348,24 @@ function mount(api: KanaderuApi) {
     e.preventDefault();
   });
 
-  api.hook("toTitle", next => {
-    const result = next();
-    if (testSource) {
+  return {
+    ...client,
+    show,
+    hide() { if (!ui.box.hidden) close(); },
+    localize() { ui.localize(); render(); },
+    returnFromTest() {
+      if (!testSource) return;
       testSource.dispose();
       testSource = undefined;
       show();
+    },
+    dispose() {
+      live = false;
+      board.dispose();
+      preview.attach(null);
+      ui.box.remove();
+      testSource?.dispose();
     }
-    return result;
-  });
-  if (api.original("i18nDom")) api.hook("i18nDom", next => {
-    next();
-    open.textContent = t("editor");
-    ui.localize();
-    render();
-  });
-
-  function footer() {
-    const title = api.getMode() === "title";
-    open.hidden = !title;
-    if (!title && !ui.box.hidden) close();
-  }
-  api.ui.insertFooterButton(open,anchor);
-  const observer = new MutationObserver(footer);
-  observer.observe(document.body,{ attributes:true, attributeFilter:["data-m"] });
-  footer();
-
-  return () => {
-    live = false;
-    observer.disconnect();
-    board.dispose();
-    preview.attach(null);
-    open.remove();
-    ui.box.remove();
-    detachEditor();
-    testSource?.dispose();
   };
 }
 
@@ -355,7 +373,7 @@ let dispose: (() => void) | undefined;
 export const editorMod: KanaderuMod = {
   id: "editor",
   name: "Chart editor",
-  version: "1.0.1",
+  version: "1.1.0",
   load(api) { dispose = mount(api); },
   unload() { dispose?.(); dispose = undefined; }
 };

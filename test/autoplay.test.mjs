@@ -25,7 +25,16 @@ function control() {
     addEventListener(type, fn) { this[type] = fn; }
   };
 }
+let styleSyncs = 0;
+const hud = { appendChild(row) { row.parentElement = this; } };
+controls.set("jd", hud);
+let meter;
 Object.assign(kanaderuUi, {
+  cloneHudMeter() {
+    meter = { row: control(), label: control(), value: control() };
+    return meter;
+  },
+  syncHudMeter() { styleSyncs++; },
   cloneDialog: () => ({ box: { ...control(), hidden: false }, panel: control(), body: control(), actions: control() }),
   rangeInput(id) {
     const slider = control();
@@ -96,6 +105,25 @@ finishBoot();
 const loader = window.__kanaderu;
 const custom = loader.api.use("custom");
 const qol = loader.api.use("qol");
+assert.equal(styleSyncs, 1);
+good(true);
+tick(0);
+assert.equal(meter.value.textContent, "1");
+bad("miss");
+assert.equal(meter.value.textContent, "0");
+assert.equal(styleSyncs, 1);
+meter.row.parentElement = null;
+tick(0);
+assert.equal(meter.row.parentElement, hud);
+assert.equal(styleSyncs, 2);
+qol.setCombo(false);
+qol.setCombo(true);
+assert.equal(styleSyncs, 3);
+assert.equal(controls.has("adofai-seek"), false);
+controls.get("kanaderu-qol-open").click();
+const firstSeek = controls.get("adofai-seek");
+controls.get("kanaderu-qol-open").click();
+assert.equal(controls.get("adofai-seek"), firstSeek);
 for (const [lang, badge] of [["ja", "カスタム"], ["ko", "커스텀"], ["th", "กำหนดเอง"], ["en", "Custom"]]) {
   globalThis.LANG = lang;
   i18nDom();
@@ -106,6 +134,8 @@ for (const [lang, badge] of [["ja", "カスタム"], ["ko", "커스텀"], ["th",
   }
   assert.ok(!controls.get("qol-combo").querySelector("span").textContent.includes(badge));
 }
+assert.equal(styleSyncs, 7);
+assert.equal(meter.label.textContent, "COMBO");
 const entry = custom.registerSource({ id: "editor-test" });
 entry.set({ song: "Practice", notes: [{ kind: "tap", t: 1 }], endTime: 5 });
 
@@ -122,6 +152,7 @@ qol.setAutoplay(true);
 assert.equal(custom.isCustomTrack(), false);
 assert.equal(custom.isCustomTrack(null), false);
 start();
+assert.equal(styleSyncs, 8);
 checkInput(true);
 assert.equal(score.textContent, "Score");
 toTitle();
@@ -171,6 +202,7 @@ loader.setEnabled("qol", false);
 checkInput(true);
 assert.equal(score.textContent, labels.th[0]);
 loader.setEnabled("qol", true);
+controls.get("kanaderu-qol-open").click();
 assert.equal(score.textContent, labels.th[1], "reloading QOL remembers this run");
 toTitle();
 assert.equal(score.textContent, labels.th[0]);
@@ -461,6 +493,7 @@ Object.defineProperty(globalThis, "localStorage", {
 });
 loader.setEnabled("qol", false);
 loader.setEnabled("qol", true);
+controls.get("kanaderu-qol-open").click();
 const mixer = loader.api.use("qol");
 globalThis.mode = "play";
 globalThis.busMus = {};
@@ -500,6 +533,7 @@ assert.equal(nailLevel["aria-label"], "釘の音の音量");
 assert.equal(muteAll.textContent, "効果音のミュートを解除");
 loader.setEnabled("qol", false);
 loader.setEnabled("qol", true);
+controls.get("kanaderu-qol-open").click();
 assert.equal(controls.get("adofai-hammer-sfx").disabled, true);
 const restored = loader.api.use("qol");
 restored.setMuteSfx(false);

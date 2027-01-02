@@ -62,8 +62,6 @@ export type HookHandler<K extends HookName> = (
   ...args: Parameters<HookFns[K]>
 ) => ReturnType<HookFns[K]>;
 
-type AnyFn = (...args: never[]) => unknown;
-
 type HandlerEntry<K extends HookName> = {
   owner: string;
   handler: HookHandler<K>;
@@ -91,22 +89,22 @@ const warnMessages: Record<string, string> = {
   i18nDom: "i18nDom is missing; translated labels will not refresh"
 };
 
-function invoke<K extends HookName>(name: K, args: Parameters<HookFns[K]>): ReturnType<HookFns[K]> {
-  const orig = originals[name] as HookFns[K] | undefined;
+function wrapper<K extends HookName>(name: K, orig: LooseHook) {
   const chain = handlers[name];
-  if (!chain.length) {
-    if (!orig) return undefined as ReturnType<HookFns[K]>;
-    return (orig as AnyFn)(...(args as never[])) as ReturnType<HookFns[K]>;
+
+  function callAt(index: number, args: Parameters<HookFns[K]>): ReturnType<HookFns[K]> {
+    if (index >= chain.length) return orig(...args);
+    const next = ((...forwarded: Parameters<HookFns[K]>) => callAt(index + 1, forwarded)) as HookFns[K];
+    return chain[index].handler(next, ...args);
   }
-  const callAt = (index: number, callArgs: Parameters<HookFns[K]>): ReturnType<HookFns[K]> => {
-    if (index >= chain.length) {
-      if (!orig) return undefined as ReturnType<HookFns[K]>;
-      return (orig as AnyFn)(...(callArgs as never[])) as ReturnType<HookFns[K]>;
-    }
-    const next = ((...nextArgs: Parameters<HookFns[K]>) => callAt(index + 1, nextArgs)) as HookFns[K];
-    return chain[index].handler(next, ...callArgs);
+
+  // Materialize a rest array only for handlers. Spreading IArguments
+  // directly into the chain is slower than spreading a real array.
+  const invoke = (...args: Parameters<HookFns[K]>) => callAt(0, args);
+  return function (this: unknown) {
+    if (!chain.length) return Reflect.apply(orig, this, arguments);
+    return Reflect.apply(invoke, this, arguments);
   };
-  return callAt(0, args);
 }
 
 export function installDispatcher(): void {
@@ -121,7 +119,7 @@ export function installDispatcher(): void {
       continue;
     }
     originals[name] = live as LooseHook;
-    replaceLiveFn(name, (...args: unknown[]) => invoke(name, args as Parameters<HookFns[typeof name]>));
+    replaceLiveFn(name, wrapper(name, originals[name]));
   }
   installed = true;
 }

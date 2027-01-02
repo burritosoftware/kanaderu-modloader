@@ -8,11 +8,15 @@ assert.equal(mySongsMod.core, true);
 assert.ok(coreMods.indexOf(mySongsMod) > coreMods.findIndex(mod => mod.id === "custom"));
 assert.ok(coreMods.indexOf(mySongsMod) < coreMods.findIndex(mod => mod.id === "editor"));
 
-const audio = new Blob(["fixture"]);
-const original = { id: "existing", modified: 1, project: { song: "Existing", stars: 9, notes: [{kind:"tap", t:1}] }, audio };
+const audio = new File(["fixture"], "test.wav");
+const original = { id: "existing", modified: 1, project: { song: "Existing", audioName: audio.name, stars: 9, notes: [{kind:"tap", t:1}] }, audio };
 const records = new Map([[original.id, original]]);
+const reads = [];
 const store = {
-  async list() { return [...records.values()]; },
+  async metadata() {
+    return [...records.values()].map(({audio, ...data}) => ({ ...data, hasAudio: !!audio }));
+  },
+  async get(id) { reads.push(id); return records.get(id); },
   async save(data) { records.set(data.id, data); },
   async remove(id) { records.delete(id); }
 };
@@ -31,7 +35,13 @@ const custom = {
 const songs = createLibrary(custom, store);
 await songs.restore();
 const row = rows.get("editor-existing");
+assert.equal(row.file, null);
+assert.equal(songs.entries()[0].data.audio, null);
+assert.deepEqual(reads, []);
+assert.equal((await songs.loadAudio("existing")).audio, audio);
 assert.equal(row.file, audio);
+await songs.loadAudio("existing");
+assert.deepEqual(reads, ["existing"]);
 assert.equal(row.chart.stars, 9);
 await songs.save({ ...original, project: { ...original.project, song: "Renamed" } });
 assert.equal(row.chart.song, "Renamed");
@@ -48,6 +58,18 @@ assert.equal(rows.get("editor-existing"),row);
 store.remove = remove;
 await songs.remove("copy");
 assert.equal(rows.size,1);
+
+// A failed or superseded lookup must never substitute a silent song.
+const reloaded = createLibrary(custom, store);
+row.dispose();
+await reloaded.restore();
+const pending = rows.get("editor-existing");
+assert.equal(await reloaded.loadAudio("existing", () => false), undefined);
+assert.equal(pending.file, null);
+records.delete("existing");
+await assert.rejects(reloaded.loadAudio("existing"), /Missing/);
+assert.equal(pending.file, null);
+assert.equal(reloaded.entries()[0].deferred, true);
 
 // The game styles #calb by ID. Clones use a shared, responsive font size.
 let resize;

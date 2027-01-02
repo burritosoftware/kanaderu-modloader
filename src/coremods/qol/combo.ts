@@ -5,6 +5,7 @@ import type { HudMeterParts } from "../../ui/index.ts";
 const ROW_ID = "kanaderu-combo";
 
 let meter: HudMeterParts | null = null;
+let stylesDirty = true;
 let shown = -1;
 let combo = 0;
 
@@ -16,8 +17,14 @@ function mountCombo(api: KanaderuApi): void {
     if (meter) meter.label.textContent = api.t("COMBO");
   }
   if (!meter) return;
-  api.ui.syncHudMeter(meter);
-  if (meter.row.parentElement !== host) host.appendChild(meter.row);
+  if (meter.row.parentElement !== host) {
+    host.appendChild(meter.row);
+    stylesDirty = true;
+  }
+  if (stylesDirty) {
+    api.ui.syncHudMeter(meter);
+    stylesDirty = false;
+  }
 }
 
 export function noteGood(note?: GameNote): void {
@@ -49,15 +56,18 @@ export function syncCombo(api: KanaderuApi): void {
 }
 
 export function localizeCombo(api: KanaderuApi): void {
+  stylesDirty = true;
   if (meter) meter.label.textContent = api.t("COMBO");
 }
 
 export function resetCombo(): void {
+  stylesDirty = true;
   shown = -1;
   combo = 0;
 }
 
 export function hideCombo(): void {
+  stylesDirty = true;
   meter?.row.remove();
   meter = null;
   shown = -1;
