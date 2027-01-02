@@ -7,6 +7,8 @@
 
 [Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/)용으로 바이브 코딩을 한껏 활용해 만든 모드로더입니다. A Dance of Fire and Ice 채보를 가져와 플레이할 수 있고, 간단한 채보 에디터와 곡 탐색기도 들어 있습니다. No Fail, Autoplay, 스크롤 속도 조절, 곡 재생 위치 조절, 효과음 켜기 및 끄기, 인트로/아웃트로 건너뛰기 등 다양한 편의 기능도 제공합니다.
 
+모드 개발자를 위해 Kanaderu Modloader는 후킹 및 UI API 헬퍼, 커스텀 기능을 위한 디스패처, 런타임 곡 로더를 제공합니다. 게임 코드를 직접 패치하지 않고도 게임을 더 쉽게 확장할 수 있습니다. 채보 제작용 표준 커스텀 채보 형식 `.kanaderu`도 정의합니다.
+
 > [!WARNING]
 > 게임 자체가 바이브 코딩이라서, 이 모드로더도 바이브 코딩입니다. 꽤 손 놓은 방식으로 쓰였고 제가 원하는 품질은 아니지만, 동작하고 의외로 견고합니다.<br>
 > 잘 만든 리듬 게임을 찾고 있다면 [A Dance of Fire and Ice 또는 Rhythm Doctor](https://7thbe.at/)를 보세요. 둘 다 아주 좋고, 바이브 코딩이 아닙니다!
