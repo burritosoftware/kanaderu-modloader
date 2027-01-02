@@ -5,10 +5,10 @@
 > [!WARNING]
 > この言語向けのREADMEとModの表示はAIで翻訳しています。誤りがある可能性があります。
 
-[Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/) 向けに、バイブコーディング全開で作ったModloaderです。A Dance of Fire and Ice の譜面を読み込んで遊べるほか、簡易譜面エディターや楽曲ブラウザーも付いています。No Fail、Autoplay、スクロール速度の調整、曲のシーク、効果音のオン・オフなど、便利な機能もあります。
+[Kanaderu](https://sbcg.succi-brand.com/games/kanaderu/) 向けに、バイブコーディング全開で作ったModloaderです。A Dance of Fire and Ice の譜面を読み込んで遊べるほか、簡易譜面エディターや楽曲ブラウザーも付いています。No Fail、Autoplay、スクロール速度の調整、曲のシーク、効果音のオン・オフ、イントロ／アウトロのスキップなど、便利な機能もあります。
 
 > [!WARNING]
-> ゲーム自体がバイブコーディングなので、このModloaderもバイブコーディングです。かなり手放しな書き方で、自分が望む品質ではありませんが、動きます。<br>
+> ゲーム自体がバイブコーディングなので、このModloaderもバイブコーディングです。かなり手放しな書き方で、自分が望む品質ではありませんが、動きますし、意外としっかりしています。<br>
 > よくできたリズムゲームを探しているなら、[A Dance of Fire and Ice か Rhythm Doctor](https://7thbe.at/) を見てください。どちらもとても良く、バイブコーディングではありません！
 
 ## インストール
